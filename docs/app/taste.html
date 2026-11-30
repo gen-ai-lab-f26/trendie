@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – your style DNA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .box { max-width: 720px; margin: 0 auto; }
+  .reading { text-align: center; color: var(--cream); font-weight: 700; }
+  .reading .pins { display: flex; justify-content: center; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  .reading .pins img { width: 72px; height: 96px; object-fit: cover; border: 3px solid var(--ink); border-radius: 10px; animation: bob 1.4s ease-in-out infinite; }
+  .reading .pins img:nth-child(2n) { animation-delay: .3s; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
+  @media (prefers-reduced-motion: reduce) { .reading .pins img { animation: none; } }
+  .summary { font-size: 20px; font-weight: 600; margin: 0 0 18px; }
+  .group { margin-top: 14px; }
+  .group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--hot); margin: 0 0 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .warn { background: #fff4cc; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
+  .meta { font-size: 12px; color: #6b4b57; text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="closet.html">My closet</a><a href="signup.html">Profile</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script">Your style DNA</h1>
+
+  <div class="reading" id="reading">
+    <div class="pins" id="pinRow"></div>
+    <p>Reading your Pinterest… this takes about 10–20 seconds.</p>
+  </div>
+
+  <section class="card box" id="result" hidden>
+    <p class="summary" id="summary"></p>
+    <div id="groups"></div>
+    <p class="warn" id="note" hidden></p>
+    <p class="meta" id="meta"></p>
+    <div class="actions">
+      <a class="btn" href="closet.html">Open my closet →</a>
+      <button class="btn light" type="button" id="redo">Read it again</button>
+    </div>
+  </section>
+
+  <section class="card box" id="fail" hidden>
+    <h2>Hmm, that didn't work 😩</h2>
+    <p class="hint" id="failMsg"></p>
+    <p class="hint">No stress: Trendie still works off the vibes and sizes you picked. You can retry any time.</p>
+    <div class="actions">
+      <a class="btn" href="closet.html">Open my closet →</a>
+      <button class="btn light" type="button" id="retry">Try again</button>
+      <a class="btn light" href="signup.html">Add more pins</a>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LABELS = { aesthetics: 'Your vibe', colors: 'Colors', key_pieces: 'Key pieces', silhouettes: 'Shapes', fabrics: 'Fabrics', stores_vibe: 'Where it lives', avoid: 'Not you' };
+  Trendie.bindLogout();
+
+  function show(dna) {
+    $('reading').hidden = true; $('fail').hidden = true; $('result').hidden = false;
+    $('summary').textContent = dna.summary || 'Here is what we picked up from your pins.';
+    $('groups').innerHTML = Object.entries(LABELS)
+      .filter(([k]) => dna[k]?.length)
+      .map(([k, label]) => `<div class="group"><h3>${label}</h3><div class="tags">${dna[k].map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`)
+      .join('');
+    const m = dna.meta || {};
+    $('note').hidden = !m.board_note; $('note').textContent = m.board_note || '';
+    const used = [m.pins_used ? `${m.pins_used} uploaded pin${m.pins_used === 1 ? '' : 's'}` : '', m.board_pins_used ? `${m.board_pins_used} from your board` : ''].filter(Boolean).join(' + ');
+    $('meta').textContent = used ? `Read from ${used}. Saved to your closet, so we won't re-read it every search.` : '';
+  }
+
+  async function run(profile) {
+    $('result').hidden = true; $('fail').hidden = true; $('reading').hidden = false;
+    $('pinRow').innerHTML = (profile.pins || []).slice(0, 5).map(p => `<img src="${esc(p)}" alt="">`).join('');
+    try { show(await Trendie.readTaste()); }
+    catch (err) {
+      $('reading').hidden = true; $('fail').hidden = false;
+      $('failMsg').textContent = err.message;
+    }
+  }
+
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    // already have one and not asking to redo? just show it
+    if (p.style_dna && !new URLSearchParams(location.search).has('redo')) show(p.style_dna);
+    else run(p);
+    $('redo').onclick = () => run(p);
+    $('retry').onclick = () => run(p);
+  });
+}
+</script>
+</body>
+</html>

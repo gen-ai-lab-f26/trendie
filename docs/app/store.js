@@ -62,6 +62,19 @@ const Trendie = {
     return data;
   },
 
+  // Ask the backend (Supabase Edge Function "style-dna") to read your pins + Pinterest board once
+  // and save a style summary to your profile. The Claude API key lives on the backend, never here.
+  async readTaste() {
+    const { data, error } = await Trendie.sb.functions.invoke('style-dna', { method: 'POST' });
+    if (error) {
+      let msg = 'Trendie could not read your Pinterest right now.';
+      try { const body = await error.context.json(); if (body?.error) msg = body.error; } catch (e) {}
+      throw new Error(msg);
+    }
+    if (Trendie._profile) Trendie._profile.style_dna = data.style_dna;
+    return data.style_dna;
+  },
+
   async logout() {
     await Trendie.sb.auth.signOut();
     location.href = 'index.html';

@@ -245,8 +245,9 @@
           return;
         }
       }
+      const tasteChanged = !me || me.board !== profile.board || JSON.stringify(me.pins || []) !== JSON.stringify(profile.pins);
       await Trendie.saveProfile(profile);
-      location.href = 'closet.html';
+      location.href = tasteChanged ? 'taste.html?redo=1' : 'closet.html';
     } catch (err) {
       $('err').textContent = Trendie.niceError(err);
       btn.disabled = false;

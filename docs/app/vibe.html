@@ -88,7 +88,10 @@
     if (!p) return;
     me = p;
     $('budget').value = me.budget || '';
-    $('sub').textContent = `Shopping near ${me.hood}. Tell us what you're going for.`;
+    const dna = me.style_dna;
+    $('sub').textContent = dna?.aesthetics?.length
+      ? `Shopping near ${me.hood} for your ${dna.aesthetics.slice(0, 2).join(' + ')} vibe. What are you going for?`
+      : `Shopping near ${me.hood}. Tell us what you're going for.`;
     const last = me.last_search;
     if (!last) return;
     $('q').value = last.q || '';

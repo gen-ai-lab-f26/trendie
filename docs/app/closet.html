@@ -98,6 +98,7 @@
     <p class="logo">Trendie</p>
     <p class="tagline" id="hello">Your 90s shopping bestie is ready.</p>
     <a class="btn-pink" href="vibe.html">What's the vibe? →</a>
+    <a class="edit" href="taste.html" id="dnaLink">✨ My style DNA</a>
     <a class="edit" href="signup.html">Edit my closet</a>
     <a class="edit" href="#" data-logout>Log out</a>
   </div>
@@ -128,7 +129,10 @@
   // must be logged in with a finished profile
   Trendie.requireProfile().then(me => {
     if (!me) return;
-    document.getElementById('hello').textContent = `Hey ${me.name}, your closet is ready. Totally.`;
+    document.getElementById('hello').textContent = me.style_dna?.summary
+      ? `Hey ${me.name}! ${me.style_dna.summary}`
+      : `Hey ${me.name}, your closet is ready. Totally.`;
+    if (!me.style_dna) document.getElementById('dnaLink').textContent = '✨ Read my Pinterest';
     // put their own pins on the polaroids
     const slots = document.querySelectorAll('.polaroid div');
     (me.pins || []).slice(0, slots.length).forEach((src, i) => {

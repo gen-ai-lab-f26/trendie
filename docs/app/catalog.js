@@ -53,12 +53,17 @@ const TrendieCatalog = (() => {
     'Upper East Side': ['Midtown', 'SoHo'],
     'Midtown': ['Midtown', 'SoHo'],
   };
-  const words = (s) => (s || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+  const STOP = ['for', 'the', 'and', 'with', 'something', 'some', 'want', 'need', 'looking', 'under', 'like'];
+  const words = (s) => (s || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.includes(w));
 
   function search(profile, q) {
     const qWords = words(q.q).concat(q.occasion || []);
     const likeWords = profile.styles || [];
-    const avoid = words(profile.avoid);
+    // saved style DNA from their Pinterest (read once at signup)
+    const dna = profile.style_dna || {};
+    const dnaWords = [...(dna.search_keywords || []), ...(dna.key_pieces || []), ...(dna.colors || []), ...(dna.aesthetics || [])]
+      .flatMap(words);
+    const avoid = words(profile.avoid).concat((dna.avoid || []).flatMap(words));
     const budget = q.budget || profile.budget || Infinity;
     const close = near[profile.hood] || [];
     const wantShops = profile.shops || [];
@@ -73,15 +78,20 @@ const TrendieCatalog = (() => {
         return (online && q.where.includes('online')) || (!online && q.where.includes('in-person') && profile.nyc);
       })
       .map(it => {
-        const hitQ = it.tags.filter(t => qWords.some(w => t.includes(w) || w.includes(t)));
+        // exact word or plural; partial only for long words ("jean" ~ "jeans", but "for" != "platform", "mini" != "minimal")
+        const near = (t, w) => t === w || t + 's' === w || w + 's' === t ||
+          (t.length >= 5 && w.length >= 5 && (t.startsWith(w) || w.startsWith(t)));
+        const hitQ = it.tags.filter(t => qWords.some(w => near(t, w)));
         const hitStyle = it.tags.filter(t => likeWords.includes(t));
-        let score = hitQ.length * 3 + hitStyle.length * 2;
+        const hitDna = it.tags.filter(t => dnaWords.includes(t));
+        let score = hitQ.length * 3 + hitStyle.length * 2 + hitDna.length * 2;
         if (wantShops.includes(it.store.kind)) score += 1;
         const nearIdx = close.indexOf(it.store.hood);
         if (nearIdx >= 0) score += 2 - nearIdx * 0.5;
         const why = [];
         if (hitQ.length) why.push('matches “' + hitQ.slice(0, 3).join(', ') + '”');
         if (hitStyle.length) why.push('your ' + hitStyle.slice(0, 2).join(' + ') + ' taste');
+        if (hitDna.length) why.push('on your Pinterest: ' + hitDna.slice(0, 2).join(', '));
         if (nearIdx >= 0) why.push('close to you in ' + it.store.hood);
         return { ...it, score, why: why.join(' · ') || 'in your size + budget' };
       })
