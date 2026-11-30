@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – new password</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Trendie</a></header>
+<div class="wrap">
+  <h1 class="script">New password</h1>
+  <form class="card" id="f" style="max-width:440px;margin:0 auto" novalidate>
+    <label for="pw">New password</label>
+    <input id="pw" type="password" autocomplete="new-password" placeholder="8+ characters">
+    <label for="pw2">Confirm it</label>
+    <input id="pw2" type="password" autocomplete="new-password">
+    <div class="center" style="margin-top:22px">
+      <button class="btn" type="submit" id="go">Save + open my closet →</button>
+      <p class="error" id="err" role="alert"></p>
+    </div>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('pw').value.length < 8) { $('err').textContent = 'Use at least 8 characters.'; return; }
+    if ($('pw').value !== $('pw2').value) { $('err').textContent = "Passwords don't match."; return; }
+    $('go').disabled = true;
+    // the reset link signs you in for this one step
+    const { error } = await Trendie.sb.auth.updateUser({ password: $('pw').value });
+    if (error) { $('err').textContent = 'That reset link expired. Ask for a new one from the log in page.'; $('go').disabled = false; return; }
+    location.href = 'closet.html';
+  });
+}
+</script>
+</body>
+</html>

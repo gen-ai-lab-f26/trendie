@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – log in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .box { max-width: 440px; margin: 0 auto; }
+  .note { background: #fde4ef; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .links { display: flex; justify-content: space-between; font-size: 14px; margin-top: 14px; }
+  .links a, .links button { color: var(--ink); font: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .ok { color: #1f7a3f; }
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Trendie</a></header>
+
+<div class="wrap">
+  <h1 class="script">Welcome back</h1>
+  <p class="sub">Log in to open your closet.</p>
+
+  <form class="card box" id="f" novalidate>
+    <p class="note" id="msg" hidden></p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@nyu.edu">
+    <div id="pwWrap">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password">
+    </div>
+    <div class="center" style="margin-top:22px">
+      <button class="btn" type="submit" id="go">Open my closet →</button>
+      <p class="error" id="err" role="alert"></p>
+    </div>
+    <div class="links">
+      <button type="button" id="forgot">Forgot password?</button>
+      <a href="signup.html">New here? Sign up</a>
+    </div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let resetMode = false;
+
+  function note(text, ok) { $('msg').hidden = false; $('msg').textContent = text; $('msg').classList.toggle('ok', !!ok); }
+
+  if (params.get('check')) {
+    $('email').value = params.get('check');
+    note('Almost there! We emailed ' + params.get('check') + '. Click the link in it, then log in here. Check spam too.');
+  }
+  if (params.get('confirmed')) note('Email confirmed ✓ Now log in.', true);
+
+  // already logged in? go straight to the closet
+  Trendie.user().then(u => { if (u && !params.get('check')) location.replace('closet.html'); });
+
+  $('forgot').addEventListener('click', () => {
+    resetMode = !resetMode;
+    $('pwWrap').hidden = resetMode;
+    $('go').textContent = resetMode ? 'Email me a reset link' : 'Open my closet →';
+    $('forgot').textContent = resetMode ? 'Back to log in' : 'Forgot password?';
+    $('err').textContent = '';
+  });
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim();
+    if (!email) { $('err').textContent = 'Enter your email.'; return; }
+    $('go').disabled = true; $('err').textContent = '';
+    try {
+      if (resetMode) {
+        const { error } = await Trendie.sb.auth.resetPasswordForEmail(email, { redirectTo: new URL('reset.html', location.href).href });
+        if (error) throw error;
+        note('If that email has a closet, a reset link is on its way.', true);
+      } else {
+        const { error } = await Trendie.sb.auth.signInWithPassword({ email, password: $('pw').value });
+        if (error) throw error;
+        const profile = await Trendie.requireProfile();
+        if (profile) location.href = 'closet.html';
+      }
+    } catch (err) {
+      $('err').textContent = Trendie.niceError(err);
+    }
+    $('go').disabled = false;
+  });
+}
+</script>
+</body>
+</html>

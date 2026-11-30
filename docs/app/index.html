@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – your 90s shopping bestie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .hero .card { max-width: 720px; text-align: center; padding: 48px 32px; background: var(--brown);
+    background-image: repeating-linear-gradient(0deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px),
+                      repeating-linear-gradient(90deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px); }
+  .logo { margin: 0; font-family: Pacifico, cursive; font-size: clamp(64px, 12vw, 104px); color: var(--hot); text-shadow: 5px 5px 0 var(--ink); line-height: 1.2; }
+  .pitch { margin: 12px auto 28px; max-width: 540px; font-size: 20px; font-weight: 600; color: var(--cream); text-shadow: 2px 2px 0 var(--ink); }
+  .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .steps li { background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
+  .again { display: block; margin-top: 18px; color: var(--cream); font-size: 14px; }
+</style>
+</head>
+<body>
+<main class="hero">
+  <div class="card">
+    <p class="logo">Trendie</p>
+    <p class="pitch">Your 90s shopping bestie. Drop in your inspo and get real pieces you can buy in NYC today.</p>
+    <ul class="steps">
+      <li>1 · Tell us your style</li>
+      <li>2 · Open your closet</li>
+      <li>3 · Say the vibe</li>
+      <li>4 · Shop it nearby</li>
+    </ul>
+    <a class="btn" href="signup.html" id="start">Make my closet →</a>
+    <a class="again" href="login.html" id="back">Already have a closet? Log in ♥</a>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+  // logged in already? the link takes you straight to your closet
+  Trendie.user().then(u => { if (u) { const b = document.getElementById('back'); b.href = 'closet.html'; b.textContent = 'Go back into my closet ♥'; } });
+</script>
+</body>
+</html>

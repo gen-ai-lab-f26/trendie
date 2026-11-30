@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – build your closet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  form { display: grid; gap: 24px; max-width: 760px; margin: 0 auto; }
+  .step { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Trendie</a></header>
+
+<div class="wrap">
+  <h1 class="script">Welcome to your closet</h1>
+  <p class="sub">Tell us who you are and what you love. Takes 2 minutes.</p>
+
+  <form id="f" novalidate>
+    <section class="card">
+      <p class="step">Step 1</p>
+      <h2>The basics</h2>
+      <div class="row">
+        <div><label for="name">Name</label><input id="name" type="text" placeholder="Cher" autocomplete="given-name" required></div>
+        <div class="acct"><label for="email">Email</label><input id="email" type="email" placeholder="you@nyu.edu" autocomplete="email" required></div>
+      </div>
+      <div class="row acct">
+        <div><label for="pw">Password</label><input id="pw" type="password" placeholder="8+ characters" autocomplete="new-password" minlength="8"></div>
+        <div><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password"></div>
+      </div>
+      <p class="hint acct" style="margin-top:10px">Already have a closet? <a href="login.html">Log in</a></p>
+      <label>Are you in NYC?</label>
+      <div class="chips" id="nyc"><button type="button" class="chip" data-v="yes" aria-pressed="true">Yes</button><button type="button" class="chip" data-v="no" aria-pressed="false">No</button></div>
+      <p class="error" id="notNyc" hidden>Sorry! We are only operating in NYC right now</p>
+      <div id="hoodWrap">
+        <label for="hood">Where do you usually shop from?</label>
+        <select id="hood">
+          <option value="Washington Sq / NYU">Washington Sq / NYU</option>
+          <option value="SoHo">SoHo</option>
+          <option value="East Village">East Village</option>
+          <option value="West Village">West Village</option>
+          <option value="Lower East Side">Lower East Side</option>
+          <option value="Williamsburg">Williamsburg</option>
+          <option value="Upper East Side">Upper East Side</option>
+          <option value="Midtown">Midtown</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="step">Step 2</p>
+      <h2>Fit + sizes</h2>
+      <p class="hint">So we only show you stuff that actually comes in your size.</p>
+      <label>I shop</label>
+      <div class="chips" id="dept">
+        <button type="button" class="chip" data-v="womens" aria-pressed="false">Womenswear</button>
+        <button type="button" class="chip" data-v="mens" aria-pressed="false">Menswear</button>
+        <button type="button" class="chip" data-v="both" aria-pressed="false">Both / unisex</button>
+      </div>
+      <div class="row">
+        <div><label for="top">Top size</label>
+          <select id="top"><option value="">–</option><option>XXS</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+        <div><label for="bottom">Bottom / waist</label>
+          <select id="bottom"><option value="">–</option><option>00</option><option>0</option><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>14</option><option>26</option><option>28</option><option>30</option><option>32</option><option>34</option><option>36</option></select></div>
+        <div><label for="shoe">Shoe size (US)</label>
+          <select id="shoe"><option value="">–</option></select></div>
+        <div><label for="budget">Max per piece ($)</label><input id="budget" type="number" min="10" step="5" placeholder="80"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="step">Step 3</p>
+      <h2>Your taste</h2>
+      <label>Pick your vibes (as many as you want)</label>
+      <div class="chips" id="styles">
+        <button type="button" class="chip" data-v="90s">90s</button>
+        <button type="button" class="chip" data-v="y2k">Y2K</button>
+        <button type="button" class="chip" data-v="preppy">Preppy</button>
+        <button type="button" class="chip" data-v="downtown">Downtown cool</button>
+        <button type="button" class="chip" data-v="minimal">Clean minimal</button>
+        <button type="button" class="chip" data-v="vintage">Vintage / thrift</button>
+        <button type="button" class="chip" data-v="streetwear">Streetwear</button>
+        <button type="button" class="chip" data-v="boho">Boho</button>
+        <button type="button" class="chip" data-v="going-out">Going out</button>
+        <button type="button" class="chip" data-v="sporty">Sporty</button>
+      </div>
+      <label>Where do you like to shop?</label>
+      <div class="chips" id="shops">
+        <button type="button" class="chip" data-v="big">Big stores (Zara, Aritzia…)</button>
+        <button type="button" class="chip" data-v="resale">Resale / vintage</button>
+        <button type="button" class="chip" data-v="boutique">Small boutiques</button>
+      </div>
+      <label for="avoid">Anything you never wear?</label>
+      <input id="avoid" type="text" placeholder="e.g. neon, skinny jeans, crop tops">
+    </section>
+
+    <section class="card">
+      <p class="step">Step 4</p>
+      <h2>Your Pinterest</h2>
+      <p class="hint">Paste your board link and/or drop a few pins or screenshots. This is how Trendie learns your eye.</p>
+      <label for="board">Pinterest board link</label>
+      <input id="board" type="url" placeholder="https://pinterest.com/you/your-board">
+      <label>Pins + screenshots (up to 8)</label>
+      <div class="drop" id="drop" tabindex="0" role="button">+ Drop pins here or click to upload</div>
+      <input id="file" type="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <div class="center">
+      <button class="btn" type="submit">Build my closet →</button>
+      <p class="error" id="err" role="alert"></p>
+    </div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // shoe sizes 5–13 in halves
+  for (let s = 5; s <= 13; s += 0.5) $('shoe').insertAdjacentHTML('beforeend', `<option>${s}</option>`);
+
+  function nycChanged() {
+    const inNyc = Trendie.picked($('nyc'))[0] === 'yes';
+    $('hoodWrap').hidden = !inNyc;
+    $('notNyc').hidden = inNyc;
+    // outside NYC: nothing else to fill in yet
+    document.querySelectorAll('form .card').forEach((c, i) => { if (i > 0) c.hidden = !inNyc; });
+    document.querySelector('button[type=submit]').hidden = !inNyc;
+    $('err').textContent = '';
+  }
+  Trendie.chips($('nyc'), true, nycChanged);
+  Trendie.chips($('dept'), true);
+  Trendie.chips($('styles'), false);
+  Trendie.chips($('shops'), false);
+
+  // pins: shrink each image to a small thumbnail so it fits in browser storage
+  let pins = [];
+  function shrink(file) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 320, k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        resolve(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = () => resolve(null);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  async function addFiles(files) {
+    for (const f of files) {
+      if (pins.length >= 8) break;
+      if (!f.type.startsWith('image/')) continue;
+      const d = await shrink(f);
+      if (d) pins.push(d);
+    }
+    drawPins();
+  }
+  function drawPins() {
+    $('thumbs').innerHTML = pins.map((p, i) =>
+      `<figure><img src="${p}" alt="Pin ${i + 1}"><button type="button" data-i="${i}" aria-label="Remove pin ${i + 1}">×</button></figure>`).join('');
+  }
+  $('thumbs').addEventListener('click', (e) => {
+    const i = e.target.dataset.i; if (i === undefined) return;
+    pins.splice(+i, 1); drawPins();
+  });
+  $('drop').addEventListener('click', () => $('file').click());
+  $('drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+  $('file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+  ['dragover', 'dragenter'].forEach(t => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.remove('over'); }));
+  $('drop').addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+
+  // signed in already? this page edits your closet instead of making a new account
+  let me = null, editing = false;
+  (async () => {
+    const user = await Trendie.user();
+    if (!user) return;
+    editing = true;
+    document.querySelectorAll('.acct').forEach(el => el.hidden = true);
+    document.querySelector('h1').textContent = 'Edit your closet';
+    document.querySelector('button[type=submit]').textContent = 'Save my closet →';
+    me = await Trendie.loadProfile(user);
+    if (!me) return;
+    $('name').value = me.name || '';
+    Trendie.setPicked($('nyc'), [me.nyc ? 'yes' : 'no']); nycChanged();
+    if (me.hood) $('hood').value = me.hood;
+    Trendie.setPicked($('dept'), [me.dept]);
+    $('top').value = me.sizes?.top || ''; $('bottom').value = me.sizes?.bottom || ''; $('shoe').value = me.sizes?.shoe || '';
+    $('budget').value = me.budget || '';
+    Trendie.setPicked($('styles'), me.styles); Trendie.setPicked($('shops'), me.shops);
+    $('avoid').value = me.avoid || ''; $('board').value = me.board || '';
+    pins = me.pins || []; drawPins();
+  })();
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (Trendie.picked($('nyc'))[0] !== 'yes') { $('err').textContent = 'Sorry! We are only operating in NYC right now'; return; }
+    const name = $('name').value.trim();
+    const email = $('email').value.trim();
+    const pw = $('pw').value;
+    const dept = Trendie.picked($('dept'))[0];
+    const board = $('board').value.trim();
+    const problems = [];
+    if (!name) problems.push('your name');
+    if (!editing) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) problems.push('a real email');
+      if (pw.length < 8) problems.push('a password with 8+ characters');
+      else if (pw !== $('pw2').value) problems.push('matching passwords');
+    }
+    if (!dept) problems.push('what you shop (womens / mens / both)');
+    if (board && !/^https?:\/\/([a-z]+\.)?pinterest\.[a-z.]+\//i.test(board) && !/^https?:\/\/pin\.it\//i.test(board))
+      problems.push('a real Pinterest link (or leave it blank)');
+    if (!board && pins.length === 0) problems.push('a Pinterest link or at least 1 pin');
+    if (problems.length) { $('err').textContent = 'Almost! Add ' + problems.join(', ') + '.'; return; }
+
+    const profile = {
+      name, nyc: true, hood: $('hood').value,
+      dept, sizes: { top: $('top').value, bottom: $('bottom').value, shoe: $('shoe').value },
+      budget: Number($('budget').value) || null,
+      styles: Trendie.picked($('styles')), shops: Trendie.picked($('shops')),
+      avoid: $('avoid').value.trim(), board, pins
+    };
+    const btn = document.querySelector('button[type=submit]');
+    btn.disabled = true; $('err').textContent = '';
+    try {
+      if (!editing) {
+        const { data, error } = await Trendie.sb.auth.signUp({
+          email, password: pw,
+          options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href }
+        });
+        if (error) throw error;
+        if (data.user && data.user.identities && data.user.identities.length === 0) throw new Error('already registered');
+        if (!data.session) {
+          // email confirmation is on: keep the profile until they confirm + log in
+          Trendie.local('pendingProfile', { ...profile, email });
+          location.href = 'login.html?check=' + encodeURIComponent(email);
+          return;
+        }
+      }
+      await Trendie.saveProfile(profile);
+      location.href = 'closet.html';
+    } catch (err) {
+      $('err').textContent = Trendie.niceError(err);
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

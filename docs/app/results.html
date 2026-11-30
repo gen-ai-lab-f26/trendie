@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – your picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .summary { color: var(--cream); text-align: center; font-weight: 600; margin: 0 0 18px; }
+  .filters .spacer { flex: 1; }
+  .empty { text-align: center; }
+  .item .store a { color: inherit; }
+  .cartbar { position: sticky; bottom: 16px; margin-top: 28px; display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="vibe.html">New search</a><a href="closet.html">My closet</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script">Your picks</h1>
+  <p class="summary" id="summary"></p>
+
+  <div class="card filters" id="filters">
+    <span class="lbl">Shop</span>
+    <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+    <button type="button" class="chip" data-f="in-person">In person</button>
+    <button type="button" class="chip" data-f="online">Online</button>
+    <button type="button" class="chip" data-f="resale">Resale</button>
+    <span class="spacer"></span>
+    <span id="count" style="font-size:14px;font-weight:600"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="banner">Heads up: these are <b>sample items</b> at real NYC stores while we hook up live inventory. Prices and stock aren't real yet, so check the store before you go.</p>
+
+  <div class="cartbar"><a class="btn" href="cart.html" id="cartBtn" hidden>Review my cart →</a></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script src="catalog.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let me = null, q = null;
+  Trendie.bindLogout();
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let cart = [];
+  let results = [];
+  let filter = 'all';
+
+  function key(it) { return it.store.name + '|' + it.name; }
+  function mapsLink(it) {
+    return 'https://www.google.com/maps/search/' + encodeURIComponent(it.store.name + ' ' + it.store.hood + ' New York');
+  }
+  function drawCart() {
+    $('cartLink').textContent = `Cart (${cart.length})`;
+    $('cartBtn').hidden = cart.length === 0;
+    $('cartBtn').textContent = `Review my cart (${cart.length}) →`;
+  }
+  function draw() {
+    const shown = results.filter(it => {
+      const online = it.store.hood === 'Online';
+      if (filter === 'in-person') return !online;
+      if (filter === 'online') return online;
+      if (filter === 'resale') return it.store.kind === 'resale';
+      return true;
+    });
+    $('count').textContent = `${shown.length} pick${shown.length === 1 ? '' : 's'}`;
+    if (!shown.length) {
+      $('grid').innerHTML = `<div class="card empty" style="grid-column:1/-1"><h2>Nothing yet 😩</h2><p class="hint">Try a bigger budget, fewer filters or different words.</p><a class="btn" href="vibe.html">Change my search</a></div>`;
+      return;
+    }
+    $('grid').innerHTML = shown.map((it, i) => {
+      const online = it.store.hood === 'Online';
+      const where = online ? 'Online' : 'In person · ' + it.store.hood;
+      const inCart = cart.some(c => key(c) === key(it));
+      return `<article class="item">
+        <div class="ph" style="background:${it.color}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.emoji}</div>
+        <h3>${esc(it.name)}</h3>
+        <p class="meta store">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)} ↗</a>`}</p>
+        <p class="price">$${it.price}</p>
+        <p class="why">${esc(it.why)}</p>
+        <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}" aria-label="${inCart ? 'Remove from' : 'Add to'} cart">${inCart ? '✓' : '+'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    me = p; q = me.last_search; cart = me.cart || [];
+    if (!q) { location.replace('vibe.html'); return; }
+    results = TrendieCatalog.search(me, q);
+    const bits = [];
+    if (q.q) bits.push(`“${q.q}”`);
+    if (q.cats?.length) bits.push(q.cats.join(', '));
+    if (q.budget || me.budget) bits.push(`under $${q.budget || me.budget}`);
+    const sz = [me.sizes.top, me.sizes.bottom, me.sizes.shoe && 'shoe ' + me.sizes.shoe].filter(Boolean).join(' / ');
+    $('summary').textContent = `${bits.join(' · ')}${me.nyc ? ' · near ' + me.hood : ''}${sz ? ' · size ' + sz : ''}`;
+    if (!q.where.includes('in-person') || !me.nyc) document.querySelector('[data-f="in-person"]').hidden = true;
+    draw(); drawCart();
+  });
+
+  $('filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    filter = b.dataset.f;
+    $('filters').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    draw();
+  });
+  $('grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.add'); if (!b) return;
+    const it = results.find(r => key(r) === b.dataset.k);
+    if (cart.some(c => key(c) === key(it))) cart = cart.filter(c => key(c) !== key(it));
+    else cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji });
+    draw(); drawCart();
+    Trendie.saveProfile({ cart }).catch(err => console.error(err));
+  });
+</script>
+</body>
+</html>

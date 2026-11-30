@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – what's the vibe?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .box { max-width: 760px; margin: 0 auto; }
+  textarea#q { font-size: 18px; min-height: 120px; }
+  .examples { font-size: 13px; color: #6b4b57; margin-top: 8px; }
+  .examples button { font: inherit; background: none; border: 0; padding: 0; color: var(--hot); text-decoration: underline; cursor: pointer; }
+  .loading { display: none; text-align: center; color: var(--cream); font-weight: 700; margin-top: 24px; }
+  .loading .rack { font-size: 48px; display: inline-block; animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotateY(360deg); } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="closet.html">My closet</a><a href="signup.html">Profile</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script">What's the vibe?</h1>
+  <p class="sub" id="sub">Tell us what you're going for. We'll find it in stores near you.</p>
+
+  <form class="card box" id="f" novalidate>
+    <label for="q">What are you going for?</label>
+    <textarea id="q" placeholder="brown suede mini + a going-out top for a West Village bday, under $60 each"></textarea>
+    <p class="examples">Try:
+      <button type="button" data-ex="cozy 90s Rachel Green fit for a coffee date">coffee date</button> ·
+      <button type="button" data-ex="all black going-out look for a Friday in the LES">going out</button> ·
+      <button type="button" data-ex="preppy fall layers for class, plaid skirt and a cardigan">class fit</button>
+    </p>
+
+    <label>Occasion</label>
+    <div class="chips" id="occ">
+      <button type="button" class="chip" data-v="everyday">Everyday</button>
+      <button type="button" class="chip" data-v="class">Class</button>
+      <button type="button" class="chip" data-v="date">Date</button>
+      <button type="button" class="chip" data-v="going-out">Going out</button>
+      <button type="button" class="chip" data-v="work">Internship / work</button>
+      <button type="button" class="chip" data-v="event">Event</button>
+    </div>
+
+    <label>Looking for</label>
+    <div class="chips" id="cats">
+      <button type="button" class="chip" data-v="tops">Tops</button>
+      <button type="button" class="chip" data-v="bottoms">Bottoms</button>
+      <button type="button" class="chip" data-v="dresses">Dresses</button>
+      <button type="button" class="chip" data-v="outerwear">Outerwear</button>
+      <button type="button" class="chip" data-v="shoes">Shoes</button>
+      <button type="button" class="chip" data-v="bags">Bags</button>
+    </div>
+
+    <div class="row">
+      <div><label for="budget">Max per piece ($)</label><input id="budget" type="number" min="10" step="5"></div>
+      <div><label>Shop</label>
+        <div class="chips" id="where">
+          <button type="button" class="chip" data-v="in-person" aria-pressed="true">In person</button>
+          <button type="button" class="chip" data-v="online" aria-pressed="true">Online</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="center" style="margin-top:24px">
+      <button class="btn" type="submit">Find my looks →</button>
+      <p class="error" id="err" role="alert"></p>
+    </div>
+  </form>
+
+  <p class="loading" id="loading"><span class="rack">👗</span><br>Flipping through the racks…</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let me = null;
+  Trendie.bindLogout();
+  ['occ', 'cats', 'where'].forEach(id => Trendie.chips($(id), false));
+  document.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { $('q').value = b.dataset.ex; $('q').focus(); }));
+
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    me = p;
+    $('budget').value = me.budget || '';
+    $('sub').textContent = `Shopping near ${me.hood}. Tell us what you're going for.`;
+    const last = me.last_search;
+    if (!last) return;
+    $('q').value = last.q || '';
+    Trendie.setPicked($('occ'), last.occasion); Trendie.setPicked($('cats'), last.cats);
+    if (last.budget) $('budget').value = last.budget;
+    if (last.where?.length) Trendie.setPicked($('where'), last.where);
+  });
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = $('q').value.trim();
+    const where = Trendie.picked($('where'));
+    if (q.length < 3 && Trendie.picked($('cats')).length === 0) { $('err').textContent = 'Give us at least a few words or pick what you\'re looking for.'; return; }
+    if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
+    $('f').style.display = 'none'; $('loading').style.display = 'block';
+    try {
+      await Trendie.saveProfile({ last_search: {
+        q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),
+        budget: Number($('budget').value) || null, where, at: new Date().toISOString()
+      } });
+      location.href = 'results.html';
+    } catch (err) {
+      $('f').style.display = ''; $('loading').style.display = 'none';
+      $('err').textContent = Trendie.niceError(err);
+    }
+  });
+</script>
+</body>
+</html>
