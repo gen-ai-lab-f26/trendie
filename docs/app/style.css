@@ -42,7 +42,7 @@ h1.script { font-size: clamp(40px, 7vw, 64px); color: var(--cream); text-shadow:
 .card .hint { margin: 0 0 18px; font-size: 14px; color: #6b4b57; }
 
 label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
-input[type=text], input[type=email], input[type=url], input[type=number], select, textarea {
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], select, textarea {
   width: 100%; font: inherit; font-size: 15px; padding: 12px 14px;
   border: 3px solid var(--ink); border-radius: 12px; background: #fbe8f0; color: var(--ink);
 }
