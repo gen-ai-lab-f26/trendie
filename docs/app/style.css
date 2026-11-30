@@ -40,6 +40,7 @@ h1.script { font-size: clamp(40px, 7vw, 64px); color: var(--cream); text-shadow:
 }
 .card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
 .card .hint { margin: 0 0 18px; font-size: 14px; color: #6b4b57; }
+.card a:not(.btn) { color: var(--hot); font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
 input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], select, textarea {
