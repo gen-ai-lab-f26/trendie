@@ -16,11 +16,11 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-// ---------- Pinterest helpers (pure, unit-tested in tests/style-dna.test.mjs) ----------
+// ---------- Pinterest helpers (pure, unit-tested in tests/style-dna.test.ts) ----------
 export function boardToRss(board: string): string | null {
   try {
     const u = new URL(board.trim());
-    if (!/(^|\.)pinterest\.[a-z.]+$/i.test(u.hostname)) return null; // pin.it short links can't be turned into RSS
+    if (!/(^|\.)pinterest\.[a-z.]+$/i.test(u.hostname)) return null; // pin.it short links get expanded first (see expandShortLink)
     const parts = u.pathname.split("/").filter(Boolean);
     if (parts.length < 2) return null; // need /username/board/
     const [user, slug] = parts;
@@ -83,18 +83,35 @@ async function urlToBlock(url: string) {
   } catch { return null; } finally { clearTimeout(t); }
 }
 
+export function isShortLink(link: string): boolean {
+  try { return /^(www\.)?pin\.it$/i.test(new URL(link.trim()).hostname); } catch { return false; }
+}
+
+// pin.it/abc (what the Pinterest app's Share button gives you) redirects to the real board address
+async function expandShortLink(link: string): Promise<string> {
+  if (!isShortLink(link)) return link;
+  try {
+    const r = await fetch(link.trim(), { redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (Trendie style reader)" } });
+    return r.url || link;
+  } catch { return link; }
+}
+
+// status tells the app what happened so it can offer a fix: ok | bad_link | blocked | empty | unreachable
 async function boardImages(board: string) {
-  const rss = boardToRss(board);
-  if (!rss) return { blocks: [], note: "Board link isn't a pinterest.com/username/board link, so only your uploaded pins were used." };
+  const full = await expandShortLink(board);
+  const rss = boardToRss(full);
+  if (!rss) return { blocks: [], status: "bad_link", note: "That link doesn't point to a Pinterest board. Use a link like pinterest.com/yourname/boardname (not a single pin or your profile)." };
   try {
     const r = await fetch(rss, { headers: { "User-Agent": "Mozilla/5.0 (Trendie style reader)" } });
-    if (!r.ok) return { blocks: [], note: `Pinterest wouldn't share that board (HTTP ${r.status}). Make sure it's public, or upload a few pins instead.` };
+    if (!r.ok) return { blocks: [], status: "blocked", note: `Pinterest wouldn't share that board (error ${r.status}). It has to be a public board, not a secret one.` };
     const urls = imagesFromRss(await r.text());
-    if (!urls.length) return { blocks: [], note: "Pinterest sent back an empty board. Make sure it's public, or upload a few pins instead." };
+    if (!urls.length) return { blocks: [], status: "empty", note: "Pinterest sent back an empty board. Make sure the board is public and has pins in it." };
     const blocks = (await Promise.all(urls.map(urlToBlock))).filter(Boolean);
-    return { blocks, note: blocks.length ? "" : "Couldn't download the board's images. Upload a few pins instead." };
+    return blocks.length
+      ? { blocks, status: "ok", note: "" }
+      : { blocks, status: "blocked", note: "Pinterest wouldn't let us download the board's pictures." };
   } catch (e) {
-    return { blocks: [], note: "Couldn't reach Pinterest right now. Your uploaded pins were used instead." };
+    return { blocks: [], status: "unreachable", note: "Couldn't reach Pinterest right now." };
   }
 }
 
@@ -108,7 +125,8 @@ avoid (things clearly absent from or opposite to their taste),
 search_keywords (8-15 short lowercase shopping words like "suede", "baby tee", "mary janes").
 Base everything on what is visible in the images and the profile notes. Do not invent body details or guess anyone's identity.`;
 
-Deno.serve(async (req) => {
+// (tests set __TRENDIE_TEST__ so importing this file doesn't start a server)
+if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
 
@@ -129,7 +147,7 @@ Deno.serve(async (req) => {
   if (pe || !p) return json({ error: "Finish your profile first." }, 400);
 
   const pinBlocks = (p.pins || []).map(dataUrlToBlock).filter(Boolean).slice(0, 8);
-  const board = p.board ? await boardImages(p.board) : { blocks: [], note: "" };
+  const board = p.board ? await boardImages(p.board) : { blocks: [], status: "none", note: "" };
   const images = [...pinBlocks, ...board.blocks];
   if (!images.length) return json({ error: board.note || "Add a few pins so Trendie can see your style.", note: board.note }, 422);
 
@@ -165,6 +183,7 @@ Deno.serve(async (req) => {
       pins_used: pinBlocks.length,
       board_pins_used: board.blocks.length,
       board_note: board.note,
+      board_status: board.status,
       input_tokens: out.usage?.input_tokens ?? null,
       output_tokens: out.usage?.output_tokens ?? null,
     },
