@@ -65,7 +65,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
+<script src="store.js?v=6"></script>
 <script src="ui.js?v=4"></script>
 <script>
 {
@@ -76,8 +76,15 @@
   icon('iBag', I.bag, 'Shopping Bag');
 
 
-  // logged in already? the link takes you straight to your closet
-  Trendie.user().then(u => { if (u) { const b = document.getElementById('back'); b.href = 'closet.html'; b.textContent = 'Go back into my closet ♥'; } });
+  // logged in already? no "make a closet" pitch: go shop, or back into your closet
+  Trendie.user().then(async u => {
+    if (!u) return;
+    const start = document.getElementById('start'), back = document.getElementById('back');
+    const me = await Trendie.loadProfile(u).catch(() => null);
+    if (!me) { start.textContent = 'Finish my closet →'; back.remove(); return; } // logged in but setup never finished
+    start.href = 'vibe.html'; start.textContent = `Find outfits${me.name ? ', ' + me.name.split(' ')[0] : ''} →`;
+    back.href = 'closet.html'; back.textContent = 'Go back into my closet ♥';
+  });
 }
 </script>
 </body>

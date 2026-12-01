@@ -18,6 +18,26 @@ const Trendie = {
     } catch (e) { return null; }
   },
 
+  // ---- taste from your ♡ Saved rack: which describing words (color, fabric, fit, vibe) keep showing up.
+  // Returns [{ w, n }] most-saved first. n = how many saved pieces use that word.
+  TASTE_WORDS: ('black white cream ivory beige brown tan camel chocolate grey gray charcoal navy blue red burgundy wine pink '
+    + 'green olive sage yellow butter purple lilac silver gold metallic leopard cheetah plaid gingham striped stripe floral '
+    + 'polka denim suede leather satin silk linen knit ribbed cashmere wool corduroy velvet lace mesh sheer faux fur fleece '
+    + 'cotton tweed crochet sequin oversized baggy relaxed fitted cropped low-rise high-rise wide-leg straight-leg flare '
+    + 'bootcut skinny mini midi maxi vintage y2k 90s preppy minimal boho grunge sporty western puff halter strapless '
+    + 'backless slip ruched pleated distressed washed').split(' '),
+  savedTaste(userId) {
+    const saved = (userId && Trendie.local('saved:' + userId)) || [];
+    const count = {};
+    for (const it of saved) {
+      const ws = new Set(String(it.name || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/));
+      for (const w of ws) if (Trendie.TASTE_WORDS.includes(w)) count[w] = (count[w] || 0) + 1;
+    }
+    // a word counts as "your taste" once it's on 2+ saved pieces (or on any piece while the rack is tiny)
+    const min = saved.length <= 3 ? 1 : 2;
+    return Object.entries(count).filter(([, n]) => n >= min).map(([w, n]) => ({ w, n })).sort((a, b) => b.n - a.n);
+  },
+
   async user() {
     const { data } = await Trendie.sb.auth.getSession();
     return data.session?.user || null;

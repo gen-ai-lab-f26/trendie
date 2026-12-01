@@ -71,7 +71,7 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let cart = [];
+  let cart = [], me = null;
   Trendie.bindLogout();
 
   function draw() {
@@ -81,7 +81,7 @@
       $('total').textContent = '$0';
       return;
     }
-    $('lines').innerHTML = cart.map((c, i) => `<div class="line"><span>${esc(c.name)} · ${esc(c.store.hood === 'Online' ? 'Online' : c.store.hood)}</span><span>$${c.price}<button data-i="${i}" aria-label="Remove ${esc(c.name)}">×</button></span></div>`).join('');
+    $('lines').innerHTML = cart.map((c, i) => `<div class="line"><span>${esc(c.name)} · ${esc(c.store.hood === 'NYC' ? 'In person' : c.store.hood)}</span><span>$${c.price}<button data-i="${i}" aria-label="Remove ${esc(c.name)}">×</button></span></div>`).join('');
     $('total').textContent = '$' + cart.reduce((s, c) => s + c.price, 0);
 
     // group by store, in-person first
@@ -90,9 +90,12 @@
     const groups = Object.values(byStore).sort((a, b) => (a.store.hood === 'Online') - (b.store.hood === 'Online'));
     $('stops').innerHTML = groups.map((g, i) => {
       const online = g.store.hood === 'Online';
-      const link = 'https://www.google.com/maps/search/' + encodeURIComponent(g.store.name + ' ' + g.store.hood + ' New York');
+      const link = 'https://www.google.com/maps/search/' + encodeURIComponent(
+        g.store.address ? g.store.name + ' ' + g.store.address
+        : g.store.hood === 'NYC' ? g.store.name + ' near ' + (me?.hood || 'Manhattan') + ' New York'
+        : g.store.name + ' ' + g.store.hood + ' New York');
       return `<div class="stop"><div class="pin"><span>${online ? '@' : i + 1}</span></div><div>
-        <h3>${online ? esc(g.store.name) + ' (online)' : `<a href="${link}" target="_blank" rel="noopener">${esc(g.store.name)}, ${esc(g.store.hood)} ↗</a>`}</h3>
+        <h3>${online ? esc(g.store.name) + ' (online)' : `<a href="${link}" target="_blank" rel="noopener">${esc(g.store.name)}, ${esc(g.store.address || (g.store.hood === 'NYC' ? 'nearest store' : g.store.hood))} ↗</a>`}</h3>
         <div class="picks">${g.items.map(x => `<a class="pick" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ''}>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(x.name)}</span></a>`).join('')}</div></div></div>`;
     }).join('');
   }
@@ -101,7 +104,7 @@
     cart.splice(+i, 1); draw();
     Trendie.saveProfile({ cart }).catch(err => console.error(err));
   });
-  Trendie.requireProfile().then(p => { if (!p) return; cart = p.cart || []; draw(); });
+  Trendie.requireProfile().then(p => { if (!p) return; me = p; cart = p.cart || []; draw(); });
 </script>
 </body>
 </html>

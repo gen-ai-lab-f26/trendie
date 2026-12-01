@@ -83,7 +83,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js?v=5"></script>
+<script src="store.js?v=6"></script>
 <script src="catalog.js?v=5"></script>
 <script src="ui.js?v=4"></script>
 <script>
@@ -94,7 +94,11 @@
   Trendie.bindLogout();
 
   const key = (it) => it.store.name + '|' + it.name;
-  const mapsLink = (it) => 'https://www.google.com/maps/search/' + encodeURIComponent(it.store.name + ' ' + it.store.hood + ' New York');
+  // store with a known address → that address; brand with NYC stores → the one nearest your neighborhood
+  const mapsLink = (it) => 'https://www.google.com/maps/search/' + encodeURIComponent(
+    it.store.address ? it.store.name + ' ' + it.store.address
+    : it.store.hood === 'NYC' ? it.store.name + ' near ' + (me?.hood || 'Manhattan') + ' New York'
+    : it.store.name + ' ' + it.store.hood + ' New York');
 
   // receipt "bills up": each line prints in, total counts up to the new amount
   function drawReceipt(added) {
@@ -129,13 +133,13 @@
     }
     $('grid').innerHTML = shown.map(it => {
       const online = it.store.hood === 'Online';
-      const where = online ? 'Online' : 'In person · ' + it.store.hood;
+      const where = online ? 'Online' : 'In person · ' + (it.store.hood === 'NYC' ? 'NYC' : it.store.hood);
       const inCart = cart.some(c => key(c) === key(it));
       const isSaved = saved.some(c => key(c) === key(it));
       return `<article class="item">
         <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('👗')">` : (it.emoji || '👗')}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
-        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.hood)} ↗</a>`}</p>
+        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
         <div class="acts">
@@ -148,17 +152,37 @@
 
   // real products from the shop-search function -> the card shape the page already uses
   const RESALE = /depop|poshmark|thredup|ebay|vestiaire|therealreal|grailed|beacon|buffalo exchange|vinted|mercari/i;
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '');
   const nycStores = {};
-  TrendieCatalog.items.forEach(it => { if (it.store.hood !== 'Online') nycStores[it.store.name.toLowerCase()] = it.store; });
+  TrendieCatalog.items.forEach(it => { if (it.store.hood !== 'Online') nycStores[norm(it.store.name)] = it.store; });
+  // more brands with real stores in Manhattan / Brooklyn. Map links search the one nearest your neighborhood.
+  ['H&M', 'Uniqlo', 'Madewell', 'Free People', 'Anthropologie', 'Mango', 'COS', '& Other Stories', "Levi's", 'Nike', 'Adidas',
+   'New Balance', 'Converse', 'Vans', 'Dr. Martens', 'Steve Madden', 'Aldo', 'J.Crew', 'Gap', 'Old Navy', 'Banana Republic',
+   'American Eagle', 'Aerie', 'Hollister', 'Lululemon', 'Alo Yoga', 'Everlane', 'Sézane', 'Skims', 'Kith', 'Carhartt WIP',
+   'Ralph Lauren', 'Coach', "Bloomingdale's", 'Nordstrom', "Macy's", 'Saks Fifth Avenue', 'Century 21', 'T.J. Maxx', 'Marshalls']
+    .forEach(n => { if (!nycStores[norm(n)]) nycStores[norm(n)] = { name: n, hood: 'NYC', kind: 'big' }; });
+  const esc_re = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const findNyc = (source) => {
+    const src = norm(source);
+    return Object.entries(nycStores).find(([n]) => new RegExp('(^|[^a-z0-9])' + esc_re(n) + '($|[^a-z0-9])').test(src));
+  };
   function fromLive(list) {
+    // taste from your ♡ saved rack: matching pieces get a boost and say so
+    const taste = new Set(Trendie.savedTaste(me.id).map(t => t.w));
     const want = new Set(TrendieCatalog.words([q.q, ...(q.occasion || []), ...(me.style_dna?.search_keywords || []), ...(me.style_dna?.colors || [])].join(' ')));
     return list.map(r => {
-      const nyc = Object.entries(nycStores).find(([n]) => r.source.toLowerCase().includes(n));
-      const store = nyc ? nyc[1] : { name: r.source, hood: 'Online', kind: RESALE.test(r.source) || r.used ? 'resale' : 'big' };
-      const hits = TrendieCatalog.words(r.title).filter(w => want.has(w));
-      const why = [hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', nyc ? `${store.name} has a store in ${store.hood}` : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
-      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true };
-    }).sort((a, b) => (b.store.hood !== 'Online') - (a.store.hood !== 'Online'));
+      const nyc = r.nearby ? null : findNyc(r.source);
+      const kind = RESALE.test(r.source) || r.used ? 'resale' : 'big';
+      // r.nearby = Google says a store near you carries it (from the "available nearby" search)
+      const store = r.nearby ? { name: r.source, hood: 'NYC', kind, address: r.address || '' }
+        : nyc ? nyc[1] : { name: r.source, hood: 'Online', kind };
+      const titleWords = TrendieCatalog.words(r.title);
+      const hits = titleWords.filter(w => want.has(w) && !taste.has(w));
+      const likes = [...new Set(titleWords.filter(w => taste.has(w)))];
+      const why = [likes.length ? `like stuff you saved: ${likes.slice(0, 3).join(', ')}` : '', hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', r.nearby ? `in stock at a store near you${r.address ? ' (' + r.address + ')' : ''}` : nyc ? (store.hood === 'NYC' ? `${store.name} has NYC stores` : `${store.name} has a store in ${store.hood}`) : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
+      const score = likes.length * 2 + new Set(hits).size;
+      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score };
+    }).sort((a, b) => (b.store.hood !== 'Online') - (a.store.hood !== 'Online') || b.score - a.score);
   }
 
   async function attention() {
@@ -186,7 +210,7 @@
     const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
     results = live || TrendieCatalog.search(me, q);
     $('banner').innerHTML = live
-      ? 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means the brand has an NYC store; call ahead for stock.'
+      ? 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means Google found it at a store near you or the brand has NYC stores; call ahead for stock.'
       : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.`;
     if (!q.where.includes('in-person') || !me.nyc) document.querySelector('[data-f="in-person"]').hidden = true;
     draw(); drawReceipt();

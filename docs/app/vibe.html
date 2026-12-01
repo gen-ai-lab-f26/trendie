@@ -72,7 +72,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js?v=5"></script>
+<script src="store.js?v=6"></script>
 <script src="ui.js?v=4"></script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -119,15 +119,17 @@
 
   // Vague searches ("going out top") get 2-3 words from your Pinterest style DNA so results match YOUR taste.
   // Specific searches (5+ words) are left alone, and words already in the search aren't repeated.
+  // ...plus words from pieces you ♡ saved (they go first: saves are the strongest signal of what you actually like)
   function withStyle(text) {
-    const dna = me?.style_dna;
-    if (!dna) return text;
+    const dna = me?.style_dna || {};
+    const fromSaved = Trendie.savedTaste(me?.id).map(t => t.w);
+    if (!me?.style_dna && !fromSaved.length) return text;
     const have = text.toLowerCase();
     const words = have.split(/\s+/).filter(Boolean);
     if (words.length >= 5) return text;
     const avoid = (dna.avoid || []).join(' ').toLowerCase();
     // describing words only (color, fabric, vibe), never other garments, so "top" doesn't turn into "top mini skirt"
-    const extra = [...(dna.colors || []).slice(0, 1), ...(dna.fabrics || []), ...(dna.aesthetics || []), ...(words.length ? [] : dna.key_pieces || [])]
+    const extra = [...fromSaved, ...(dna.colors || []).slice(0, 1), ...(dna.fabrics || []), ...(dna.aesthetics || []), ...(words.length ? [] : dna.key_pieces || [])]
       .map(w => String(w).toLowerCase().trim())
       .filter(w => w && !have.includes(w) && !avoid.includes(w));
     const n = words.length <= 2 ? 3 : 2;
@@ -168,11 +170,11 @@
       budget: Number($('budget').value) || null, where, at: new Date().toISOString()
     };
     try {
-      // real products (1 SerpApi search). If it fails we still go on and show the sample picks.
+      // real products (1 SerpApi search, or 2 when both in person + online are on). If it fails we still go on and show the sample picks.
       try {
         const words = withStyle(q || search.occasion.join(' '));
         if (words !== q) search.style_words = words;
-        const live = await Trendie.shopSearch({ q: words, cats: search.cats, budget: search.budget || me?.budget, dept: me?.dept });
+        const live = await Trendie.shopSearch({ q: words, cats: search.cats, budget: search.budget || me?.budget, dept: me?.dept, where });
         search.live = live.items; search.live_q = live.q;
       } catch (err) { search.live = null; search.live_error = err.message; }
       await Trendie.saveProfile({ last_search: search });
