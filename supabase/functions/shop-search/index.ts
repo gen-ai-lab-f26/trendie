@@ -5,6 +5,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const MAX_RESULTS = 24;
+const PER_STORE = 4; // so one brand (looking at you, Fashion Nova) can't take over the whole rack
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -23,11 +24,13 @@ export function buildQuery(input: { q?: string; dept?: string; cats?: string[] }
   return parts.join(" ").slice(0, 160).trim();
 }
 
-// Turn SerpApi's shopping_results into the small shape the app uses. Drops anything without a photo or price.
-export function normalize(results: any[], budget?: number) {
+// Turn SerpApi's shopping_results into the small shape the app uses. Drops anything without a photo or price,
+// over budget, or a 5th+ item from the same store. Pass several lists (nearby first) and they're merged in order.
+export function normalize(results: any[], budget?: number, more: any[][] = []) {
   const out: any[] = [];
   const seen = new Set<string>();
-  for (const r of results || []) {
+  const perStore: Record<string, number> = {};
+  for (const r of [...(results || []), ...more.flat()]) {
     const price = typeof r?.extracted_price === "number" ? r.extracted_price : NaN;
     const img = clean(r?.thumbnail || r?.serpapi_thumbnail, 600);
     const link = clean(r?.product_link || r?.link, 600);
@@ -38,10 +41,29 @@ export function normalize(results: any[], budget?: number) {
     if (budget && price > budget) continue;
     const key = (title + "|" + source).toLowerCase();
     if (seen.has(key)) continue;
+    const storeKey = (source || "Online store").toLowerCase();
+    if ((perStore[storeKey] || 0) >= PER_STORE) continue;
     seen.add(key);
-    out.push({ title, price: Math.round(price), source: source || "Online store", link, img, used: !!r?.second_hand_condition });
+    perStore[storeKey] = (perStore[storeKey] || 0) + 1;
+    const item: any = { title, price: Math.round(price), source: source || "Online store", link, img, used: !!r?.second_hand_condition };
+    if (r?.__nearby) { item.nearby = true; if (r.__address) item.address = clean(r.__address, 100); }
+    out.push(item);
     if (out.length >= MAX_RESULTS) break;
   }
+  return out;
+}
+
+// Results from Google's "available nearby" filter. Items in the plain list are marked nearby; the
+// "Stores near you" block (nearby_shopping_results) lists stores, each with the matching items they carry.
+export function nearbyResults(data: any): any[] {
+  const out: any[] = [];
+  for (const place of Array.isArray(data?.nearby_shopping_results) ? data.nearby_shopping_results : []) {
+    const items = place?.items || place?.products || place?.shopping_results || [];
+    for (const it of Array.isArray(items) ? items : []) {
+      out.push({ ...it, source: it?.source || place?.title, __nearby: true, __address: place?.address });
+    }
+  }
+  for (const r of Array.isArray(data?.shopping_results) ? data.shopping_results : []) out.push({ ...r, __nearby: true });
   return out;
 }
 
@@ -65,24 +87,36 @@ if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
   if (!q) return json({ error: "Tell me what you're looking for" }, 400);
   const budget = Number(input.budget) > 0 ? Number(input.budget) : undefined;
 
-  const url = new URL("https://serpapi.com/search.json");
-  url.search = new URLSearchParams({
-    engine: "google_shopping",
-    q,
-    location: "New York,New York,United States",
-    gl: "us",
-    hl: "en",
-    api_key: key,
-  }).toString();
+  // where = ["in-person", "online"] from the search page. In person = Google's "available nearby" filter
+  // (a 2nd SerpApi search); online = the normal search. Both picked = 2 searches, run at the same time.
+  const where: string[] = Array.isArray(input.where) && input.where.length ? input.where : ["online"];
+  const wantNear = where.includes("in-person"), wantOnline = where.includes("online") || !wantNear;
+  const serp = async (extra: Record<string, string>, signal: AbortSignal) => {
+    const url = new URL("https://serpapi.com/search.json");
+    url.search = new URLSearchParams({
+      engine: "google_shopping", q, location: "New York,New York,United States", gl: "us", hl: "en", api_key: key, ...extra,
+    }).toString();
+    const r = await fetch(url, { signal });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.error) throw new Error(clean(data.error || r.statusText, 160) || "unknown error");
+    return data;
+  };
 
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 20000);
   try {
-    const r = await fetch(url, { signal: ctl.signal });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok || data.error) return json({ error: "Search failed: " + clean(data.error || r.statusText, 160) }, 502);
-    const items = normalize(data.shopping_results || [], budget);
-    return json({ q, items, searched_at: new Date().toISOString() });
+    const [near, online] = await Promise.allSettled([
+      wantNear ? serp({ tbs: "mr:1,local_avail:1" }, ctl.signal) : Promise.resolve(null),
+      wantOnline ? serp({}, ctl.signal) : Promise.resolve(null),
+    ]);
+    const nearData = near.status === "fulfilled" ? near.value : null;
+    const onlineData = online.status === "fulfilled" ? online.value : null;
+    if (!nearData && !onlineData) {
+      const why = [near, online].map((x: any) => x.status === "rejected" ? x.reason?.message : "").filter(Boolean)[0];
+      return json({ error: "Search failed: " + (why || "no results") }, 502);
+    }
+    const items = normalize(nearData ? nearbyResults(nearData) : [], budget, [onlineData?.shopping_results || []]);
+    return json({ q, items, searches: [nearData, onlineData].filter(Boolean).length, searched_at: new Date().toISOString() });
   } catch (e) {
     return json({ error: "Search timed out, try again" }, 504);
   } finally {
