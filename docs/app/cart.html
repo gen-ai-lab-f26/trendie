@@ -31,6 +31,7 @@
   .card .picks a.pick, .pick { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-decoration: none; background: #fff; padding: 4px 8px 4px 4px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
   .pick[href]:hover span { color: var(--hot); text-decoration: underline; }
   .pick img { width: 44px; height: 44px; object-fit: contain; background: #fff; }
+  .back-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -55,6 +56,10 @@
       <h2>Your shopping route</h2>
       <p class="hint">Stores to hit in person, then what to grab online. You check price + size at the store before you buy. Trendie never buys anything for you.</p>
       <div id="stops"></div>
+      <div class="back-row">
+        <a class="btn" href="results.html">← Back to my picks</a>
+        <a class="btn" href="vibe.html">New search</a>
+      </div>
     </section>
   </div>
   <p class="banner">Store names open Google Maps. Item photos link to the product page so you can check price and stock before you go.</p>
