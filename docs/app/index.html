@@ -3,42 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trendie – your 90s shopping bestie</title>
+<title>Trendie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
-  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .hero .card { max-width: 720px; text-align: center; padding: 48px 32px; background: var(--brown);
-    background-image: repeating-linear-gradient(0deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px),
-                      repeating-linear-gradient(90deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px); }
-  .logo { margin: 0; font-family: Pacifico, cursive; font-size: clamp(64px, 12vw, 104px); color: var(--hot); text-shadow: 5px 5px 0 var(--ink); line-height: 1.2; }
-  .pitch { margin: 12px auto 28px; max-width: 540px; font-size: 20px; font-weight: 600; color: var(--cream); text-shadow: 2px 2px 0 var(--ink); }
-  .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 32px; padding: 0; list-style: none; }
-  .steps li { background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
-  .again { display: block; margin-top: 18px; color: var(--cream); font-size: 14px; }
+  .desk { min-height: calc(100vh - 44px); display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; padding: 24px 16px; gap: 12px; }
+  .icons { display: flex; flex-direction: column; gap: 22px; align-self: start; padding-top: 8px; }
+  .dicon { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #fff; font: 14px var(--pixel); text-align: center; padding: 6px; }
+  .dicon svg { width: 44px; height: 44px; filter: drop-shadow(2px 2px 0 #0006); }
+  .dicon span { padding: 1px 4px; }
+  .dicon:hover span, .dicon:focus span { background: var(--navy); outline: 1px dotted #fff; }
+  .main { max-width: 640px; width: 100%; justify-self: center; }
+  /* the logo panel: the one place plaid lives on this page */
+  .logo-panel {
+    text-align: center; padding: 34px 16px 30px; margin: -24px -24px 22px;
+    background-color: var(--brown);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px),
+      repeating-linear-gradient(90deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px);
+  }
+  .logo { margin: 0; font-family: Pacifico, cursive; font-size: clamp(64px, 13vw, 112px); color: var(--hot); text-shadow: 5px 5px 0 var(--ink); line-height: 1.2; }
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .login { font-size: 16px; }
+  .ticker { overflow: hidden; white-space: nowrap; margin-top: 22px; padding: 6px 0; background: #fff3f8; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; font: 14px var(--pixel); }
+  .ticker > span { display: inline-block; padding-left: 100%; animation: tick 38s linear infinite; }
+  .ticker:hover > span { animation-play-state: paused; }
+  @keyframes tick { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker > span { animation: none; padding-left: 8px; } }
+  @media (max-width: 760px) {
+    .desk { grid-template-columns: 1fr; align-items: start; }
+    .icons { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 6px; order: 2; }
+    .icons.right { display: none; }
+  }
 </style>
 </head>
 <body>
-<main class="hero">
-  <div class="card">
-    <p class="logo">Trendie</p>
-    <p class="pitch">Your 90s shopping bestie. Drop in your inspo and get real pieces you can buy in NYC today.</p>
-    <ul class="steps">
-      <li>1 · Tell us your style</li>
-      <li>2 · Open your closet</li>
-      <li>3 · Say the vibe</li>
-      <li>4 · Shop it nearby</li>
-    </ul>
-    <a class="btn" href="signup.html" id="start">Make my closet →</a>
-    <a class="again" href="login.html" id="back">Already have a closet? Log in ♥</a>
+<main class="desk">
+  <nav class="icons" aria-label="Desktop">
+    <a class="dicon" href="closet.html" id="iCloset"></a>
+    <a class="dicon" href="vibe.html" id="iVibe"></a>
+    <a class="dicon" href="cart.html" id="iBag"></a>
+  </nav>
+
+  <div class="main">
+    <section class="card clip" data-title="Trendie.exe" data-icon="hanger">
+      <div class="logo-panel"><p class="logo">Trendie</p></div>
+      <div class="cta">
+        <a class="btn" href="signup.html" id="start">Make my closet →</a>
+        <a class="login" href="login.html" id="back">Already have a closet? Log in</a>
+      </div>
+      <div class="ticker" aria-label="Stores Trendie shops"><span>Now shopping: Zara SoHo ✦ Aritzia ✦ Reformation ✦ Beacon's Closet ✦ Buffalo Exchange ✦ L Train Vintage ✦ Urban Outfitters ✦ Brandy Melville ✦ Awoke Vintage ✦ Depop ✦ Stüssy ✦</span></div>
+      <div class="status-bar" id="status">
+        <p class="status-bar-field" id="visits"></p>
+        <p class="status-bar-field">NYC only</p>
+        <p class="status-bar-field">Best viewed in any browser</p>
+      </div>
+    </section>
   </div>
+
+  <div class="icons right" aria-hidden="true"></div>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
+{
+  const I = TrendieUI.ICONS;
+  const icon = (id, svg, text) => { document.getElementById(id).innerHTML = svg + `<span>${text}</span>`; };
+  icon('iCloset', I.closet, 'My Closet');
+  icon('iVibe', I.search, 'Vibe Search');
+  icon('iBag', I.bag, 'Shopping Bag');
+
+  // a small honest visit counter: counts visits from this browser only
+  let n = 1;
+  try { n = (Number(localStorage.getItem('trendie:visits')) || 0) + 1; localStorage.setItem('trendie:visits', n); } catch (e) {}
+  document.getElementById('visits').textContent = `Visit #${String(n).padStart(4, '0')} on this computer`;
+
   // logged in already? the link takes you straight to your closet
   Trendie.user().then(u => { if (u) { const b = document.getElementById('back'); b.href = 'closet.html'; b.textContent = 'Go back into my closet ♥'; } });
+}
 </script>
 </body>
 </html>

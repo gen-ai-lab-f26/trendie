@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – your receipt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
   .layout { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 28px; align-items: start; }
   @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-  .receipt { background: #fffdf6; border: 0; border-radius: 4px; box-shadow: 8px 8px 0 var(--ink); padding: 28px 24px; font-family: 'Space Mono', monospace; font-size: 14px; }
+  .receipt { background: #fffdf6; border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 6px 6px 0 rgba(0,0,0,.25); padding: 28px 24px; font-family: 'Space Mono', monospace; font-size: 14px; }
   .receipt .r-logo { font-family: Pacifico, cursive; color: var(--hot); font-size: 34px; text-align: center; margin: 0; }
   .receipt .r-head { text-align: center; margin: 4px 0 14px; }
   .receipt .line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
@@ -45,8 +46,8 @@
       <p class="thx">xoxo · thank u for shopping</p>
     </section>
 
-    <section class="card">
-      <h2 class="script" style="font-size:32px;font-weight:400">Your shopping route</h2>
+    <section class="card" data-title="Mall Directory — your route" data-icon="bag">
+      <h2>Your shopping route</h2>
       <p class="hint">Stores to hit in person, then what to grab online. You check price + size at the store before you buy. Trendie never buys anything for you.</p>
       <div id="stops"></div>
     </section>
@@ -56,6 +57,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

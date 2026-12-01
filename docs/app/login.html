@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – log in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
   .box { max-width: 440px; margin: 0 auto; }
@@ -22,7 +23,7 @@
   <h1 class="script">Welcome back</h1>
   <p class="sub">Log in to open your closet.</p>
 
-  <form class="card box" id="f" novalidate>
+  <form class="card box" id="f" data-title="Log on to Trendie" data-icon="closet" novalidate>
     <p class="note" id="msg" hidden></p>
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@nyu.edu">
@@ -43,6 +44,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – new password</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="index.html">Trendie</a></header>
 <div class="wrap">
   <h1 class="script">New password</h1>
-  <form class="card" id="f" style="max-width:440px;margin:0 auto" novalidate>
+  <form class="card" id="f" data-title="Change password" data-icon="hanger" style="max-width:440px;margin:0 auto" novalidate>
     <label for="pw">New password</label>
     <input id="pw" type="password" autocomplete="new-password" placeholder="8+ characters">
     <label for="pw2">Confirm it</label>
@@ -25,6 +26,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);

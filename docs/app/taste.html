@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – your style DNA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
   .box { max-width: 720px; margin: 0 auto; }
-  .reading { text-align: center; color: var(--cream); font-weight: 700; }
+  .reading { max-width: 520px; margin: 0 auto; text-align: center; font-weight: 600; }
+  .progress-indicator { margin: 14px 0 4px; }
+  .progress-indicator-bar { transition: width .4s; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sw { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; width: 64px; text-align: center; }
+  .sw i { width: 48px; height: 48px; display: block; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff; }
   .reading .pins { display: flex; justify-content: center; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
-  .reading .pins img { width: 72px; height: 96px; object-fit: cover; border: 3px solid var(--ink); border-radius: 10px; animation: bob 1.4s ease-in-out infinite; }
+  .reading .pins img { width: 72px; height: 88px; object-fit: cover; background: #fff; padding: 4px 4px 12px; box-shadow: 2px 3px 8px #0003; animation: bob 1.4s ease-in-out infinite; }
   .reading .pins img:nth-child(2n) { animation-delay: .3s; }
   @keyframes bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
   @media (prefers-reduced-motion: reduce) { .reading .pins img { animation: none; } }
@@ -34,12 +40,14 @@
 <div class="wrap">
   <h1 class="script">Your style DNA</h1>
 
-  <div class="reading" id="reading">
+  <section class="card reading" id="reading" data-title="Reading pins…" data-icon="search">
     <div class="pins" id="pinRow"></div>
     <p>Reading your Pinterest… this takes about 10–20 seconds.</p>
-  </div>
+    <div class="progress-indicator segmented"><span class="progress-indicator-bar" id="bar" style="width: 5%"></span></div>
+    <p class="hint" id="barText" style="margin:6px 0 0">Unpacking pins…</p>
+  </section>
 
-  <section class="card box" id="result" hidden>
+  <section class="card box" id="result" data-title="Style DNA Properties" data-icon="closet" hidden>
     <p class="summary" id="summary"></p>
     <div id="groups"></div>
     <p class="warn" id="note" hidden></p>
@@ -50,7 +58,7 @@
     </div>
   </section>
 
-  <section class="card box" id="fail" hidden>
+  <section class="card box" id="fail" data-title="Trendie" data-icon="hanger" hidden>
     <h2>Hmm, that didn't work 😩</h2>
     <p class="hint" id="failMsg"></p>
     <p class="hint">No stress: Trendie still works off the vibes and sizes you picked. You can retry any time.</p>
@@ -64,6 +72,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -71,12 +80,34 @@
   const LABELS = { aesthetics: 'Your vibe', colors: 'Colors', key_pieces: 'Key pieces', silhouettes: 'Shapes', fabrics: 'Fabrics', stores_vibe: 'Where it lives', avoid: 'Not you' };
   Trendie.bindLogout();
 
+  // color names -> fabric swatches (CSS knows most names; a few fashion words get mapped)
+  const FASHION = { brown: '#6b4226', tan: '#d2b48c', khaki: '#c3b091', cream: '#f4ecd8', camel: '#c19a6b', 'baby pink': '#f8c8dc', blush: '#f2b8c6', burgundy: '#800020', olive: '#708238', denim: '#5b7ea4', 'baby blue': '#a7c7e7', nude: '#e3bc9a', ivory: '#fffff0', charcoal: '#36454f', mocha: '#7b5b48', sage: '#b2ac88', cherry: '#d2042d', rust: '#b7410e', mustard: '#e1ad01', lilac: '#c8a2c8', taupe: '#8b7d6b', espresso: '#4b3621', 'hot pink': '#ff69b4' };
+  function swatchColor(name) {
+    const n = name.toLowerCase().trim();
+    if (FASHION[n]) return FASHION[n];
+    const last = n.split(' ').pop();
+    if (CSS.supports('color', n.replace(/\s+/g, ''))) return n.replace(/\s+/g, '');
+    if (FASHION[last]) return FASHION[last];
+    if (CSS.supports('color', last)) return last;
+    return null;
+  }
+  function swatches(list) {
+    return `<div class="swatches">${list.map(c => { const col = swatchColor(c); return `<span class="sw"><i style="background:${col || 'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)'}"></i>${esc(c)}</span>`; }).join('')}</div>`;
+  }
+  let barTimer = null;
+  function runBar() {
+    const steps = ['Unpacking pins…', 'Looking at colors…', 'Checking silhouettes…', 'Writing your style DNA…'];
+    let w = 5, i = 0;
+    clearInterval(barTimer);
+    barTimer = setInterval(() => { w = Math.min(92, w + 7); $('bar').style.width = w + '%'; if (w > (i + 1) * 22 && i < steps.length - 1) $('barText').textContent = steps[++i]; }, 700);
+  }
   function show(dna) {
+    clearInterval(barTimer);
     $('reading').hidden = true; $('fail').hidden = true; $('result').hidden = false;
     $('summary').textContent = dna.summary || 'Here is what we picked up from your pins.';
     $('groups').innerHTML = Object.entries(LABELS)
       .filter(([k]) => dna[k]?.length)
-      .map(([k, label]) => `<div class="group"><h3>${label}</h3><div class="tags">${dna[k].map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`)
+      .map(([k, label]) => `<div class="group"><h3>${label}</h3>${k === 'colors' ? swatches(dna[k]) : `<div class="tags">${dna[k].map(t => `<span>${esc(t)}</span>`).join('')}</div>`}</div>`)
       .join('');
     const m = dna.meta || {};
     $('note').hidden = !m.board_note; $('note').textContent = m.board_note || '';
@@ -87,9 +118,10 @@
   async function run(profile) {
     $('result').hidden = true; $('fail').hidden = true; $('reading').hidden = false;
     $('pinRow').innerHTML = (profile.pins || []).slice(0, 5).map(p => `<img src="${esc(p)}" alt="">`).join('');
-    try { show(await Trendie.readTaste()); }
+    runBar();
+    try { const dna = await Trendie.readTaste(); $('bar').style.width = '100%'; TrendieUI.Sound.ding(); TrendieUI.pet(); show(dna); }
     catch (err) {
-      $('reading').hidden = true; $('fail').hidden = false;
+      clearInterval(barTimer); $('reading').hidden = true; $('fail').hidden = false;
       $('failMsg').textContent = err.message;
     }
   }

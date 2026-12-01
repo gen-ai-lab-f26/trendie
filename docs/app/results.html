@@ -5,14 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – your picks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
-  .summary { color: var(--cream); text-align: center; font-weight: 600; margin: 0 0 18px; }
+  .wrap { max-width: 1200px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+  .summary { color: #fff; text-align: center; font-weight: 600; margin: 0 0 18px; text-shadow: 1px 1px 0 var(--teal-dk); }
   .filters .spacer { flex: 1; }
-  .empty { text-align: center; }
-  .item .store a { color: inherit; }
-  .cartbar { position: sticky; bottom: 16px; margin-top: 28px; display: flex; justify-content: center; }
+  /* catalog page */
+  .catalog .win-body { background: #fffdf8 !important; }
+  .catalog .grid { margin-top: 18px; }
+  .item .ph { background: var(--tint); }
+  .item .price { display: inline-block; align-self: flex-start; padding: 2px 12px; margin: 8px 0 0 -4px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M8 26C6 8 92 4 95 22c2 16-60 26-84 18C2 37 4 20 20 12' fill='none' stroke='%23e0377f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .item .why { font-family: "Gochi Hand", cursive; font-size: 17px; line-height: 1.25; color: #3a2d8c; background: none; padding: 0; transform: rotate(-1deg); }
+  .item .add { width: auto; height: auto; border-radius: 999px; font-size: 15px; padding: 8px 14px; min-height: 40px; }
+  /* live receipt */
+  .receipt-win { position: sticky; top: 16px; }
+  .receipt { font-family: "Space Mono", monospace; font-size: 14px; }
+  .receipt .head { text-align: center; margin: 0 0 8px; }
+  .receipt .head b { font-family: Pacifico, cursive; color: var(--hot); font-size: 28px; font-weight: 400; display: block; line-height: 1.2; }
+  .receipt hr { border: 0; border-top: 2px dashed var(--ink); margin: 10px 0; }
+  .receipt .line { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; animation: print .35s ease-out; }
+  .receipt .line span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .receipt .total { font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; }
+  .receipt .empty { color: var(--muted); text-align: center; padding: 10px 0; }
+  @keyframes print { from { opacity: 0; transform: translateY(-6px); } }
+  .receipt .btn { width: 100%; text-align: center; margin-top: 12px; font-size: 16px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .receipt-win { position: static; }
+  }
+  @media (prefers-reduced-motion: reduce) { .receipt .line { animation: none; } }
 </style>
 </head>
 <body>
@@ -25,45 +50,66 @@
   <h1 class="script">Your picks</h1>
   <p class="summary" id="summary"></p>
 
-  <div class="card filters" id="filters">
-    <span class="lbl">Shop</span>
-    <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
-    <button type="button" class="chip" data-f="in-person">In person</button>
-    <button type="button" class="chip" data-f="online">Online</button>
-    <button type="button" class="chip" data-f="resale">Resale</button>
-    <span class="spacer"></span>
-    <span id="count" style="font-size:14px;font-weight:600"></span>
+  <div class="layout">
+    <section class="card catalog" data-title="Trendie Catalog — Fall '98" data-icon="search">
+      <div class="filters" id="filters">
+        <span class="lbl">Shop</span>
+        <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="in-person">In person</button>
+        <button type="button" class="chip" data-f="online">Online</button>
+        <button type="button" class="chip" data-f="resale">Resale</button>
+        <span class="spacer"></span>
+        <span id="count" style="font-size:14px;font-weight:600"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="banner">Heads up: these are <b>sample items</b> at real NYC stores while we hook up live inventory. Prices and stock aren't real yet, so check the store before you go.</p>
+    </section>
+
+    <aside class="card receipt-win clip" data-title="Receipt.txt" data-icon="bag">
+      <div class="receipt" aria-live="polite">
+        <p class="head"><b>Trendie</b>*** YOUR BAG ***</p>
+        <hr>
+        <div id="lines"></div>
+        <hr>
+        <div class="total"><span>TOTAL</span><span id="total">$0</span></div>
+        <a class="btn" href="cart.html" id="cartBtn">Check out my route →</a>
+      </div>
+    </aside>
   </div>
-
-  <div class="grid" id="grid"></div>
-
-  <p class="banner">Heads up: these are <b>sample items</b> at real NYC stores while we hook up live inventory. Prices and stock aren't real yet, so check the store before you go.</p>
-
-  <div class="cartbar"><a class="btn" href="cart.html" id="cartBtn" hidden>Review my cart →</a></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
 <script src="catalog.js"></script>
+<script src="ui.js"></script>
 <script>
+{
   const $ = (id) => document.getElementById(id);
-  let me = null, q = null;
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let me = null, q = null, cart = [], results = [], filter = 'all', shownTotal = 0;
   Trendie.bindLogout();
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let cart = [];
-  let results = [];
-  let filter = 'all';
+  const key = (it) => it.store.name + '|' + it.name;
+  const mapsLink = (it) => 'https://www.google.com/maps/search/' + encodeURIComponent(it.store.name + ' ' + it.store.hood + ' New York');
 
-  function key(it) { return it.store.name + '|' + it.name; }
-  function mapsLink(it) {
-    return 'https://www.google.com/maps/search/' + encodeURIComponent(it.store.name + ' ' + it.store.hood + ' New York');
-  }
-  function drawCart() {
+  // receipt "bills up": each line prints in, total counts up to the new amount
+  function drawReceipt(added) {
     $('cartLink').textContent = `Cart (${cart.length})`;
+    $('lines').innerHTML = cart.length
+      ? cart.map(c => `<div class="line"${added && key(c) === added ? '' : ' style="animation:none"'}><span>${esc(c.name)}</span><span>$${c.price}</span></div>`).join('')
+      : '<p class="empty">Nothing in your bag yet.<br>Hit “Add to bag” on a pick.</p>';
+    const target = cart.reduce((s, c) => s + c.price, 0);
+    const from = shownTotal, start = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - start) / 450);
+      shownTotal = Math.round(from + (target - from) * k);
+      $('total').textContent = '$' + shownTotal;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
     $('cartBtn').hidden = cart.length === 0;
-    $('cartBtn').textContent = `Review my cart (${cart.length}) →`;
   }
+
   function draw() {
     const shown = results.filter(it => {
       const online = it.store.hood === 'Online';
@@ -74,22 +120,38 @@
     });
     $('count').textContent = `${shown.length} pick${shown.length === 1 ? '' : 's'}`;
     if (!shown.length) {
-      $('grid').innerHTML = `<div class="card empty" style="grid-column:1/-1"><h2>Nothing yet 😩</h2><p class="hint">Try a bigger budget, fewer filters or different words.</p><a class="btn" href="vibe.html">Change my search</a></div>`;
+      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Nothing yet 😩</h2><p class="hint">Try a bigger budget, fewer filters or different words.</p><a class="btn" href="vibe.html">Change my search</a></div>`;
       return;
     }
-    $('grid').innerHTML = shown.map((it, i) => {
+    $('grid').innerHTML = shown.map(it => {
       const online = it.store.hood === 'Online';
       const where = online ? 'Online' : 'In person · ' + it.store.hood;
       const inCart = cart.some(c => key(c) === key(it));
       return `<article class="item">
-        <div class="ph" style="background:${it.color}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.emoji}</div>
+        <div class="ph" style="--tint:${it.color}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.emoji}</div>
         <h3>${esc(it.name)}</h3>
-        <p class="meta store">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)} ↗</a>`}</p>
+        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
-        <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}" aria-label="${inCart ? 'Remove from' : 'Add to'} cart">${inCart ? '✓' : '+'}</button>
+        <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
       </article>`;
     }).join('');
+  }
+
+  async function attention() {
+    // once per search: a mall-style announcement built from the real results
+    const seenKey = 'trendie:attn:' + (q.at || q.q);
+    try { if (sessionStorage.getItem(seenKey)) return; sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+    const near = results.filter(r => r.store.hood !== 'Online');
+    const cheapest = results.slice().sort((a, b) => a.price - b.price)[0];
+    if (!cheapest) return;
+    const where = me.hood ? ` near <b>${esc(me.hood)}</b>` : '';
+    await TrendieUI.dialog({
+      title: 'Attention shoppers!',
+      icon: 'info',
+      text: `<b>ATTENTION SHOPPERS!</b><br>${near.length} of your picks are in stores${where}.<br>Lowest price on the rack: <b>${esc(cheapest.name)}</b> at ${esc(cheapest.store.name)}, $${cheapest.price}.`,
+      ok: "Let's shop",
+    });
   }
 
   Trendie.requireProfile().then(p => {
@@ -101,10 +163,11 @@
     if (q.q) bits.push(`“${q.q}”`);
     if (q.cats?.length) bits.push(q.cats.join(', '));
     if (q.budget || me.budget) bits.push(`under $${q.budget || me.budget}`);
-    const sz = [me.sizes.top, me.sizes.bottom, me.sizes.shoe && 'shoe ' + me.sizes.shoe].filter(Boolean).join(' / ');
+    const sz = [me.sizes?.top, me.sizes?.bottom, me.sizes?.shoe && 'shoe ' + me.sizes.shoe].filter(Boolean).join(' / ');
     $('summary').textContent = `${bits.join(' · ')}${me.nyc ? ' · near ' + me.hood : ''}${sz ? ' · size ' + sz : ''}`;
     if (!q.where.includes('in-person') || !me.nyc) document.querySelector('[data-f="in-person"]').hidden = true;
-    draw(); drawCart();
+    draw(); drawReceipt();
+    attention();
   });
 
   $('filters').addEventListener('click', (e) => {
@@ -116,11 +179,13 @@
   $('grid').addEventListener('click', (e) => {
     const b = e.target.closest('.add'); if (!b) return;
     const it = results.find(r => key(r) === b.dataset.k);
-    if (cart.some(c => key(c) === key(it))) cart = cart.filter(c => key(c) !== key(it));
-    else cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji });
-    draw(); drawCart();
+    let added = null;
+    if (cart.some(c => key(c) === key(it))) { cart = cart.filter(c => key(c) !== key(it)); TrendieUI.Sound.pop(); }
+    else { cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji }); added = key(it); TrendieUI.Sound.chaChing(); TrendieUI.pet(); }
+    draw(); drawReceipt(added);
     Trendie.saveProfile({ cart }).catch(err => console.error(err));
   });
+}
 </script>
 </body>
 </html>

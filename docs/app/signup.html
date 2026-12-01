@@ -5,11 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – build your closet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
-  form { display: grid; gap: 24px; max-width: 760px; margin: 0 auto; }
-  .step { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); margin: 0 0 4px; }
+  .wizard { max-width: 880px; margin: 0 auto; }
+  .wizard .win-body { padding: 0 !important; }
+  .wiz { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 520px; }
+  .wiz aside { background: linear-gradient(180deg, var(--navy), #1084d0); color: #fff; padding: 22px 16px; font: 15px var(--pixel); }
+  .wiz aside .art { width: 72px; height: 72px; margin: 0 0 18px; filter: drop-shadow(3px 3px 0 #0006); }
+  .wiz aside ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .wiz aside li { opacity: .65; display: flex; gap: 8px; align-items: center; }
+  .wiz aside li.on { opacity: 1; font-weight: 600; }
+  .wiz aside li.done::before { content: "✓"; } .wiz aside li:not(.done)::before { content: "›"; }
+  .wiz .pane { padding: 26px; display: flex; flex-direction: column; }
+  .wiz .pane form { flex: 1; }
+  .step { font: 600 13px var(--pixel); letter-spacing: .04em; color: var(--hot); margin: 0 0 4px; }
+  .navrow { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #808080; box-shadow: 0 1px #fff inset; padding-top: 16px; margin-top: 22px; }
+  .navrow .btn98 { min-width: 96px; min-height: 34px; }
+  @media (max-width: 700px) { .wiz { grid-template-columns: 1fr; } .wiz aside { padding: 14px 16px; } .wiz aside .art { display: none; } .wiz aside ol { grid-auto-flow: column; overflow-x: auto; } }
 </style>
 </head>
 <body>
@@ -19,8 +33,15 @@
   <h1 class="script">Welcome to your closet</h1>
   <p class="sub">Tell us who you are and what you love. Takes 2 minutes.</p>
 
+  <section class="card wizard clip" data-title="Trendie Setup Wizard" data-icon="closet">
+  <div class="wiz">
+    <aside>
+      <div class="art" id="art"></div>
+      <ol id="steps"><li>The basics</li><li>Fit + sizes</li><li>Your taste</li><li>Your Pinterest</li></ol>
+    </aside>
+    <div class="pane">
   <form id="f" novalidate>
-    <section class="card">
+    <section class="stepbox" data-step="0">
       <p class="step">Step 1</p>
       <h2>The basics</h2>
       <div class="row">
@@ -50,7 +71,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="stepbox" data-step="1" hidden>
       <p class="step">Step 2</p>
       <h2>Fit + sizes</h2>
       <p class="hint">So we only show you stuff that actually comes in your size.</p>
@@ -71,7 +92,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="stepbox" data-step="2" hidden>
       <p class="step">Step 3</p>
       <h2>Your taste</h2>
       <label>Pick your vibes (as many as you want)</label>
@@ -97,7 +118,7 @@
       <input id="avoid" type="text" placeholder="e.g. neon, skinny jeans, crop tops">
     </section>
 
-    <section class="card">
+    <section class="stepbox" data-step="3" hidden>
       <p class="step">Step 4</p>
       <h2>Your Pinterest</h2>
       <p class="hint">Paste your board link and/or drop a few pins or screenshots. This is how Trendie learns your eye.</p>
@@ -109,15 +130,22 @@
       <div class="thumbs" id="thumbs"></div>
     </section>
 
-    <div class="center">
-      <button class="btn" type="submit">Build my closet →</button>
-      <p class="error" id="err" role="alert"></p>
+    <p class="error" id="err" role="alert"></p>
+    <div class="navrow">
+      <button class="btn98" type="button" id="back" disabled>&lt; Back</button>
+      <button class="btn98 default" type="button" id="next">Next &gt;</button>
+      <button class="btn98" type="button" id="cancel">Cancel</button>
     </div>
+    <button type="submit" hidden id="realSubmit"></button>
   </form>
+    </div>
+  </div>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   // shoe sizes 5–13 in halves
@@ -127,9 +155,8 @@
     const inNyc = Trendie.picked($('nyc'))[0] === 'yes';
     $('hoodWrap').hidden = !inNyc;
     $('notNyc').hidden = inNyc;
-    // outside NYC: nothing else to fill in yet
-    document.querySelectorAll('form .card').forEach((c, i) => { if (i > 0) c.hidden = !inNyc; });
-    document.querySelector('button[type=submit]').hidden = !inNyc;
+    // outside NYC: can't go past step 1 yet
+    $('next').disabled = !inNyc;
     $('err').textContent = '';
   }
   Trendie.chips($('nyc'), true, nycChanged);
@@ -161,7 +188,7 @@
       const d = await shrink(f);
       if (d) pins.push(d);
     }
-    drawPins();
+    drawPins(); $('err').textContent = '';
   }
   function drawPins() {
     $('thumbs').innerHTML = pins.map((p, i) =>
@@ -186,7 +213,7 @@
     editing = true;
     document.querySelectorAll('.acct').forEach(el => el.hidden = true);
     document.querySelector('h1').textContent = 'Edit your closet';
-    document.querySelector('button[type=submit]').textContent = 'Save my closet →';
+    finishLabel = 'Save';
     me = await Trendie.loadProfile(user);
     if (!me) return;
     $('name').value = me.name || '';
@@ -199,6 +226,50 @@
     $('avoid').value = me.avoid || ''; $('board').value = me.board || '';
     pins = me.pins || []; drawPins();
   })();
+
+  // ---------- setup wizard ----------
+  var finishLabel = finishLabel || 'Finish';
+  let step = 0;
+  const boxes = [...document.querySelectorAll('.stepbox')];
+  const stepLis = [...document.querySelectorAll('#steps li')];
+  $('art').innerHTML = TrendieUI.ICONS.closet;
+  function stepProblems(i) {
+    const p = [];
+    if (i === 0) {
+      if (!$('name').value.trim()) p.push('your name');
+      if (!editing) {
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) p.push('a real email');
+        if ($('pw').value.length < 8) p.push('a password with 8+ characters');
+        else if ($('pw').value !== $('pw2').value) p.push('matching passwords');
+      }
+    }
+    if (i === 1 && !Trendie.picked($('dept'))[0]) p.push('what you shop (womens / mens / both)');
+    return p;
+  }
+  function show(i) {
+    step = i;
+    boxes.forEach((b, j) => b.hidden = j !== i);
+    stepLis.forEach((li, j) => { li.classList.toggle('on', j === i); li.classList.toggle('done', j < i); });
+    $('back').disabled = i === 0;
+    $('next').textContent = i === boxes.length - 1 ? finishLabel : 'Next >';
+    $('err').textContent = '';
+    if (i === 0) nycChanged();
+    const first = boxes[i].querySelector('input, select, button.chip');
+    if (first && document.activeElement !== document.body) first.focus({ preventScroll: true });
+  }
+  $('next').addEventListener('click', () => {
+    const p = stepProblems(step);
+    if (p.length) { $('err').textContent = 'Almost! Add ' + p.join(', ') + '.'; return; }
+    TrendieUI.Sound.pop();
+    if (step < boxes.length - 1) show(step + 1);
+    else $('f').requestSubmit($('realSubmit'));
+  });
+  $('back').addEventListener('click', () => show(Math.max(0, step - 1)));
+  $('cancel').addEventListener('click', async () => {
+    if (await TrendieUI.dialog({ title: 'Trendie Setup', text: 'Quit setup? Nothing you typed will be saved.', icon: 'warn', ok: 'Quit', cancel: 'Keep going' }))
+      location.href = 'index.html';
+  });
+  show(0);
 
   $('f').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -228,7 +299,7 @@
       styles: Trendie.picked($('styles')), shops: Trendie.picked($('shops')),
       avoid: $('avoid').value.trim(), board, pins
     };
-    const btn = document.querySelector('button[type=submit]');
+    const btn = $('next');
     btn.disabled = true; $('err').textContent = '';
     try {
       if (!editing) {

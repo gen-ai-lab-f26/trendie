@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trendie – what's the vibe?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css">
 <link rel="stylesheet" href="style.css">
 <style>
   .box { max-width: 760px; margin: 0 auto; }
   textarea#q { font-size: 18px; min-height: 120px; }
   .examples { font-size: 13px; color: #6b4b57; margin-top: 8px; }
   .examples button { font: inherit; background: none; border: 0; padding: 0; color: var(--hot); text-decoration: underline; cursor: pointer; }
-  .loading { display: none; text-align: center; color: var(--cream); font-weight: 700; margin-top: 24px; }
-  .loading .rack { font-size: 48px; display: inline-block; animation: spin 1.2s linear infinite; }
-  @keyframes spin { to { transform: rotateY(360deg); } }
+  .loading { display: none; max-width: 460px; margin: 24px auto 0; text-align: center; font-weight: 600; }
+  .loading .progress-indicator { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -27,7 +27,7 @@
   <h1 class="script">What's the vibe?</h1>
   <p class="sub" id="sub">Tell us what you're going for. We'll find it in stores near you.</p>
 
-  <form class="card box" id="f" novalidate>
+  <form class="card box" id="f" data-title="Find: Outfits" data-icon="search" novalidate>
     <label for="q">What are you going for?</label>
     <textarea id="q" placeholder="brown suede mini + a going-out top for a West Village bday, under $60 each"></textarea>
     <p class="examples">Try:
@@ -72,11 +72,15 @@
     </div>
   </form>
 
-  <p class="loading" id="loading"><span class="rack">👗</span><br>Flipping through the racks…</p>
+  <section class="card loading" id="loading" data-title="Searching NYC…" data-icon="search">
+    Flipping through the racks…
+    <div class="progress-indicator segmented"><span class="progress-indicator-bar" id="bar" style="width: 10%"></span></div>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let me = null;
@@ -107,6 +111,7 @@
     if (q.length < 3 && Trendie.picked($('cats')).length === 0) { $('err').textContent = 'Give us at least a few words or pick what you\'re looking for.'; return; }
     if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
     $('f').style.display = 'none'; $('loading').style.display = 'block';
+    let w = 10; const t = setInterval(() => { w = Math.min(95, w + 15); $('bar').style.width = w + '%'; }, 120);
     try {
       await Trendie.saveProfile({ last_search: {
         q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),

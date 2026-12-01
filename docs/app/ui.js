@@ -1,0 +1,137 @@
+// Trendie UI chrome: Win98 title bars, taskbar + Start menu, clock, sound, pixel pet, dialogs.
+// All icons are drawn here (no Microsoft artwork).
+(() => {
+  const ICONS = {
+    hanger: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 2h2v1h1v2H9V4H8v2h1v1h1v1h2v1h2v1h1v2H1v-2h1V9h2V8h2V7h1V6h1V5H7z" fill="#15090f"/><path d="M3 11h10v-1h-1V9h-2V8H9V7H7v1H6v1H4v1H3z" fill="#f5b8d2"/></svg>',
+    closet: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 1h12v14H2z" fill="#15090f"/><path d="M3 2h4.5v12H3zM8.5 2H13v12H8.5z" fill="#d8357a"/><path d="M6 7h1v2H6zM9 7h1v2H9z" fill="#fff"/></svg>',
+    search: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M4 1h5v1h1v1h1v5h-1v1H9v1H4V9H3V8H2V3h1V2h1z" fill="#15090f"/><path d="M4 2h5v1h1v5H9v1H4V8H3V3h1z" fill="#bfe9ff"/><path d="M10 10h2v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1z" fill="#15090f"/></svg>',
+    bag: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 2h6v1h1v3h2v9H2V6h2V3h1z" fill="#15090f"/><path d="M3 7h10v7H3z" fill="#d8357a"/><path d="M6 3h4v3H9V4H7v2H6z" fill="#f5b8d2"/></svg>',
+    soundOn: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 6h3l3-3h1v10H8l-3-3H2z" fill="#15090f"/><path d="M11 5h1v1h1v4h-1v1h-1v-1h1V6h-1z" fill="#0a1f8f"/></svg>',
+    soundOff: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 6h3l3-3h1v10H8l-3-3H2z" fill="#15090f"/><path d="M11 6h1v1h1V6h1v1h-1v2h1v1h-1V9h-1v1h-1V9h1V7h-1z" fill="#c00"/></svg>',
+    pet: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 3h6v1h2v2h1v6h-1v1h-2v1H5v-1H3v-1H2V6h1V4h2z" fill="#15090f"/><path d="M5 4h6v1h1v1h1v6h-1v1H4v-1H3V6h1V5h1z" fill="#f5b8d2"/><path d="M5 7h2v2H5zM9 7h2v2H9z" fill="#15090f"/><path d="M7 10h2v1H7z" fill="#d8357a"/></svg>',
+    info: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0a1f8f" stroke="#15090f" stroke-width="2"/><rect x="14" y="13" width="4" height="11" fill="#fff"/><rect x="14" y="7" width="4" height="4" fill="#fff"/></svg>',
+    warn: '<svg viewBox="0 0 32 32"><path d="M16 3l14 26H2z" fill="#ffd23f" stroke="#15090f" stroke-width="2"/><rect x="14" y="11" width="4" height="10" fill="#15090f"/><rect x="14" y="23" width="4" height="4" fill="#15090f"/></svg>',
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('trendie:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('trendie:' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  // ---------- sound (on by default, user can mute from the tray) ----------
+  let ctx = null;
+  function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return ctx; }
+  function tone(freq, start, dur, type = 'square', gain = 0.06) {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, a.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + start + dur);
+    o.connect(g).connect(a.destination); o.start(a.currentTime + start); o.stop(a.currentTime + start + dur + 0.02);
+  }
+  const Sound = {
+    on() { return store.get('sound', true); },
+    chaChing() { if (!Sound.on()) return; tone(988, 0, 0.08); tone(1319, 0.08, 0.35, 'triangle', 0.08); tone(2637, 0.1, 0.25, 'sine', 0.03); },
+    ding() { if (!Sound.on()) return; tone(784, 0, 0.12, 'triangle', 0.07); tone(1175, 0.1, 0.25, 'triangle', 0.06); },
+    pop() { if (!Sound.on()) return; tone(660, 0, 0.06, 'square', 0.04); },
+  };
+
+  // ---------- title bars on any [data-title] window ----------
+  function titleBars(root = document) {
+    root.querySelectorAll('[data-title]:not(.has-bar)').forEach(win => {
+      const body = document.createElement('div'); body.className = 'win-body';
+      const status = [...win.children].filter(c => c.classList.contains('status-bar'));
+      status.forEach(c => c.remove());
+      while (win.firstChild) body.appendChild(win.firstChild);
+      const icon = ICONS[win.dataset.icon || 'hanger'] || ICONS.hanger;
+      win.innerHTML = `<div class="title-bar"><div class="title-bar-text">${icon}${esc(win.dataset.title)}</div>
+        <div class="title-bar-controls"><button class="btn98" type="button" aria-label="Minimize" tabindex="-1"></button><button class="btn98" type="button" aria-label="Maximize" tabindex="-1"></button><button class="btn98" type="button" aria-label="Close" tabindex="-1"></button></div></div>`;
+      win.appendChild(body);
+      status.forEach(c => win.appendChild(c));
+      win.classList.add('has-bar');
+      // the fake buttons do something small and harmless
+      win.querySelector('[aria-label=Close]').addEventListener('click', () => { Sound.pop(); win.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 220 }); });
+    });
+  }
+
+  // ---------- dialog ----------
+  function dialog({ title = 'Trendie', text = '', icon = 'info', ok = 'OK', cancel = null }) {
+    return new Promise(resolve => {
+      const back = document.createElement('div'); back.className = 'dialog-back';
+      back.innerHTML = `<div class="window dialog" role="alertdialog" aria-labelledby="dlgT" aria-describedby="dlgB">
+        <div class="title-bar"><div class="title-bar-text" id="dlgT">${esc(title)}</div><div class="title-bar-controls"><button class="btn98" aria-label="Close" data-r="0"></button></div></div>
+        <div class="window-body">${ICONS[icon] || ICONS.info}<div id="dlgB">${text}</div></div>
+        <div class="actions"><button class="btn98 default" data-r="1">${esc(ok)}</button>${cancel ? `<button class="btn98" data-r="0">${esc(cancel)}</button>` : ''}</div></div>`;
+      document.body.appendChild(back);
+      back.querySelector('.default').focus();
+      const done = (r) => { back.remove(); document.removeEventListener('keydown', key); resolve(r); };
+      const key = (e) => { if (e.key === 'Escape') done(false); };
+      document.addEventListener('keydown', key);
+      back.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) done(b.dataset.r === '1'); });
+    });
+  }
+
+  // ---------- taskbar ----------
+  function taskbar() {
+    if (document.querySelector('.taskbar')) return;
+    // links from the old top bar become Start menu items
+    const old = [...document.querySelectorAll('.topbar nav a')].map(a => ({ href: a.getAttribute('href'), text: a.textContent.trim(), logout: a.hasAttribute('data-logout') }));
+    const base = [
+      { href: 'index.html', text: 'Trendie home', icon: 'hanger' },
+      { href: 'closet.html', text: 'My closet', icon: 'closet' },
+      { href: 'vibe.html', text: 'Vibe search', icon: 'search' },
+      { href: 'cart.html', text: 'Shopping bag', icon: 'bag' },
+    ];
+    const seen = new Set(base.map(b => b.href));
+    const extra = old.filter(o => !seen.has(o.href) && !o.logout && o.href !== '#');
+    const logout = old.some(o => o.logout);
+    const title = document.title.replace(/^Trendie\s*[–-]\s*/, '') || 'Trendie';
+
+    const bar = document.createElement('div'); bar.className = 'taskbar';
+    bar.innerHTML = `
+      <button class="btn98 start" type="button" aria-haspopup="menu" aria-expanded="false">${ICONS.hanger}Start</button>
+      <div class="task"><button class="btn98" type="button" tabindex="-1">${ICONS.hanger.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}${esc(title)}</button></div>
+      <div class="tray">
+        <span class="pet" title="Your closet pal">${ICONS.pet}</span>
+        <button type="button" class="snd" aria-label="Sound on"></button>
+        <span class="clock"></span>
+      </div>`;
+    document.body.appendChild(bar);
+
+    const menu = document.createElement('div'); menu.className = 'startmenu'; menu.hidden = true; menu.setAttribute('role', 'menu');
+    menu.innerHTML = `<div class="side">Trendie 98</div><ul>
+      ${base.concat(extra).map(b => `<li><a role="menuitem" href="${esc(b.href)}">${ICONS[b.icon] ? ICONS[b.icon].replace('<svg', '<svg width="20" height="20"') : ''}${esc(b.text)}</a></li>`).join('')}
+      <li><span class="soon">Avatar try-on <i class="wip" title="Under construction">wip</i></span></li>
+      <li><span class="soon">Live store stock <i class="wip" title="Under construction">wip</i></span></li>
+      <li><hr></li>
+      ${logout ? '<li><a role="menuitem" href="#" data-logout>Log out…</a></li>' : '<li><a role="menuitem" href="login.html">Log in…</a></li>'}
+    </ul>`;
+    document.body.appendChild(menu);
+    const start = bar.querySelector('.start');
+    const toggle = (open) => { menu.hidden = !open; start.setAttribute('aria-expanded', String(open)); if (open) { Sound.pop(); menu.querySelector('a').focus(); } };
+    start.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); start.focus(); } });
+    if (window.Trendie && Trendie.bindLogout) Trendie.bindLogout();
+
+    // sound toggle
+    const snd = bar.querySelector('.snd');
+    const drawSnd = () => { const on = Sound.on(); snd.innerHTML = on ? ICONS.soundOn : ICONS.soundOff; snd.setAttribute('aria-label', on ? 'Sound on (click to mute)' : 'Sound off (click to unmute)'); };
+    snd.addEventListener('click', () => { store.set('sound', !Sound.on()); drawSnd(); Sound.ding(); });
+    drawSnd();
+
+    // clock
+    const clock = bar.querySelector('.clock');
+    const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+    tick(); setInterval(tick, 15000);
+  }
+
+  function pet() {
+    const p = document.querySelector('.pet'); if (!p) return;
+    p.classList.remove('happy'); void p.offsetWidth; p.classList.add('happy');
+  }
+
+  window.TrendieUI = { ICONS, Sound, dialog, titleBars, pet, esc };
+  const boot = () => { titleBars(); taskbar(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

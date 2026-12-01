@@ -1,112 +1,180 @@
-/* Trendie shared styles: chocolate brown + icy pink plaid, black ink, Pacifico + Poppins */
+/* Trendie: Windows 98 desktop + Clueless pink, sprinkled not smothered.
+   Text always sits on solid light windows so it's easy to read. */
 :root {
+  --teal: #0b7a78;
+  --teal-dk: #075a58;
+  --win: #c3c3c3;
+  --navy: #0a1f8f;
   --brown: #4a2a20;
   --pink: #f5b8d2;
   --hot: #e0377f;
-  --ink: #140810;
+  --ink: #15090f;
   --cream: #fbe3ee;
-  --paper: #fff5f9;
+  --paper: #ffffff;
+  --muted: #5d4952;
+  --pixel: "Pixelify Sans", "Poppins", system-ui, sans-serif;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  font-family: Poppins, system-ui, sans-serif;
+  font: 16px/1.55 Poppins, system-ui, sans-serif;
   color: var(--ink);
   min-height: 100vh;
-  background-color: var(--brown);
-  background-image:
-    repeating-linear-gradient(0deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px, rgba(20,8,6,.45) 40px 52px, transparent 52px 80px),
-    repeating-linear-gradient(90deg, rgba(240,140,184,.55) 0 10px, transparent 10px 40px, rgba(20,8,6,.45) 40px 52px, transparent 52px 80px);
+  padding-bottom: 56px; /* room for the taskbar */
+  background-color: var(--teal);
+  /* quiet 90s confetti, low contrast so it never fights the text */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round' opacity='.22'%3E%3Cpath d='M18 30q8-10 16 0t16 0' stroke='%23f5b8d2'/%3E%3Cpath d='M110 112l12 12M122 112l-12 12' stroke='%23ffe27a'/%3E%3Ccircle cx='128' cy='34' r='6' stroke='%23ffffff'/%3E%3Cpath d='M36 120l10-14 10 14z' stroke='%23f5b8d2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* top bar */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 28px; background: var(--ink); color: #fff;
-  border-top: 6px dotted #fff;
-}
-.topbar .brand { font-family: Pacifico, cursive; font-size: 30px; color: var(--pink); text-decoration: none; }
-.topbar nav a { color: #fff; margin-left: 18px; font-size: 14px; font-weight: 600; }
+/* old top bar: ui.js moves its links into the Start menu */
+.topbar { display: none; }
 
-.wrap { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 36px 18px 40px; }
 .script { font-family: Pacifico, cursive; font-weight: 400; }
-h1.script { font-size: clamp(40px, 7vw, 64px); color: var(--cream); text-shadow: 4px 4px 0 var(--ink); text-align: center; margin: 0 0 8px; }
-.sub { text-align: center; color: var(--cream); font-weight: 600; margin: 0 0 32px; }
-
-.card {
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 22px;
-  box-shadow: 8px 8px 0 var(--ink); padding: 28px;
+h1.script {
+  font-size: clamp(36px, 6vw, 56px); line-height: 1.15; color: #fff;
+  text-shadow: 3px 3px 0 var(--ink); text-align: center; margin: 0 0 6px;
 }
-.card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
-.card .hint { margin: 0 0 18px; font-size: 14px; color: #6b4b57; }
-.card a:not(.btn) { color: var(--hot); font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.sub { text-align: center; color: #fff; font-weight: 600; margin: 0 0 28px; text-shadow: 1px 1px 0 var(--teal-dk); }
 
-label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+/* ---------- windows ---------- */
+.card {
+  background: var(--paper); color: var(--ink);
+  border: 0; border-radius: 0;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 6px 6px 0 rgba(0,0,0,.25);
+  padding: 26px; position: relative;
+}
+.card.has-bar { padding: 0; background: var(--win); }
+.card.has-bar > .title-bar { margin: 3px 3px 0; }
+.card.has-bar > .status-bar { margin: 0 3px 3px; }
+.status-bar-field { font: 13px var(--pixel); padding: 2px 6px; }
+.card.has-bar > .win-body { background: var(--paper); margin: 3px; padding: 24px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+.title-bar { background: linear-gradient(90deg, var(--navy), #1084d0); }
+.title-bar-text { font-family: var(--pixel); font-weight: 600; font-size: 14px; letter-spacing: .02em; display: flex; align-items: center; gap: 6px; }
+.title-bar-text img, .title-bar-text svg { width: 16px; height: 16px; }
+.title-bar-controls .btn98 { min-width: 16px; min-height: 14px; padding: 0; }
+.card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+.card .hint { margin: 0 0 18px; font-size: 15px; color: var(--muted); }
+.card a:not(.btn):not(.btn98) { color: var(--hot); font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* gel-pen glitter underline for a word or two */
+.gel { background: linear-gradient(90deg, #ff7ac0, #b48cff, #6fd3ff, #ff7ac0) bottom / 100% 5px no-repeat; padding-bottom: 3px; }
+
+label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
 input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], select, textarea {
-  width: 100%; font: inherit; font-size: 15px; padding: 12px 14px;
-  border: 3px solid var(--ink); border-radius: 12px; background: #fbe8f0; color: var(--ink);
+  width: 100%; font: inherit; font-size: 16px; padding: 11px 13px; min-height: 46px;
+  border: 0; border-radius: 0; background: #fff; color: var(--ink);
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
 }
 textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: 3px solid var(--hot); outline-offset: 2px; }
+::placeholder { color: #8b7a82; }
 
-.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
 
-/* chips (pick one or many) */
+/* chips stay pink: that's the Clueless half */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  padding: 8px 16px; border-radius: 999px; border: 2px solid var(--ink);
-  background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 40px;
+  padding: 7px 16px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink);
 }
 .chip[aria-pressed="true"] { background: var(--hot); color: #fff; }
 
-/* buttons */
+/* main buttons: pink pill with a Win98 shadow */
 .btn {
   display: inline-block; font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; text-decoration: none;
-  padding: 14px 34px; border-radius: 999px; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
-  background: var(--hot); color: #fff;
+  padding: 13px 30px; border-radius: 999px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  background: var(--hot); color: #fff; min-height: 48px;
 }
-.btn.dark { background: var(--ink); color: #fff; border-color: #fff; box-shadow: 5px 5px 0 var(--hot); }
+.btn.dark { background: var(--ink); color: #fff; border-color: #fff; box-shadow: 4px 4px 0 var(--hot); }
 .btn.light { background: #fff; color: var(--ink); }
-.btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn98 { font-family: var(--pixel); font-size: 14px; cursor: pointer; color: #000; min-height: 30px; padding: 0 16px; }
 .center { text-align: center; }
 
-.error { color: #b0003a; font-weight: 600; font-size: 14px; margin-top: 10px; min-height: 1em; }
+.error { color: #b0003a; font-weight: 700; font-size: 15px; margin-top: 10px; min-height: 1em; }
 
-/* dropzone for pins */
+/* pins as Polaroids */
 .drop {
-  border: 3px dashed var(--hot); border-radius: 16px; background: #fde4ef; padding: 22px;
+  border: 3px dashed var(--hot); background: #fff3f8; padding: 22px;
   text-align: center; font-weight: 700; color: var(--hot); cursor: pointer;
 }
-.drop.over { background: #f9c6dc; }
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 12px; }
-.thumbs figure { margin: 0; position: relative; }
-.thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--ink); border-radius: 10px; display: block; }
+.drop.over { background: #ffd9ea; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; margin-top: 14px; }
+.thumbs figure, .polaroid-pin {
+  margin: 0; position: relative; background: #fff; padding: 6px 6px 18px;
+  box-shadow: 0 2px 0 #00000022, 2px 4px 10px #00000026; transform: rotate(-2deg);
+}
+.thumbs figure:nth-child(2n) { transform: rotate(2deg); }
+.thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .thumbs button {
-  position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%;
+  position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%;
   border: 2px solid var(--ink); background: #fff; cursor: pointer; font-weight: 800; line-height: 1; padding: 0;
 }
 
-/* results */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; }
-.filters .lbl { font-weight: 800; margin-right: 4px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-top: 24px; }
-.item { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 12px; display: flex; flex-direction: column; }
-.item .ph {
-  aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  font-size: 44px; position: relative;
+/* butterfly clip on a window corner */
+.clip::after {
+  content: ""; position: absolute; top: -16px; right: 96px; width: 44px; height: 30px; z-index: 2; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cg stroke='%2315090f' stroke-width='1.6'%3E%3Cpath d='M22 15C16 2 3 1 3 9s9 9 19 6z' fill='%23b48cff'/%3E%3Cpath d='M22 15C28 2 41 1 41 9s-9 9-19 6z' fill='%23b48cff'/%3E%3Cpath d='M22 15c-7 4-14 13-6 13s6-9 6-13z' fill='%23ff7ac0'/%3E%3Cpath d='M22 15c7 4 14 13 6 13s-6-9-6-13z' fill='%23ff7ac0'/%3E%3Crect x='20.5' y='8' width='3' height='16' rx='1.5' fill='%2315090f'/%3E%3C/g%3E%3Ccircle cx='10' cy='8' r='1.6' fill='%23fff'/%3E%3Ccircle cx='34' cy='8' r='1.6' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain;
 }
-.item .tag { position: absolute; top: 8px; left: 8px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+
+/* results */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.filters .lbl { font-weight: 800; margin-right: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
+.item { background: #fff; padding: 12px; display: flex; flex-direction: column; position: relative;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff; }
+.item .ph { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 44px; position: relative; }
+.item .tag { position: absolute; top: 8px; left: 8px; background: var(--navy); color: #fff; font: 600 11px var(--pixel); padding: 3px 8px; }
 .item h3 { margin: 10px 0 2px; font-size: 16px; }
-.item .meta { font-size: 13px; color: #6b4b57; margin: 0; }
-.item .price { font-weight: 800; font-size: 18px; margin: 8px 0 0; }
-.item .why { font-size: 12px; background: #fde4ef; border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
-.item .add { margin-top: auto; align-self: flex-end; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--hot); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+.item .meta { font-size: 14px; color: var(--muted); margin: 0; }
+.item .price { font-weight: 800; font-size: 19px; margin: 8px 0 0; }
+.item .why { font-size: 13px; background: #fff3f8; padding: 6px 8px; margin-top: 8px; }
+.item .add { margin-top: auto; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--hot); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; margin-top: 10px; }
 .item .add[aria-pressed="true"] { background: var(--ink); }
-.banner { background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 16px; font-size: 13px; margin-top: 18px; }
+.banner { background: #fff; color: var(--ink); padding: 10px 14px; font-size: 14px; margin-top: 18px;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf; }
+
+/* ---------- taskbar + Start menu (built by ui.js) ---------- */
+.taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 44px; display: flex; align-items: center; gap: 6px;
+  padding: 4px 6px; background: var(--win); box-shadow: inset 0 1px #fff, inset 0 2px #dfdfdf;
+}
+.taskbar .start { display: flex; align-items: center; gap: 6px; font-weight: 700; min-height: 34px; }
+.taskbar .start img, .taskbar .start svg { width: 20px; height: 20px; }
+.taskbar .task { flex: 1; overflow: hidden; display: flex; gap: 6px; }
+.taskbar .task .btn98 { max-width: 220px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080; }
+.tray { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; font: 13px var(--pixel);
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+.tray button { background: none; border: 0; padding: 0; cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center; }
+.tray svg { width: 20px; height: 20px; }
+.pet { width: 24px; height: 24px; }
+.pet.happy { animation: hop .5s ease 2; }
+@keyframes hop { 50% { transform: translateY(-8px); } }
+.startmenu { position: fixed; left: 4px; bottom: 46px; z-index: 60; display: flex; background: var(--win); min-width: 250px;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff; padding: 3px; }
+.startmenu .side { width: 30px; background: linear-gradient(0deg, var(--navy), #1084d0); color: #fff; writing-mode: vertical-rl; transform: rotate(180deg);
+  font: 700 16px var(--pixel); padding: 8px 4px; }
+.startmenu ul { list-style: none; margin: 0; padding: 2px; flex: 1; }
+.startmenu a, .startmenu span.soon { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: #000; text-decoration: none; font: 15px var(--pixel); }
+.startmenu a:hover, .startmenu a:focus { background: var(--navy); color: #fff; }
+.startmenu span.soon { color: #6d6d6d; }
+.startmenu .wip { margin-left: auto; font-size: 10px; color: #000; padding: 1px 5px; background: repeating-linear-gradient(135deg, #ffd23f 0 6px, #15090f 6px 12px); color: transparent; width: 34px; height: 12px; }
+.startmenu hr { border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 4px 0; }
+
+/* Win98 dialog (Attention shoppers, errors) */
+.dialog-back { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: #0003; padding: 16px; }
+.dialog { width: min(420px, 100%); }
+.dialog .window-body { display: flex; gap: 14px; align-items: flex-start; padding: 16px; font-size: 15px; }
+.dialog .window-body svg { flex: none; width: 36px; height: 36px; }
+.dialog .actions { display: flex; justify-content: center; gap: 8px; padding: 0 16px 16px; }
 
 @media (max-width: 600px) {
-  .topbar { padding: 12px 16px; }
-  .card { padding: 20px; }
+  .card { padding: 18px; }
+  .card.has-bar > .status-bar { margin: 0 3px 3px; }
+.status-bar-field { font: 13px var(--pixel); padding: 2px 6px; }
+.card.has-bar > .win-body { padding: 18px; }
+  .taskbar .task { display: none; }
 }
+@media (prefers-reduced-motion: reduce) { .pet.happy { animation: none; } }
