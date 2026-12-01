@@ -71,6 +71,12 @@ export function normalize(results: any[], budget?: number, more: any[][] = [], m
   return out;
 }
 
+// Online-only shops and marketplace sellers ("eBay - seller", "Etsy - shop"). Google's "nearby" filter still lets
+// them through (eBay has an NYC office), so they never count as in a store near you.
+export const ONLINE_ONLY = /\b(e-?bay|etsy|amazon|depop|poshmark|mercari|grailed|thredup|vinted|the ?real ?real|vestiaire|fashion ?nova|shein|temu|ali ?express|asos|revolve|ssense|farfetch|lulus|princess ?polly|boohoo|pretty ?little ?thing|dhgate|wish\.com|lyst|stockx|goat|whatnot|tradesy|rebag|kidizen|curtsy)\b/i;
+// A "Shop - seller" name with no store address is a marketplace listing too.
+export const isOnlineOnly = (source: string, address?: string) => ONLINE_ONLY.test(source) || (!address && /\s[-–]\s/.test(source));
+
 // Results from Google's "available nearby" filter. Items in the plain list are marked nearby; the
 // "Stores near you" block (nearby_shopping_results) lists stores, each with the matching items they carry.
 export function nearbyResults(data: any): any[] {
@@ -78,10 +84,15 @@ export function nearbyResults(data: any): any[] {
   for (const place of Array.isArray(data?.nearby_shopping_results) ? data.nearby_shopping_results : []) {
     const items = place?.items || place?.products || place?.shopping_results || [];
     for (const it of Array.isArray(items) ? items : []) {
-      out.push({ ...it, source: it?.source || place?.title, __nearby: true, __address: place?.address });
+      const source = it?.source || place?.title;
+      if (isOnlineOnly(source || "", place?.address)) continue; // shows up in the online search instead
+      out.push({ ...it, source, __nearby: true, __address: place?.address });
     }
   }
-  for (const r of Array.isArray(data?.shopping_results) ? data.shopping_results : []) out.push({ ...r, __nearby: true });
+  for (const r of Array.isArray(data?.shopping_results) ? data.shopping_results : []) {
+    if (isOnlineOnly(r?.source || "")) continue;
+    out.push({ ...r, __nearby: true });
+  }
   return out;
 }
 
