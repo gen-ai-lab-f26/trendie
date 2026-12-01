@@ -25,8 +25,8 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
-<script src="ui.js?v=5"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=6"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@
     // the reset link signs you in for this one step
     const { error } = await Trendie.sb.auth.updateUser({ password: $('pw').value });
     if (error) { $('err').textContent = 'That reset link expired. Ask for a new one from the log in page.'; $('go').disabled = false; return; }
-    location.href = 'closet.html';
+    location.href = 'vibe.html';
   });
 }
 </script>

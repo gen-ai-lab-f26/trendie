@@ -32,6 +32,10 @@
   .receipt .line { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; animation: print .35s ease-out; }
   .receipt .line span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .receipt .total { font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; }
+  #fitBtn { margin-top: 8px; width: 100%; }
+  .stock-btn { align-self: flex-start; margin-top: 6px; background: none; border: 0; padding: 0; font: 600 14px var(--pixel); color: var(--navy); text-decoration: underline; cursor: pointer; }
+  .stock-btn:hover { color: var(--hot); }
+  .stock-btn:disabled { color: #777; cursor: wait; }
   .receipt .empty { color: var(--muted); text-align: center; padding: 10px 0; }
   @keyframes print { from { opacity: 0; transform: translateY(-6px); } }
   .receipt .btn { width: 100%; margin-top: 14px; font-size: 17px; }
@@ -48,11 +52,11 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html">Trendie</a>
-  <nav><a href="vibe.html">New search</a><a href="closet.html">My closet</a><a href="saved.html" id="savedLink">Saved ♥</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
+  <nav><a href="vibe.html">New search</a><a href="saved.html" id="savedLink">Saved ♥</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
 </header>
 
 <div class="wrap">
-  <h1 class="script" style="margin-bottom:18px">Your picks</h1>
+  <h1 class="script">Your picks</h1>
 
   <div class="layout">
     <section class="card catalog" data-title="Trendie Catalog — Fall '98" data-icon="search">
@@ -77,15 +81,16 @@
         <hr>
         <div class="total"><span>TOTAL</span><span id="total">$0</span></div>
         <a class="btn" href="cart.html" id="cartBtn">Check out my route →</a>
+        <button type="button" class="btn" id="fitBtn" hidden>💾 Save this fit</button>
       </div>
     </aside>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js?v=6"></script>
+<script src="store.js?v=7"></script>
 <script src="catalog.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="ui.js?v=6"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -116,6 +121,7 @@
     };
     requestAnimationFrame(step);
     $('cartBtn').hidden = cart.length === 0;
+    $('fitBtn').hidden = cart.length < 2;
   }
 
   function draw() {
@@ -142,6 +148,7 @@
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
+        ${it.token ? `<button type="button" class="stock-btn" data-st="${esc(key(it))}">📦 Live stock in my size</button>` : ''}
         <div class="acts">
           <button class="add save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save'}</button>
           <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
@@ -184,7 +191,7 @@
       const why = [matched && r.match_why ? `${r.match}/10 for you: ${r.match_why}` : '', !matched && likes.length ? `like stuff you saved: ${likes.slice(0, 3).join(', ')}` : '', hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', r.nearby ? `in stock at a store near you${r.address ? ' (' + r.address + ')' : ''}` : nyc ? (store.hood === 'NYC' ? `${store.name} has NYC stores` : `${store.name} has a store in ${store.hood}`) : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
       // best taste match first; being in a store near you is a small tiebreak bonus
       const score = (matched ? r.match * 10 : 0) + likes.length * 2 + new Set(hits).size + (store.hood !== 'Online' ? 3 : 0);
-      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score };
+      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score, token: r.token || '' };
     }).sort((a, b) => b.score - a.score);
   }
 
@@ -226,7 +233,10 @@
     $('filters').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
     draw();
   });
+  $('fitBtn').addEventListener('click', () => TrendieUI.saveFit(cart));
   $('grid').addEventListener('click', (e) => {
+    const st = e.target.closest('[data-st]');
+    if (st) { const it = results.find(x => key(x) === st.dataset.st); if (it) TrendieUI.stockCheck(it, st); return; }
     const s = e.target.closest('.save');
     if (s) {
       // Save ♥: keep it on your rack without putting it in the bag (stored in this browser for now)

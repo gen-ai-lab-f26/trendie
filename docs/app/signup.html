@@ -153,8 +153,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
-<script src="ui.js?v=5"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=6"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   // ---------- strict size charts (US). Only these values can be picked or saved. ----------
@@ -386,7 +386,7 @@
       }
       const tasteChanged = !me || me.board !== profile.board || JSON.stringify(me.pins || []) !== JSON.stringify(profile.pins);
       await Trendie.saveProfile(profile);
-      location.href = tasteChanged ? 'taste.html?redo=1' : 'closet.html';
+      location.href = tasteChanged ? 'taste.html?redo=1' : 'vibe.html';
     } catch (err) {
       $('err').textContent = Trendie.niceError(err);
       btn.disabled = false;

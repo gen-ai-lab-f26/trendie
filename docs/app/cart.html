@@ -37,7 +37,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html">Trendie</a>
-  <nav><a href="results.html">Keep shopping</a><a href="closet.html">My closet</a><a href="#" data-logout>Log out</a></nav>
+  <nav><a href="results.html">Keep shopping</a><a href="#" data-logout>Log out</a></nav>
 </header>
 
 <div class="wrap">
@@ -57,6 +57,7 @@
       <p class="hint">Stores to hit in person, then what to grab online. You check price + size at the store before you buy. Trendie never buys anything for you.</p>
       <div id="stops"></div>
       <div class="back-row">
+        <button type="button" class="btn" id="fitBtn">💾 Save this fit</button>
         <a class="btn" href="results.html">← Back to my picks</a>
         <a class="btn" href="vibe.html">New search</a>
       </div>
@@ -66,8 +67,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=6"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -105,6 +106,7 @@
     Trendie.saveProfile({ cart }).catch(err => console.error(err));
   });
   Trendie.requireProfile().then(p => { if (!p) return; me = p; cart = p.cart || []; draw(); });
+  $('fitBtn').addEventListener('click', () => TrendieUI.saveFit(cart));
 </script>
 </body>
 </html>

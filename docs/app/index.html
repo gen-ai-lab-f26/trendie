@@ -42,7 +42,7 @@
 <body>
 <main class="desk">
   <nav class="icons" aria-label="Desktop">
-    <a class="dicon" href="closet.html" id="iCloset"></a>
+    <a class="dicon" href="saved.html" id="iCloset"></a>
     <a class="dicon" href="vibe.html" id="iVibe"></a>
     <a class="dicon" href="cart.html" id="iBag"></a>
   </nav>
@@ -65,25 +65,25 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js?v=6"></script>
-<script src="ui.js?v=5"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=6"></script>
 <script>
 {
   const I = TrendieUI.ICONS;
   const icon = (id, svg, text) => { document.getElementById(id).innerHTML = svg + `<span>${text}</span>`; };
-  icon('iCloset', I.closet, 'My Closet');
-  icon('iVibe', I.search, 'Vibe Search');
+  icon('iCloset', I.heart, 'Saved ♥');
+  icon('iVibe', I.search, 'Find outfits');
   icon('iBag', I.bag, 'Shopping Bag');
 
 
-  // logged in already? no "make a closet" pitch: go shop, or back into your closet
+  // logged in already? no "make a closet" pitch: one button, straight to Find outfits
   Trendie.user().then(async u => {
     if (!u) return;
     const start = document.getElementById('start'), back = document.getElementById('back');
     const me = await Trendie.loadProfile(u).catch(() => null);
     if (!me) { start.textContent = 'Finish my closet →'; back.remove(); return; } // logged in but setup never finished
     start.href = 'vibe.html'; start.textContent = `Find outfits${me.name ? ', ' + me.name.split(' ')[0] : ''} →`;
-    back.href = 'closet.html'; back.textContent = 'Go back into my closet ♥';
+    back.remove(); // logged in: one clear next step, straight to the search page
   });
 }
 </script>
