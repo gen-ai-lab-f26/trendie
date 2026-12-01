@@ -11,7 +11,6 @@
 <style>
   .wrap { max-width: 1200px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
-  .summary { color: #fff; text-align: center; font-weight: 600; margin: 0 0 18px; text-shadow: 1px 1px 0 var(--teal-dk); }
   .filters .spacer { flex: 1; }
   /* catalog page */
   .catalog .win-body { background: #fffdf8 !important; }
@@ -50,8 +49,7 @@
 </header>
 
 <div class="wrap">
-  <h1 class="script">Your picks</h1>
-  <p class="summary" id="summary"></p>
+  <h1 class="script" style="margin-bottom:18px">Your picks</h1>
 
   <div class="layout">
     <section class="card catalog" data-title="Trendie Catalog — Fall '98" data-icon="search">
@@ -181,12 +179,6 @@
     $('banner').innerHTML = live
       ? 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means the brand has an NYC store; call ahead for stock.'
       : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.`;
-    const bits = [];
-    if (q.q) bits.push(`“${q.q}”`);
-    if (q.cats?.length) bits.push(q.cats.join(', '));
-    if (q.budget || me.budget) bits.push(`under $${q.budget || me.budget}`);
-    const sz = [me.sizes?.top, me.sizes?.bottom, me.sizes?.shoe && 'shoe ' + me.sizes.shoe].filter(Boolean).join(' / ');
-    $('summary').textContent = `${bits.join(' · ')}${me.nyc ? ' · near ' + me.hood : ''}${sz ? ' · size ' + sz : ''}`;
     if (!q.where.includes('in-person') || !me.nyc) document.querySelector('[data-f="in-person"]').hidden = true;
     draw(); drawReceipt();
     attention();
