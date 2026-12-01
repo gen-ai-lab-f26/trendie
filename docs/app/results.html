@@ -94,7 +94,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
 <script src="catalog.js?v=5"></script>
-<script src="ui.js?v=9"></script>
+<script src="ui.js?v=10"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -184,7 +184,10 @@
     const taste = new Set(Trendie.savedTaste(me.id).map(t => t.w));
     const want = new Set(TrendieCatalog.words([q.q, ...(q.occasion || []), ...(me.style_dna?.search_keywords || []), ...(me.style_dna?.colors || [])].join(' ')));
     return list.map(r => {
-      const nyc = r.nearby ? null : findNyc(r.source);
+      // eBay / Etsy / other online-only sellers are never "in person", even if Google said nearby
+      const online = TrendieUI.onlineOnly(r.source, r.address);
+      r = { ...r, nearby: r.nearby && !online };
+      const nyc = r.nearby || online ? null : findNyc(r.source);
       const kind = RESALE.test(r.source) || r.used ? 'resale' : 'big';
       // r.nearby = Google says a store near you carries it (from the "available nearby" search)
       const store = r.nearby ? { name: r.source, hood: 'NYC', kind, address: r.address || '' }

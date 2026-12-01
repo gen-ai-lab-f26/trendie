@@ -210,7 +210,7 @@
     }[ys.status] || '';
     const sizes = (d.sizes || []).length ? `<div style="font-size:13px;margin-top:4px">Sizes: ${d.sizes.map(z => z.available ? esc(z.name) : `<s>${esc(z.name)}</s>`).join(' · ')}</div>` : '';
     const stockTxt = { in: 'In stock', low: 'Low stock', out: 'Sold out', unknown: 'Stock not listed' };
-    const rows = (d.stores || []).map(st => `<li style="margin:6px 0">${st.nearby ? '<b style="background:var(--hot);color:#fff;padding:0 5px;font-size:12px">NEAR YOU</b> ' : ''}${st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(st.name)}</a>` : esc(st.name)} · ${esc(st.price || '')} · <i>${stockTxt[st.stock] || ''}</i>${st.notes?.length ? `<div style="font-size:12px;color:#555">${st.notes.map(esc).join(' · ')}</div>` : ''}</li>`).join('');
+    const rows = (d.stores || []).map(st => `<li style="margin:6px 0">${st.nearby && !onlineOnly(st.name) ? '<b style="background:var(--hot);color:#fff;padding:0 5px;font-size:12px">NEAR YOU</b> ' : ''}${st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(st.name)}</a>` : esc(st.name)} · ${esc(st.price || '')} · <i>${stockTxt[st.stock] || ''}</i>${st.notes?.length ? `<div style="font-size:12px;color:#555">${st.notes.map(esc).join(' · ')}</div>` : ''}</li>`).join('');
     return dialog({ title: 'Live store stock', icon: ys.status === 'sold-out' ? 'warn' : 'info', ok: 'Got it',
       text: `<div style="max-height:55vh;overflow:auto;font-size:15px"><b>${esc(d.title || item.name)}</b><br>${sizeLine}${sizes}
         ${d.dept_warning ? `<div style="margin-top:6px">⚠️ Heads up: this is listed for the other department.</div>` : ''}
@@ -236,7 +236,12 @@
     });
   }
 
-  window.TrendieUI = { ICONS, Sound, dialog, titleBars, pet, esc, saveFit, stockCheck };
+  // online-only shops + marketplace sellers ("eBay - seller"): never "in a store near you" (same list as shop-search)
+  const ONLINE_ONLY = /\b(e-?bay|etsy|amazon|depop|poshmark|mercari|grailed|thredup|vinted|the ?real ?real|vestiaire|fashion ?nova|shein|temu|ali ?express|asos|revolve|ssense|farfetch|lulus|princess ?polly|boohoo|pretty ?little ?thing|dhgate|wish\.com|lyst|stockx|goat|whatnot|tradesy|rebag|kidizen|curtsy)\b/i;
+
+  const onlineOnly = (source, address) => ONLINE_ONLY.test(source || '') || (!address && /\s[-–]\s/.test(source || ''));
+
+  window.TrendieUI = { ICONS, Sound, dialog, titleBars, pet, esc, saveFit, stockCheck, onlineOnly };
   const boot = () => { titleBars(); taskbar(); pwEyes(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
