@@ -124,6 +124,11 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - Once you're logged in, every page (home included) shows the full row. The home button is labeled **Trendie** instead of "Home".
 - **Home page desktop icons removed** (Saved / Find outfits / Shopping Bag): the taskbar replaced them.
 - Cache tags: `ui.js?v=8`, `style.css?v=7`.
+- **UX polish pass** (small, safe fixes from Nielsen Norman's usability heuristics, Laws of UX and web.dev form guidance; bigger ideas are waiting for Chris's OK):
+  - **Search loading says what's happening and how long:** it steps through "Checking stores near you… → Checking online shops… → Ranking picks by your taste… → Almost there…", with "this takes about 10–20 seconds" under the bar.
+  - **Sign-up steps fit on a phone:** the 4 step names share the width and wrap, instead of "Your Pinterest" getting cut off.
+  - **Taskbar:** a visible focus outline for keyboard users, and 40px tap targets on phones. Removed the dead Start-menu CSS.
+  - Cache tag: `style.css?v=8`.
 
 ## How the code is laid out
 
