@@ -146,12 +146,16 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--hot); outli
 
 /* ---------- taskbar + Start menu (built by ui.js) ---------- */
 /* one-click page buttons on the taskbar; the page you're on looks pressed in */
-.taskbar .quick { gap: 4px; }
-.taskbar .quick a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; color: #000; text-decoration: none; font: 14px var(--pixel); white-space: nowrap; position: relative; }
+.taskbar .quick { gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.taskbar .quick::-webkit-scrollbar { display: none; }
+.taskbar .quick .soon { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; color: #7b7b7b; font: 13px var(--pixel); white-space: nowrap; cursor: not-allowed; flex: none; }
+.taskbar .quick .soon svg { opacity: .45; filter: grayscale(1); }
+.taskbar .quick .soon .wip { width: 22px; height: 9px; background: repeating-linear-gradient(135deg, #ffd23f 0 5px, #15090f 5px 10px); }
+.taskbar .quick a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; color: #000; text-decoration: none; font: 13px var(--pixel); white-space: nowrap; position: relative; flex: none; }
 .taskbar .quick a[aria-current="page"] { background: repeating-conic-gradient(#fff 0 25%, #dfdfdf 0 50%) 0 0/2px 2px; font-weight: 700;
   box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080; }
 .taskbar .quick .count { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--hot); color: #fff; font: 700 11px/18px var(--pixel); text-align: center; }
-@media (max-width: 860px) { .taskbar .quick .lbl { display: none; } }
+@media (max-width: 1180px) { .taskbar .quick .lbl { display: none; } .taskbar .quick a[aria-current="page"] .lbl { display: inline; } }
 .taskbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 44px; display: flex; align-items: center; gap: 6px;
   padding: 4px 6px; background: var(--win); box-shadow: inset 0 1px #fff, inset 0 2px #dfdfdf;
@@ -193,11 +197,12 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--hot); outli
 .status-bar-field { font: 13px var(--pixel); padding: 2px 6px; }
 .card.has-bar > .win-body { padding: 18px; }
   .taskbar .task:not(.quick) { display: none; }
-  .taskbar .quick .lbl { display: none; }
+  .taskbar .quick .lbl, .taskbar .quick a[aria-current="page"] .lbl { display: none; }
   .taskbar .quick { gap: 3px; }
   .taskbar .quick a { padding: 4px 7px; min-width: 0; }
   .taskbar .start { font-size: 0; gap: 0; padding: 4px 8px; min-width: 0; }
   .taskbar .tray .clock, .taskbar .tray .pet { display: none; }
+  .taskbar .quick .soon, .taskbar .quick a[href="index.html"] { display: none; }
   .taskbar .tray { padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .pet.happy { animation: none; } }

@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
 <title>Trendie – your style DNA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
   .box { max-width: 720px; margin: 0 auto; }
   .reading { max-width: 520px; margin: 0 auto; text-align: center; font-weight: 600; }
@@ -30,6 +32,19 @@
   .warn .fixrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .warn .btn98 { text-decoration: none; color: #000; display: inline-flex; align-items: center; padding: 4px 12px; min-height: 30px; font-family: var(--pixel); font-size: 14px; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
+  /* edit mode: remove (×) any tag or color, add your own */
+  .edit-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .edit-bar .saved { font: 13px var(--pixel); color: #2e7d32; }
+  .tags .x, .sw .x { display: none; border: 0; background: var(--hot); color: #fff; font: 700 12px/1 var(--pixel); width: 18px; height: 18px; padding: 0; cursor: pointer; margin-left: 6px; vertical-align: 1px; }
+  .sw { position: relative; }
+  .sw .x { position: absolute; top: -6px; right: 2px; margin: 0; }
+  .editing .tags .x, .editing .sw .x { display: inline-block; }
+  .add { display: none; gap: 6px; margin-top: 8px; }
+  .editing .add { display: flex; }
+  .add input { flex: 1; max-width: 260px; font-size: 14px; padding: 4px 8px; }
+  .add .btn98 { min-height: 30px; padding: 2px 12px; font: 14px var(--pixel); }
+  .group.empty-g { display: none; }
+  .editing .group.empty-g { display: block; }
   .meta { font-size: 12px; color: #6b4b57; text-align: center; margin-top: 14px; }
 </style>
 </head>
@@ -51,6 +66,10 @@
 
   <section class="card box" id="result" data-title="Style DNA Properties" data-icon="closet" hidden>
     <p class="summary" id="summary"></p>
+    <div class="edit-bar">
+      <span class="hint" id="editHint" style="margin:0">This is what Trendie shops with. Not quite you? Edit it.</span>
+      <span><span class="saved" id="savedMsg" hidden>Saved ✓</span> <button class="btn98" type="button" id="editBtn" style="min-height:32px;padding:3px 14px;font:15px var(--pixel)">✏️ Edit my DNA</button></span>
+    </div>
     <div id="groups"></div>
     <div class="warn" id="note" hidden>
       <b>Your Pinterest board didn't come through.</b> <span id="noteText"></span>
@@ -83,16 +102,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
-<script src="ui.js?v=6"></script>
+<script src="ui.js?v=7"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const LABELS = { aesthetics: 'Your vibe', colors: 'Colors', key_pieces: 'Key pieces', silhouettes: 'Shapes', fabrics: 'Fabrics', stores_vibe: 'Where it lives', avoid: 'Not you' };
+  const LABELS = { aesthetics: 'Your vibe', colors: 'Colors', key_pieces: 'Key pieces', search_keywords: 'Keywords we search with', silhouettes: 'Shapes', fabrics: 'Fabrics', stores_vibe: 'Where it lives', avoid: 'Not you (never show)' };
+  const PLACE = { aesthetics: 'e.g. 90s minimal', colors: 'e.g. sage green', key_pieces: 'e.g. suede mini skirt', search_keywords: 'e.g. baby tee', silhouettes: 'e.g. wide-leg', fabrics: 'e.g. linen', stores_vibe: 'e.g. vintage', avoid: 'e.g. neon' };
+  let dnaNow = null, editing = false, saveTimer = null;
   Trendie.bindLogout();
 
   // color names -> fabric swatches (CSS knows most names; a few fashion words get mapped)
-  const FASHION = { brown: '#6b4226', tan: '#d2b48c', khaki: '#c3b091', cream: '#f4ecd8', camel: '#c19a6b', 'baby pink': '#f8c8dc', blush: '#f2b8c6', burgundy: '#800020', olive: '#708238', denim: '#5b7ea4', 'baby blue': '#a7c7e7', nude: '#e3bc9a', ivory: '#fffff0', charcoal: '#36454f', mocha: '#7b5b48', sage: '#b2ac88', cherry: '#d2042d', rust: '#b7410e', mustard: '#e1ad01', lilac: '#c8a2c8', taupe: '#8b7d6b', espresso: '#4b3621', 'hot pink': '#ff69b4' };
+  const FASHION = { brown: '#6b4226', tan: '#d2b48c', khaki: '#c3b091', cream: '#f4ecd8', camel: '#c19a6b', 'baby pink': '#f8c8dc', blush: '#f2b8c6', burgundy: '#800020', olive: '#708238', denim: '#5b7ea4', 'baby blue': '#a7c7e7', nude: '#e3bc9a', ivory: '#fffff0', charcoal: '#36454f', mocha: '#7b5b48', sage: '#b2ac88', 'sage green': '#9caf88', 'forest green': '#2e5339', 'olive green': '#708238', 'chocolate brown': '#5a3825', 'washed indigo': '#4b5d8a', cherry: '#d2042d', rust: '#b7410e', mustard: '#e1ad01', lilac: '#c8a2c8', taupe: '#8b7d6b', espresso: '#4b3621', 'hot pink': '#ff69b4' };
   function swatchColor(name) {
     const n = name.toLowerCase().trim();
     if (FASHION[n]) return FASHION[n];
@@ -103,8 +124,48 @@
     return null;
   }
   function swatches(list) {
-    return `<div class="swatches">${list.map(c => { const col = swatchColor(c); return `<span class="sw"><i style="background:${col || 'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)'}"></i>${esc(c)}</span>`; }).join('')}</div>`;
+    return `<div class="swatches">${list.map((c, i) => { const col = swatchColor(c); return `<span class="sw"><i style="background:${col || 'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)'}"></i>${esc(c)}<button type="button" class="x" data-k="colors" data-i="${i}" aria-label="Remove ${esc(c)}">×</button></span>`; }).join('')}</div>`;
   }
+  function drawGroups(dna) {
+    $('groups').innerHTML = Object.entries(LABELS).map(([k, label]) => {
+      const list = Array.isArray(dna[k]) ? dna[k] : [];
+      const body = k === 'colors' ? swatches(list)
+        : `<div class="tags">${list.map((t, i) => `<span>${esc(t)}<button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('')}</div>`;
+      return `<div class="group${list.length ? '' : ' empty-g'}"><h3>${label}</h3>${body}
+        <form class="add" data-k="${k}"><input maxlength="40" placeholder="${PLACE[k]}" aria-label="Add to ${label}"><button class="btn98" type="submit">+ Add</button></form></div>`;
+    }).join('');
+  }
+  // your edits save to your profile right away (style_dna), and every search after this uses them
+  function saveDna() {
+    clearTimeout(saveTimer);
+    $('savedMsg').hidden = true;
+    saveTimer = setTimeout(async () => {
+      dnaNow.meta = { ...(dnaNow.meta || {}), edited_by_you: new Date().toISOString() };
+      try { await Trendie.saveProfile({ style_dna: dnaNow }); $('savedMsg').hidden = false; }
+      catch (e) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: 'Couldn\'t save that change: ' + esc(e.message || e), ok: 'OK' }); }
+    }, 400);
+  }
+  $('groups').addEventListener('click', (e) => {
+    const x = e.target.closest('.x'); if (!x || !dnaNow) return;
+    dnaNow[x.dataset.k].splice(Number(x.dataset.i), 1);
+    TrendieUI.Sound.pop(); drawGroups(dnaNow); saveDna();
+  });
+  $('groups').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target, k = f.dataset.k, inp = f.querySelector('input');
+    const v = inp.value.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!v || !dnaNow) return;
+    const list = Array.isArray(dnaNow[k]) ? dnaNow[k] : (dnaNow[k] = []);
+    if (!list.map(t => String(t).toLowerCase()).includes(v)) list.push(v);
+    TrendieUI.Sound.pop(); drawGroups(dnaNow); saveDna();
+    $('groups').querySelector(`form[data-k="${k}"] input`)?.focus();
+  });
+  $('editBtn').addEventListener('click', () => {
+    editing = !editing;
+    $('result').classList.toggle('editing', editing);
+    $('editBtn').textContent = editing ? '✓ Done editing' : '✏️ Edit my DNA';
+    $('editHint').textContent = editing ? 'Tap × to remove anything. Type to add your own. Changes save right away.' : 'This is what Trendie shops with. Not quite you? Edit it.';
+  });
   let barTimer = null;
   function runBar() {
     const steps = ['Unpacking pins…', 'Looking at colors…', 'Checking silhouettes…', 'Writing your style DNA…'];
@@ -116,16 +177,14 @@
     clearInterval(barTimer);
     $('reading').hidden = true; $('fail').hidden = true; $('result').hidden = false;
     $('summary').textContent = dna.summary || 'Here is what we picked up from your pins.';
-    $('groups').innerHTML = Object.entries(LABELS)
-      .filter(([k]) => dna[k]?.length)
-      .map(([k, label]) => `<div class="group"><h3>${label}</h3>${k === 'colors' ? swatches(dna[k]) : `<div class="tags">${dna[k].map(t => `<span>${esc(t)}</span>`).join('')}</div>`}</div>`)
-      .join('');
+    dnaNow = JSON.parse(JSON.stringify(dna));
+    drawGroups(dnaNow);
     const m = dna.meta || {};
     // board link given but Pinterest didn't hand over pins: say why and offer a fix
     const boardFailed = m.board_status ? !['ok', 'none'].includes(m.board_status) : !!m.board_note;
     $('note').hidden = !boardFailed; $('noteText').textContent = m.board_note || '';
     const used = [m.pins_used ? `${m.pins_used} uploaded pin${m.pins_used === 1 ? '' : 's'}` : '', m.board_pins_used ? `${m.board_pins_used} from your board` : ''].filter(Boolean).join(' + ');
-    $('meta').textContent = used ? `Read from ${used}. Saved to your closet, so we won't re-read it every search.` : '';
+    $('meta').textContent = (used ? `Read from ${used}. Saved to your closet, so we won't re-read it every search.` : '') + (m.edited_by_you ? ' You edited it, so your changes win.' : '');
   }
 
   async function run(profile) {
@@ -144,7 +203,10 @@
     // already have one and not asking to redo? just show it
     if (p.style_dna && !new URLSearchParams(location.search).has('redo')) show(p.style_dna);
     else run(p);
-    $('redo').onclick = () => run(p);
+    $('redo').onclick = async () => {
+      if (dnaNow?.meta?.edited_by_you && !(await TrendieUI.dialog({ title: 'Read it again?', icon: 'warn', text: 'Reading your Pinterest again replaces your edits with a fresh style DNA.', ok: 'Read it again', cancel: 'Keep my edits' }))) return;
+      run(p);
+    };
     $('retry').onclick = () => run(p);
     $('noteRetry').onclick = () => run(p);
     $('noteOk').onclick = () => { $('note').hidden = true; };
