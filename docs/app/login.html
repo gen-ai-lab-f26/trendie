@@ -90,7 +90,8 @@
         const { error } = await Trendie.sb.auth.signInWithPassword({ email, password: $('pw').value });
         if (error) throw error;
         const profile = await Trendie.requireProfile();
-        if (profile) location.href = 'vibe.html';
+        // first log-in after registering (no style DNA yet)? read their Pinterest first, then shop
+        if (profile) location.href = profile.style_dna ? 'vibe.html' : 'taste.html';
       }
     } catch (err) {
       $('err').textContent = Trendie.niceError(err);
