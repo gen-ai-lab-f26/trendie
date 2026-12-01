@@ -66,6 +66,17 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - Switching charts clears the sizes (a men's 10 shoe isn't a women's 10). Old saved sizes that aren't in the chart get cleared when you edit, so you re-pick them.
 - **Search box example text** is now one random line from a women's pool or a men's pool (13 each, based on what you shop), and the "Try: coffee date · going out · class fit" buttons were removed.
 - **Cart / shopping route** now has "← Back to my picks" and "New search" buttons under the route, so you can keep shopping without the Start menu.
+- **Why "0 of your picks are in stores near you" happened + fix.** Google Shopping only returns online listings, and "in person" only got tagged when the seller matched our 8-store NYC list, so a Fashion Nova-heavy search showed 0. Now:
+  - **"In person" really searches nearby stores:** `shop-search` runs Google's *available nearby* filter (`tbs=mr:1,local_avail:1`, location New York) when "In person" is on, and the normal search when "Online" is on, at the same time. Both on = **2 SerpApi searches per look** (free plan = 250/month). Nearby items come back with `nearby: true` (+ store `address` when Google gives one) and show first as "In person".
+  - **~40 more NYC brands** (H&M, Uniqlo, Madewell, Free People, Mango, COS, Levi's, Nike, Bloomingdale's, Nordstrom…) count as in person. Their map link searches the store nearest your neighborhood. Store names match on whole words, so "Cosmopolitan" isn't COS.
+  - **Max 4 picks per store**, so one brand can't take over the rack.
+  - Edge function was redeployed in the Supabase dashboard; new test in `tests/shop-search.test.ts` (8 passing).
+- **Taste from your ♡ Saved rack:** `Trendie.savedTaste(userId)` (store.js) counts describing words (colors, fabrics, fits, vibes) across saved pieces. A word counts once it's on 2+ saved pieces (any piece while you have 3 or fewer saved).
+  - Vague searches add those words first, before the Pinterest style DNA words (e.g. "going out top" → "going out top brown satin").
+  - Live picks that share them rank higher and say "like stuff you saved: brown, satin".
+  - Saved items still live in the browser only (localStorage), so taste doesn't follow you to another device yet.
+- **Landing page when you're logged in:** the big button is now "Find outfits, <name> →" (search page) instead of "Make my closet"; the link under it goes back into your closet. Logged in but setup unfinished = "Finish my closet →".
+- store.js cache tag is now `?v=6` on index, vibe and results.
 
 ## How the code is laid out
 
