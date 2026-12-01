@@ -2,7 +2,7 @@
 // deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
-const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes } = await import("../supabase/functions/shop-search/index.ts");
+const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes, deptFilter } = await import("../supabase/functions/shop-search/index.ts");
 
 Deno.test("query mixes department, words and categories", () => {
   eq(buildQuery({ q: "brown suede mini", dept: "womens", cats: ["bottoms"] }), "women's brown suede mini bottoms");
@@ -58,4 +58,20 @@ Deno.test("taste notes include Pinterest DNA, saved pieces and never-wear list",
   eq(n.includes("Pinterest style summary: downtown 90s"), true);
   eq(n.includes("- Brown suede mini skirt"), true);
   eq(n.includes("Never show: logos, neon"), true);
+});
+
+Deno.test("deptFilter drops the other department's pieces when enough are left", () => {
+  const mk = (t: string) => ({ title: t });
+  const mens = Array.from({ length: 8 }, (_, i) => mk(`Men's Oxford Shirt ${i}`));
+  const out = deptFilter([mk("Fashion Nova Cropped Blouse"), mk("Women's Wool Coat"), mk("Plaid Pleated Skirt"), mk("Unisex Hoodie"), mk("Slim Dress Shirt"), ...mens], "mens");
+  eq(out.some((x: any) => /blouse|women|skirt/i.test(x.title)), false);
+  eq(out.some((x: any) => x.title === "Unisex Hoodie"), true);
+  eq(out.some((x: any) => x.title === "Slim Dress Shirt"), true);
+  // womens: "women's" isn't mistaken for "men's"
+  const w = deptFilter([mk("Men's Chino"), ...Array.from({ length: 8 }, (_, i) => mk(`Women's Cardigan ${i}`))], "womens");
+  eq(w.length, 8);
+  // too few left → nothing dropped, wrong ones just go last
+  const few = deptFilter([mk("Women's Blouse"), mk("Men's Tee")], "mens");
+  eq(few.map((x: any) => x.title), ["Men's Tee", "Women's Blouse"]);
+  eq(deptFilter([mk("Women's Blouse")], "both").length, 1);
 });
