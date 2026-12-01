@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
   .box { max-width: 760px; margin: 0 auto; }
   textarea#q { font-size: 18px; min-height: 120px; }
@@ -68,8 +68,9 @@
   </form>
 
   <section class="card loading" id="loading" data-title="Searching NYC…" data-icon="search">
-    Flipping through the racks…
+    <span id="loadMsg">Flipping through the racks…</span>
     <div class="progress-indicator segmented"><span class="progress-indicator-bar" id="bar" style="width: 10%"></span></div>
+    <p class="hint" style="margin:8px 0 0;font-weight:400">Real stores, real prices: this takes about 10–20 seconds.</p>
   </section>
 </div>
 
@@ -166,7 +167,13 @@
     if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
     $('f').style.display = 'none'; $('loading').style.display = 'block';
     // the bar creeps toward 95% while the live search runs (a few seconds), then fills
-    let w = 8; const t = setInterval(() => { w += (95 - w) * 0.08; $('bar').style.width = w + '%'; }, 200);
+    // say what's happening while it works (stores, then ranking), so the wait never feels stuck
+    const msgs = [[0, 'Flipping through the racks…'], [where.includes('in-person') ? 2500 : 99999, 'Checking stores near you…'], [5000, 'Checking online shops…'], [8000, 'Ranking picks by your taste…'], [14000, 'Almost there…']];
+    const t0 = Date.now();
+    let w = 8; const t = setInterval(() => {
+      w += (95 - w) * 0.08; $('bar').style.width = w + '%';
+      const el = Date.now() - t0; const m = msgs.filter(([ms]) => el >= ms).pop(); if (m && $('loadMsg').textContent !== m[1]) $('loadMsg').textContent = m[1];
+    }, 200);
     const search = {
       q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),
       budget: Number($('budget').value) || null, where, at: new Date().toISOString()
