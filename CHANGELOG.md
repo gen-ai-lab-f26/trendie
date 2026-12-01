@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Tue Dec 1, 2026, ~3:15 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Tue Dec 1, 2026, ~4 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -142,6 +142,20 @@ Last updated: Tue Dec 1, 2026, ~3:15 PM ET, by Chris (written with Claude). Earl
   - **Kept as is (Chris's call):** the "Attention shoppers!" popup, and log-in before searching.
 - Log-in page copy: "Log in to find outfits." and the button says "Log in →" (the closet is gone).
 - Cache tags: `ui.js?v=9`, `style.css?v=9`.
+
+### Tue Dec 1 (~3:45 PM ET): "Email confirmed" page
+- **Bug:** clicking the link in the confirmation email landed people on the sign-up page. The link logs you in on its own, so `login.html` jumped to Find outfits, and if the profile from sign-up wasn't found (it waits in the browser you signed up in) `requireProfile` sent you to `signup.html`.
+- **New `docs/app/confirmed.html`:** the confirmation email now sends people here (`emailRedirectTo` in `signup.html`). It says "Email confirmed!" with your email, logs out the automatic session in that browser, and has a **Log in →** button that opens `login.html` with your email filled in. Logging in then saves your sign-up profile like before.
+  - If the link expired or was already used, it says so and lets you **email yourself a new link** (`auth.resend`).
+  - Confirmation emails sent before this change point to `login.html?confirmed=1`; those forward to `confirmed.html` too.
+- Supabase settings didn't need changes: the Redirect URLs list already allows `https://gen-ai-lab-f26.github.io/trendie/**`.
+- **Still true:** if you confirm and log in on a *different* device than the one you signed up on, the sign-up answers aren't there yet (pins are stored in the sign-up browser until the first log-in), so you'll be asked to fill in your profile again.
+
+### Tue Dec 1 (~4 PM ET): eBay/Etsy were showing as "in person"
+- **Bug:** every result from Google's "available nearby" search was marked nearby, including eBay / Etsy / Poshmark listings (eBay even showed its NYC office). Because nearby results come first, the same items were then dropped from the online list as duplicates, so **Online showed 0 picks**.
+- **Fix:** `shop-search` has `ONLINE_ONLY` + `isOnlineOnly()`: online-only shops and marketplaces (eBay, Etsy, Amazon, Depop, Poshmark, Mercari, Grailed, ThredUp, Whatnot, Fashion Nova, Shein, ASOS…) and "Shop - seller" names with no store address never count as nearby, so they land in Online. Deployed (sha `55495654`). Checked live: "90s vintage rain jacket" (men's) gave 2 real Brooklyn vintage stores in person + 22 online.
+  - The picks page and the stock-check popup use the same rule (`TrendieUI.onlineOnly` in `ui.js`), so picks saved before the fix display correctly too.
+- New test (16 passing). Cache tag: `ui.js?v=10`.
 
 ## How the code is laid out
 
