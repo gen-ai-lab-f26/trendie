@@ -84,6 +84,13 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - Being in a store near you is a small tiebreak bonus.
   - If there's no taste yet or Claude fails or times out (15s), Google's order is kept and `rank_error` is returned.
   - Costs 1 Claude call per search, on top of the SerpApi searches. Uses `ANTHROPIC_API_KEY` + `TRENDIE_MODEL` (default `claude-sonnet-5-5`) like style-dna. Function redeployed; tests now 10 passing.
+- **Easier navigation: one-click page buttons on the taskbar.** Every logged-in page (closet excepted, see below) now has always-visible buttons along the bottom taskbar, in shopping order: **Find outfits · My picks · Saved ♥ · Bag · My closet**.
+  - The page you're on looks pressed in. Saved and Bag show live count badges (pink circles).
+  - On phones (≤860px) the buttons are icons only; on ≤600px the clock and pet hide so all 5 fit.
+  - The Start menu now also lists My picks, Saved ♥, My style DNA and "Edit my profile + sizes" ("Vibe search" renamed "Find outfits" so names match everywhere).
+  - Logged-out pages (home, log in, reset) keep the plain taskbar.
+  - `closet.html` (Lia's page) doesn't load ui.js, so it has no taskbar. Lia: if you want it there, add `win98.css`/`style.css?v=5` + `ui.js?v=5` and the page joins in automatically.
+  - Cache tags bumped: `ui.js?v=5`, `style.css?v=5` on all pages.
 
 ## How the code is laid out
 
