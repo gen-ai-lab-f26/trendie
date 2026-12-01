@@ -2,7 +2,7 @@
 // deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
-const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes, deptFilter } = await import("../supabase/functions/shop-search/index.ts");
+const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes, deptFilter, isOnlineOnly } = await import("../supabase/functions/shop-search/index.ts");
 
 Deno.test("query mixes department, words and categories", () => {
   eq(buildQuery({ q: "brown suede mini", dept: "womens", cats: ["bottoms"] }), "women's brown suede mini bottoms");
@@ -74,4 +74,20 @@ Deno.test("deptFilter drops the other department's pieces when enough are left",
   const few = deptFilter([mk("Women's Blouse"), mk("Men's Tee")], "mens");
   eq(few.map((x: any) => x.title), ["Men's Tee", "Women's Blouse"]);
   eq(deptFilter([mk("Women's Blouse")], "both").length, 1);
+});
+
+Deno.test("online-only shops and marketplace sellers never count as nearby", () => {
+  eq(isOnlineOnly("eBay"), true);
+  eq(isOnlineOnly("eBay - so_prime_collective"), true);
+  eq(isOnlineOnly("Etsy - GodzillaMarket"), true);
+  eq(isOnlineOnly("Fashion Nova"), true);
+  eq(isOnlineOnly("Beacon's Closet"), false);
+  eq(isOnlineOnly("Zara"), false);
+  // a real store with an address keeps its "Store - Neighborhood" name
+  eq(isOnlineOnly("Buffalo Exchange - Williamsburg", "504 Driggs Ave"), false);
+  const out = nearbyResults({
+    nearby_shopping_results: [{ title: "eBay", address: "625 6th Ave", items: [{ title: "Jacket" }] }, { title: "Beacon's Closet", address: "74 Guernsey St", items: [{ title: "Coat" }] }],
+    shopping_results: [{ title: "Rain jacket", source: "Etsy - GodzillaMarket" }, { title: "Mini", source: "Zara" }],
+  });
+  eq(out.map((x: any) => x.source), ["Beacon's Closet", "Zara"]);
 });
