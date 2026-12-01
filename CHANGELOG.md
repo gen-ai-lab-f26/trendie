@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Tue Dec 1, 2026, ~4:20 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Tue Dec 1, 2026, ~4:30 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -162,6 +162,12 @@ Last updated: Tue Dec 1, 2026, ~4:20 PM ET, by Chris (written with Claude). Earl
 - **Fix (`vibe.html`):** if you have pins or a board but no style DNA yet, Find outfits reads your Pinterest in the background as soon as it opens ("✨ Reading your Pinterest… start typing, we'll wait for it"), then says "Style DNA ready: <your vibe>". If you hit search before it finishes, the search waits for it (up to 25 sec, "Finishing your style DNA…") so the first search already uses your taste. It's still read once and saved; the Style DNA page shows the saved one instantly after that.
 - Cache tag: `style.css?v=10`.
 - **Then (Chris's call):** registering should show the "Reading your Pinterest" screen. So `login.html` now sends a first log-in with no style DNA to `taste.html` (loading screen → your DNA → "Find outfits →"). The background read on Find outfits stays as a backup for anyone who lands there without one.
+
+### Tue Dec 1 (~4:30 PM ET): style DNA color swatches
+- **Bug:** colors the page didn't know (like "ecru") showed a grey striped placeholder, and the browser guessed others badly ("faded denim blue" came out as bright #0000ff).
+- **Fix (`taste.html`):** one fixed fashion palette (`PALETTE`, ~150 colors: ecru, bone, oatmeal, cognac, oxblood, sage, denim, light wash, periwinkle…). It finds the color inside the name ("washed forest green" → forest green), and words like washed / faded / worn / dusty / light make it softer, dark / deep make it darker (blacks only fade a little, so "worn black" stays black).
+  - Colors that aren't on the list aren't shown as swatches (they still stay in the DNA for searching).
+  - **Adding a color** in edit mode offers the list as you type, and anything not on it gets "Trendie doesn't know that color yet, pick one from the list."
 
 ## How the code is laid out
 
