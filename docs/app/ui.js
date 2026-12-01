@@ -9,6 +9,7 @@
     soundOn: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 6h3l3-3h1v10H8l-3-3H2z" fill="#15090f"/><path d="M11 5h1v1h1v4h-1v1h-1v-1h1V6h-1z" fill="#0a1f8f"/></svg>',
     soundOff: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 6h3l3-3h1v10H8l-3-3H2z" fill="#15090f"/><path d="M11 6h1v1h1V6h1v1h-1v2h1v1h-1V9h-1v1h-1V9h1V7h-1z" fill="#c00"/></svg>',
     pet: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 3h6v1h2v2h1v6h-1v1h-2v1H5v-1H3v-1H2V6h1V4h2z" fill="#15090f"/><path d="M5 4h6v1h1v1h1v6h-1v1H4v-1H3V6h1V5h1z" fill="#f5b8d2"/><path d="M5 7h2v2H5zM9 7h2v2H9z" fill="#15090f"/><path d="M7 10h2v1H7z" fill="#d8357a"/></svg>',
+    heart: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v5h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3V9H2V8H1V4h1z" fill="#15090f"/><path d="M3 4h2v1h1v1h4V5h1V4h2v4h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5V9H4V8H3z" fill="#d8357a"/></svg>',
     info: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0a1f8f" stroke="#15090f" stroke-width="2"/><rect x="14" y="13" width="4" height="11" fill="#fff"/><rect x="14" y="7" width="4" height="4" fill="#fff"/></svg>',
     warn: '<svg viewBox="0 0 32 32"><path d="M16 3l14 26H2z" fill="#ffd23f" stroke="#15090f" stroke-width="2"/><rect x="14" y="11" width="4" height="10" fill="#15090f"/><rect x="14" y="23" width="4" height="4" fill="#15090f"/></svg>',
   };
@@ -79,18 +80,36 @@
     const base = [
       { href: 'index.html', text: 'Trendie home', icon: 'hanger' },
       { href: 'closet.html', text: 'My closet', icon: 'closet' },
-      { href: 'vibe.html', text: 'Vibe search', icon: 'search' },
+      { href: 'vibe.html', text: 'Find outfits', icon: 'search' },
+      { href: 'results.html', text: 'My picks', icon: 'hanger' },
+      { href: 'saved.html', text: 'Saved ♥', icon: 'heart' },
       { href: 'cart.html', text: 'Shopping bag', icon: 'bag' },
+      { href: 'taste.html', text: 'My style DNA', icon: 'pet' },
+      { href: 'signup.html', text: 'Edit my profile + sizes', icon: 'closet' },
     ];
     const seen = new Set(base.map(b => b.href));
     const extra = old.filter(o => !seen.has(o.href) && !o.logout && o.href !== '#');
+    // pages behind the login get one-click buttons on the taskbar (always visible), in the order you shop:
+    // find outfits → your picks → saved → bag. Logged-out pages (home, log in, sign up) keep the plain taskbar.
+    const APP = ['closet.html', 'vibe.html', 'results.html', 'saved.html', 'cart.html', 'taste.html'];
+    const page = (location.pathname.split('/').pop() || 'index.html');
+    const inApp = APP.includes(page);
+    const quick = [
+      { href: 'vibe.html', text: 'Find outfits', icon: 'search' },
+      { href: 'results.html', text: 'My picks', icon: 'hanger' },
+      { href: 'saved.html', text: 'Saved', icon: 'heart', count: 'saved' },
+      { href: 'cart.html', text: 'Bag', icon: 'bag', count: 'bag' },
+      { href: 'closet.html', text: 'My closet', icon: 'closet' },
+    ];
     const logout = old.some(o => o.logout);
     const title = document.title.replace(/^Trendie\s*[–-]\s*/, '') || 'Trendie';
 
     const bar = document.createElement('div'); bar.className = 'taskbar';
     bar.innerHTML = `
       <button class="btn98 start" type="button" aria-haspopup="menu" aria-expanded="false">${ICONS.hanger}Start</button>
-      <div class="task"><button class="btn98" type="button" tabindex="-1">${ICONS.hanger.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}${esc(title)}</button></div>
+      ${inApp
+        ? `<nav class="task quick" aria-label="Trendie">${quick.map(q => `<a class="btn98" href="${q.href}"${q.href === page ? ' aria-current="page"' : ''} title="${q.text}">${ICONS[q.icon].replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}<span class="lbl">${q.text}</span>${q.count ? `<b class="count" data-count="${q.count}" hidden></b>` : ''}</a>`).join('')}</nav>`
+        : `<div class="task"><button class="btn98" type="button" tabindex="-1">${ICONS.hanger.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}${esc(title)}</button></div>`}
       <div class="tray">
         <span class="pet" title="Your closet pal">${ICONS.pet}</span>
         <button type="button" class="snd" aria-label="Sound on"></button>
@@ -119,6 +138,22 @@
     document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); start.focus(); } });
     if (window.Trendie && Trendie.bindLogout) Trendie.bindLogout();
+
+    // live counts on the Saved + Bag buttons (saved lives in this browser, the bag in your profile)
+    if (inApp) {
+      const counts = () => {
+        const T = typeof Trendie !== 'undefined' ? Trendie : null; // store.js's const, not on window
+        const id = T?._profile?.id;
+        let saved = 0;
+        try { saved = id ? (JSON.parse(localStorage.getItem('trendie:saved:' + id) || '[]') || []).length : 0; } catch (e) {}
+        const bag = (T?._profile?.cart || []).length;
+        bar.querySelectorAll('[data-count]').forEach(b => {
+          const n = b.dataset.count === 'saved' ? saved : bag;
+          b.hidden = !n; b.textContent = n;
+        });
+      };
+      counts(); setInterval(counts, 1500);
+    }
 
     // sound toggle
     const snd = bar.querySelector('.snd');
