@@ -2,7 +2,7 @@
 // deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
-const { buildQuery, normalize } = await import("../supabase/functions/shop-search/index.ts");
+const { buildQuery, normalize, nearbyResults } = await import("../supabase/functions/shop-search/index.ts");
 
 Deno.test("query mixes department, words and categories", () => {
   eq(buildQuery({ q: "brown suede mini", dept: "womens", cats: ["bottoms"] }), "women's brown suede mini bottoms");
@@ -24,4 +24,18 @@ Deno.test("results keep only usable items, under budget, no dupes", () => {
   eq(out[0].price, 46);
   eq(out[1].source, "Depop");
   eq(out[1].used, true);
+});
+
+Deno.test("max 4 items per store, nearby items come first and keep their store address", () => {
+  const nova = Array.from({ length: 7 }, (_, i) => ({ title: "Nova set " + i, extracted_price: 20, source: "Fashion Nova", link: "https://fn.com/" + i, thumbnail: "https://img/" + i }));
+  const near = nearbyResults({
+    nearby_shopping_results: [{ title: "Zara", address: "503 Broadway, New York", items: [{ title: "Zara top", extracted_price: 30, link: "https://zara.com/1", thumbnail: "https://img/z" }] }],
+    shopping_results: [{ title: "Uniqlo tee", extracted_price: 15, source: "Uniqlo", link: "https://uniqlo.com/1", thumbnail: "https://img/u" }],
+  });
+  const out = normalize(near, 100, [nova]);
+  eq(out.length, 6);
+  eq(out[0], { title: "Zara top", price: 30, source: "Zara", link: "https://zara.com/1", img: "https://img/z", used: false, nearby: true, address: "503 Broadway, New York" });
+  eq(out[1].nearby, true);
+  eq(out.filter((i) => i.source === "Fashion Nova").length, 4);
+  eq(nearbyResults({}), []);
 });
