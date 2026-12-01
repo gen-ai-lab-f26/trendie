@@ -16,6 +16,8 @@ create table if not exists public.profiles (
   style_dna jsonb,                      -- saved taste summary, built once from Pinterest
   last_search jsonb,
   cart jsonb default '[]'::jsonb,
+  saved jsonb,                          -- ♡ Saved rack (null = never synced; the app uploads the browser copy once)
+  outfits jsonb default '[]'::jsonb,    -- saved outfits: [{ id, name, items, total, created_at }]
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -32,3 +34,7 @@ create policy "update own profile" on public.profiles for update using (auth.uid
 -- Let signed-in users use the profiles table (RLS still limits them to their own row)
 grant select, insert, update on public.profiles to authenticated;
 revoke all on public.profiles from anon;
+
+-- Dec 1: added after launch (safe to re-run)
+alter table public.profiles add column if not exists saved jsonb;
+alter table public.profiles add column if not exists outfits jsonb default '[]'::jsonb;
