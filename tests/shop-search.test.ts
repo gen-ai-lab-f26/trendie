@@ -2,7 +2,7 @@
 // deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
-const { buildQuery, normalize, nearbyResults } = await import("../supabase/functions/shop-search/index.ts");
+const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes } = await import("../supabase/functions/shop-search/index.ts");
 
 Deno.test("query mixes department, words and categories", () => {
   eq(buildQuery({ q: "brown suede mini", dept: "womens", cats: ["bottoms"] }), "women's brown suede mini bottoms");
@@ -38,4 +38,24 @@ Deno.test("max 4 items per store, nearby items come first and keep their store a
   eq(out[1].nearby, true);
   eq(out.filter((i) => i.source === "Fashion Nova").length, 4);
   eq(nearbyResults({}), []);
+});
+
+Deno.test("Claude's taste scores reorder picks, attach a reason, and drop clashes", () => {
+  const items = Array.from({ length: 10 }, (_, i) => ({ title: "Item " + i, source: "S" + i, price: 20 }));
+  const text = 'Sure! [' + items.map((_, i) => `{"i":${i},"score":${i === 3 ? 10 : i === 5 ? 1 : 5},"why":"w${i}"}`).join(",") + "]";
+  const out = applyRanking(items, text);
+  eq(out[0].title, "Item 3");
+  eq(out[0].match, 10);
+  eq(out[0].match_why, "w3");
+  eq(out.some((x) => x.title === "Item 5"), false); // score 1 = dropped
+  eq(out.length, 9);
+  let threw = false; try { applyRanking(items, "no json here"); } catch { threw = true; }
+  eq(threw, true);
+});
+
+Deno.test("taste notes include Pinterest DNA, saved pieces and never-wear list", () => {
+  const n = tasteNotes({ dept: "womens", avoid: "neon", style_dna: { summary: "downtown 90s", colors: ["brown"], avoid: ["logos"] } }, ["Brown suede mini skirt"], "going out top");
+  eq(n.includes("Pinterest style summary: downtown 90s"), true);
+  eq(n.includes("- Brown suede mini skirt"), true);
+  eq(n.includes("Never show: logos, neon"), true);
 });
