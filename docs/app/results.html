@@ -6,8 +6,8 @@
 <title>Trendie – your picks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="win98.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   .wrap { max-width: 1200px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
@@ -20,7 +20,6 @@
   .item .price { display: inline-block; align-self: flex-start; padding: 2px 12px; margin: 8px 0 0 -4px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M8 26C6 8 92 4 95 22c2 16-60 26-84 18C2 37 4 20 20 12' fill='none' stroke='%23e0377f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
   .item .why { font-family: "Gochi Hand", cursive; font-size: 17px; line-height: 1.25; color: #3a2d8c; background: none; padding: 0; transform: rotate(-1deg); }
-  .item .add { width: auto; height: auto; border-radius: 999px; font-size: 15px; padding: 8px 14px; min-height: 40px; }
   /* live receipt */
   .receipt-win { position: sticky; top: 16px; }
   .receipt { font-family: "Space Mono", monospace; font-size: 14px; }
@@ -32,7 +31,7 @@
   .receipt .total { font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; }
   .receipt .empty { color: var(--muted); text-align: center; padding: 10px 0; }
   @keyframes print { from { opacity: 0; transform: translateY(-6px); } }
-  .receipt .btn { width: 100%; text-align: center; margin-top: 12px; font-size: 16px; }
+  .receipt .btn { width: 100%; margin-top: 14px; font-size: 17px; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .receipt-win { position: static; }
@@ -81,7 +80,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
 <script src="catalog.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=4"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);

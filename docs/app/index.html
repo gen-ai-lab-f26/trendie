@@ -6,8 +6,8 @@
 <title>Trendie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="win98.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   .desk { min-height: calc(100vh - 44px); display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; padding: 24px 16px; gap: 12px; }
   .icons { display: flex; flex-direction: column; gap: 22px; align-self: start; padding-top: 8px; }
@@ -56,9 +56,7 @@
       </div>
       <div class="ticker" aria-label="Stores Trendie shops"><span>Now shopping: Zara SoHo ✦ Aritzia ✦ Reformation ✦ Beacon's Closet ✦ Buffalo Exchange ✦ L Train Vintage ✦ Urban Outfitters ✦ Brandy Melville ✦ Awoke Vintage ✦ Depop ✦ Stüssy ✦</span></div>
       <div class="status-bar" id="status">
-        <p class="status-bar-field" id="visits"></p>
-        <p class="status-bar-field">NYC only</p>
-        <p class="status-bar-field">Best viewed in any browser</p>
+        <p class="status-bar-field" style="text-align:center">BETA: NYC ONLY</p>
       </div>
     </section>
   </div>
@@ -68,7 +66,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=4"></script>
 <script>
 {
   const I = TrendieUI.ICONS;
@@ -77,10 +75,6 @@
   icon('iVibe', I.search, 'Vibe Search');
   icon('iBag', I.bag, 'Shopping Bag');
 
-  // a small honest visit counter: counts visits from this browser only
-  let n = 1;
-  try { n = (Number(localStorage.getItem('trendie:visits')) || 0) + 1; localStorage.setItem('trendie:visits', n); } catch (e) {}
-  document.getElementById('visits').textContent = `Visit #${String(n).padStart(4, '0')} on this computer`;
 
   // logged in already? the link takes you straight to your closet
   Trendie.user().then(u => { if (u) { const b = document.getElementById('back'); b.href = 'closet.html'; b.textContent = 'Go back into my closet ♥'; } });

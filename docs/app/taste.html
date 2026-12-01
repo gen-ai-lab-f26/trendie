@@ -6,8 +6,8 @@
 <title>Trendie – your style DNA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="win98.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   .box { max-width: 720px; margin: 0 auto; }
   .reading { max-width: 520px; margin: 0 auto; text-align: center; font-weight: 600; }
@@ -25,7 +25,7 @@
   .group { margin-top: 14px; }
   .group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--hot); margin: 0 0 6px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags span { background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .tags span { background: #fff; padding: 4px 10px; font-family: var(--pixel); font-size: 14px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a; }
   .warn { background: #fff4cc; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 16px; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
   .meta { font-size: 12px; color: #6b4b57; text-align: center; margin-top: 14px; }
@@ -72,7 +72,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=4"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);

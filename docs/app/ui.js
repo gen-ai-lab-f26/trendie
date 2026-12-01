@@ -107,8 +107,14 @@
       ${logout ? '<li><a role="menuitem" href="#" data-logout>Log out…</a></li>' : '<li><a role="menuitem" href="login.html">Log in…</a></li>'}
     </ul>`;
     document.body.appendChild(menu);
+    // highlight the page you're on (signup/taste count as your closet setup, results as search)
+    const here = (location.pathname.split('/').pop() || 'index.html');
+    const alias = { 'results.html': 'vibe.html', 'taste.html': 'closet.html', 'reset.html': 'login.html', 'signup.html': 'index.html' };
+    const cur = [...menu.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === here)
+      || [...menu.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === alias[here]);
+    if (cur) cur.setAttribute('aria-current', 'page');
     const start = bar.querySelector('.start');
-    const toggle = (open) => { menu.hidden = !open; start.setAttribute('aria-expanded', String(open)); if (open) { Sound.pop(); menu.querySelector('a').focus(); } };
+    const toggle = (open) => { menu.hidden = !open; start.setAttribute('aria-expanded', String(open)); if (open) { Sound.pop(); (cur || menu.querySelector('a')).focus({ preventScroll: true }); } };
     start.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
     document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); start.focus(); } });
