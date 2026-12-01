@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Nov 30, 2026, ~11:15 PM ET, by Chris (written with Claude).
+Last updated: Mon Nov 30, 2026, ~11:55 PM ET, by Lia (written with Claude).
 
 ## Where things stand (TL;DR)
 
@@ -44,6 +44,15 @@ Last updated: Mon Nov 30, 2026, ~11:15 PM ET, by Chris (written with Claude).
   - If live search fails, it **falls back to the sample catalog** (`catalog.js`), and the banner explains why.
   - Tests: `tests/shop-search.test.ts`.
 
+### Mon Nov 30 (late night, ~11:40 PM ET), Lia
+- **Save ♥ + Saved picks rack** (from Lia's original wireframe: Save / Trash / Cart and a revolving clothes rack).
+  - `docs/app/results.html`: every pick has a **♡ Save** button next to "Add to bag" (pop sound + the closet pal hops). A "Saved ♥ (count)" link in the top bar, which the taskbar also turns into a Start menu item.
+  - New `docs/app/saved.html`: a Win98 "Saved.exe" window. Saved picks hang on a **revolving rack** (pauses on hover, still for reduced motion), with cards underneath that have **Remove** and **Add to bag**. Add to bag writes to the real `profiles.cart`.
+  - Saves are stored **in this browser only** (`localStorage` key `trendie:saved:<user id>`), so no database change was needed. To sync across devices later: add a `saved jsonb default '[]'` column to `profiles` and save it like `cart`.
+  - Fix commit right after: the "♥ Saved" button was pink text on a pink pressed button (invisible), and the buttons wrapped onto two lines; now white text and one line.
+  - **How it was checked:** a headless-browser test with a fake logged-in profile and fake search results: Save/unsave, the count, the Start menu link, the rack, Add to bag from the rack, Remove and the empty state all worked, with no page errors. **Not yet checked on the live site with a real login.**
+- Noticed, not fixed: on the picks page, a live result with no photo shows the word "undefined" in the photo box (live items have no emoji to fall back on).
+
 ## How the code is laid out
 
 | Path | What it is |
@@ -78,7 +87,8 @@ Last updated: Mon Nov 30, 2026, ~11:15 PM ET, by Chris (written with Claude).
 1. **Test live search end to end** on the live site (log in → search → real photos → add to bag → cart shows photos).
 2. **Turn off "Confirm email"** in Supabase before the demo? (Otherwise new demo signups can't log in.)
 3. **Product Page** (`docs/index.md`) is still the template. Fill it from `INTENT.md` + `TEST_LOG.md` only.
-4. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
+4. **Test Save ♥ on the live site** with a real login (picks → Save two → Saved ♥ page).
+4b. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
 5. **TEST_LOG §4 "real failure":** the "0/3 checks failed" on Nov 30 ~11:36 AM was **not a bug**. Those were GitHub Pages builds *cancelled* because 3 commits landed within 40 seconds, and the next build succeeded. A real failure we fixed: catalog word matching treated "for" as matching "platform" and "mini" as matching "minimal". The fix was a stop-word list plus whole-word/plural matching (prefix match only for 5+ letter words), checked by re-running the same search.
 6. **TEST_LOG:** add real cost per style-DNA run (token counts are saved in `style_dna.meta`) and the SerpApi searches used.
 7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): both still need 2 days each.**
