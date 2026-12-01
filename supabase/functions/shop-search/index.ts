@@ -51,6 +51,9 @@ export function normalize(results: any[], budget?: number, more: any[][] = [], m
     perStore[storeKey] = (perStore[storeKey] || 0) + 1;
     const item: any = { title, price: Math.round(price), source: source || "Online store", link, img, used: !!r?.second_hand_condition };
     if (r?.__nearby) { item.nearby = true; if (r.__address) item.address = clean(r.__address, 100); }
+    // token for the live stock check (stock-check function); Google gives it on most shopping results
+    const tok = r?.immersive_product_page_token || r?.page_token;
+    if (typeof tok === "string" && tok.length < 2000) item.token = tok;
     out.push(item);
     if (out.length >= max) break;
   }
