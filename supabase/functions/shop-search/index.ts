@@ -1,10 +1,14 @@
 // Trendie "shop-search": Supabase Edge Function (Deno).
 // Looks up REAL products (title, price, store, link, photo) via SerpApi's Google Shopping API,
 // searched from New York so results lean toward NYC stores and shipping.
-// The SerpApi key lives ONLY here, as a Supabase secret (SERPAPI_KEY). It never reaches the browser or GitHub.
+// Then Claude re-ranks them against the shopper's taste: their Pinterest style DNA + the pieces they ♡ saved.
+// The SerpApi key (SERPAPI_KEY) and Anthropic key (ANTHROPIC_API_KEY) live ONLY here, as Supabase secrets.
+// They never reach the browser or GitHub.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const MAX_RESULTS = 24;
+const MAX_CANDIDATES = 40; // Claude looks at up to 40, the best 24 are shown
+const MODEL = Deno.env.get("TRENDIE_MODEL") ?? "claude-sonnet-5-5";
 const PER_STORE = 4; // so one brand (looking at you, Fashion Nova) can't take over the whole rack
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +30,7 @@ export function buildQuery(input: { q?: string; dept?: string; cats?: string[] }
 
 // Turn SerpApi's shopping_results into the small shape the app uses. Drops anything without a photo or price,
 // over budget, or a 5th+ item from the same store. Pass several lists (nearby first) and they're merged in order.
-export function normalize(results: any[], budget?: number, more: any[][] = []) {
+export function normalize(results: any[], budget?: number, more: any[][] = [], max = MAX_RESULTS) {
   const out: any[] = [];
   const seen = new Set<string>();
   const perStore: Record<string, number> = {};
@@ -48,7 +52,7 @@ export function normalize(results: any[], budget?: number, more: any[][] = []) {
     const item: any = { title, price: Math.round(price), source: source || "Online store", link, img, used: !!r?.second_hand_condition };
     if (r?.__nearby) { item.nearby = true; if (r.__address) item.address = clean(r.__address, 100); }
     out.push(item);
-    if (out.length >= MAX_RESULTS) break;
+    if (out.length >= max) break;
   }
   return out;
 }
@@ -65,6 +69,74 @@ export function nearbyResults(data: any): any[] {
   }
   for (const r of Array.isArray(data?.shopping_results) ? data.shopping_results : []) out.push({ ...r, __nearby: true });
   return out;
+}
+
+// ---------- taste ranking (Claude) ----------
+// What we tell Claude about the shopper. Saved = names of pieces they hearted (strongest signal).
+export function tasteNotes(p: any, saved: string[], q: string): string {
+  const dna = p?.style_dna || {};
+  const list = (x: unknown) => (Array.isArray(x) ? x.filter((v) => typeof v === "string").join(", ") : "");
+  return [
+    `Searching for: ${q}`,
+    p?.dept ? `Shops: ${p.dept === "both" ? "womens + mens" : p.dept}` : "",
+    dna.summary ? `Pinterest style summary: ${clean(dna.summary, 300)}` : "",
+    list(dna.aesthetics) ? `Aesthetics: ${list(dna.aesthetics)}` : "",
+    list(dna.colors) ? `Colors: ${list(dna.colors)}` : "",
+    list(dna.key_pieces) ? `Key pieces: ${list(dna.key_pieces)}` : "",
+    list(dna.silhouettes) ? `Silhouettes: ${list(dna.silhouettes)}` : "",
+    list(dna.fabrics) ? `Fabrics: ${list(dna.fabrics)}` : "",
+    saved.length ? `Pieces they saved (hearted) in this app:\n- ${saved.join("\n- ")}` : "",
+    [list(dna.avoid), clean(p?.avoid, 200)].filter(Boolean).length ? `Never show: ${[list(dna.avoid), clean(p?.avoid, 200)].filter(Boolean).join(", ")}` : "",
+  ].filter(Boolean).join("\n");
+}
+
+export const RANK_SYSTEM = `You are Trendie's personal shopper. You get a shopper's taste (from their Pinterest board and the pieces they saved) and a numbered list of real products.
+Score EVERY product 0-10 for how well it fits THIS shopper's taste and their search:
+10 = exactly their style, 7 = good fit, 4 = generic/meh, 0 = clashes with their taste, matches something they never wear, or is the wrong department.
+Weigh the saved pieces most, then the Pinterest style, then the search words.
+Reply with ONLY a JSON array, one object per product, like [{"i":0,"score":8,"why":"brown suede like your saved mini"}].
+"why" is max 8 words, casual, talks to the shopper ("your", "you"), and names the specific thing that matches.`;
+
+// Apply Claude's scores: best first, keep each item's match score + reason. Items Claude skipped go last.
+// Low scorers (2 or less) are dropped as long as at least 8 picks remain.
+export function applyRanking(items: any[], text: string, max = MAX_RESULTS) {
+  const start = text.indexOf("["), end = text.lastIndexOf("]");
+  if (start < 0 || end < start) throw new Error("no JSON array");
+  const arr = JSON.parse(text.slice(start, end + 1));
+  if (!Array.isArray(arr)) throw new Error("not an array");
+  const by = new Map<number, any>();
+  for (const r of arr) if (Number.isInteger(r?.i) && r.i >= 0 && r.i < items.length && typeof r.score === "number") by.set(r.i, r);
+  let ranked = items.map((it, i) => {
+    const r = by.get(i);
+    return r ? { ...it, match: Math.max(0, Math.min(10, Math.round(r.score))), match_why: clean(r.why, 70) } : { ...it };
+  });
+  ranked = ranked.map((it, i) => ({ it, i })).sort((a, b) => (b.it.match ?? -1) - (a.it.match ?? -1) || a.i - b.i).map((x) => x.it);
+  const good = ranked.filter((it) => it.match === undefined || it.match > 2);
+  return (good.length >= 8 ? good : ranked).slice(0, max);
+}
+
+async function rankWithClaude(items: any[], notes: string, key: string): Promise<any[]> {
+  const list = items.map((it, i) => `${i}. ${it.title} | ${it.source} | $${it.price}${it.nearby ? " | in a store nearby" : ""}${it.used ? " | secondhand" : ""}`).join("\n");
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: ctl.signal,
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 2000,
+        system: RANK_SYSTEM,
+        messages: [{ role: "user", content: `Shopper:\n${notes}\n\nProducts:\n${list}\n\nScore every product as the JSON array.` }],
+      }),
+    });
+    const out = await r.json();
+    if (!r.ok) throw new Error(out?.error?.message || r.statusText);
+    return applyRanking(items, (out.content || []).map((c: { text?: string }) => c.text || "").join(""));
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 // (tests set __TRENDIE_TEST__ so importing this file doesn't start a server)
@@ -115,8 +187,18 @@ if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
       const why = [near, online].map((x: any) => x.status === "rejected" ? x.reason?.message : "").filter(Boolean)[0];
       return json({ error: "Search failed: " + (why || "no results") }, 502);
     }
-    const items = normalize(nearData ? nearbyResults(nearData) : [], budget, [onlineData?.shopping_results || []]);
-    return json({ q, items, searches: [nearData, onlineData].filter(Boolean).length, searched_at: new Date().toISOString() });
+    const candidates = normalize(nearData ? nearbyResults(nearData) : [], budget, [onlineData?.shopping_results || []], MAX_CANDIDATES);
+
+    // re-rank by taste. If there's no taste yet, no Claude key, or Claude fails, keep Google's order.
+    let items = candidates.slice(0, MAX_RESULTS), ranked = false, rank_error = "";
+    const saved = (Array.isArray(input.saved) ? input.saved : []).map((x: unknown) => clean(x, 90)).filter(Boolean).slice(0, 25);
+    const { data: profile } = await sb.from("profiles").select("dept, avoid, style_dna").eq("id", user.id).maybeSingle();
+    const claudeKey = Deno.env.get("ANTHROPIC_API_KEY");
+    if (claudeKey && candidates.length > 1 && (profile?.style_dna || saved.length)) {
+      try { items = await rankWithClaude(candidates, tasteNotes(profile, saved, q), claudeKey); ranked = true; }
+      catch (e) { rank_error = String((e as Error)?.message || e).slice(0, 120); }
+    }
+    return json({ q, items, ranked, rank_error: rank_error || undefined, searches: [nearData, onlineData].filter(Boolean).length, searched_at: new Date().toISOString() });
   } catch (e) {
     return json({ error: "Search timed out, try again" }, 504);
   } finally {
