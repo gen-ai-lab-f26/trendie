@@ -26,7 +26,9 @@
   .group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--hot); margin: 0 0 6px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tags span { background: #fff; padding: 4px 10px; font-family: var(--pixel); font-size: 14px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a; }
-  .warn { background: #fff4cc; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 16px; }
+  .warn { background: #fff4cc; border: 2px solid var(--ink); padding: 10px 14px; font-size: 14px; margin-top: 16px; line-height: 1.45; }
+  .warn .fixrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .warn .btn98 { text-decoration: none; color: #000; display: inline-flex; align-items: center; padding: 4px 12px; min-height: 30px; font-family: var(--pixel); font-size: 14px; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
   .meta { font-size: 12px; color: #6b4b57; text-align: center; margin-top: 14px; }
 </style>
@@ -50,7 +52,15 @@
   <section class="card box" id="result" data-title="Style DNA Properties" data-icon="closet" hidden>
     <p class="summary" id="summary"></p>
     <div id="groups"></div>
-    <p class="warn" id="note" hidden></p>
+    <div class="warn" id="note" hidden>
+      <b>Your Pinterest board didn't come through.</b> <span id="noteText"></span>
+      Your style DNA is based on your uploaded pins only. Want to fix it?
+      <div class="fixrow">
+        <a class="btn98" href="signup.html?step=3">Fix my board link</a>
+        <button class="btn98" type="button" id="noteRetry">Try again</button>
+        <button class="btn98" type="button" id="noteOk">Keep my uploads</button>
+      </div>
+    </div>
     <p class="meta" id="meta"></p>
     <div class="actions">
       <a class="btn" href="closet.html">Open my closet →</a>
@@ -65,6 +75,7 @@
     <div class="actions">
       <a class="btn" href="closet.html">Open my closet →</a>
       <button class="btn light" type="button" id="retry">Try again</button>
+      <a class="btn light" href="signup.html?step=3">Fix my pins / board</a>
       <a class="btn light" href="signup.html">Add more pins</a>
     </div>
   </section>
@@ -110,7 +121,9 @@
       .map(([k, label]) => `<div class="group"><h3>${label}</h3>${k === 'colors' ? swatches(dna[k]) : `<div class="tags">${dna[k].map(t => `<span>${esc(t)}</span>`).join('')}</div>`}</div>`)
       .join('');
     const m = dna.meta || {};
-    $('note').hidden = !m.board_note; $('note').textContent = m.board_note || '';
+    // board link given but Pinterest didn't hand over pins: say why and offer a fix
+    const boardFailed = m.board_status ? !['ok', 'none'].includes(m.board_status) : !!m.board_note;
+    $('note').hidden = !boardFailed; $('noteText').textContent = m.board_note || '';
     const used = [m.pins_used ? `${m.pins_used} uploaded pin${m.pins_used === 1 ? '' : 's'}` : '', m.board_pins_used ? `${m.board_pins_used} from your board` : ''].filter(Boolean).join(' + ');
     $('meta').textContent = used ? `Read from ${used}. Saved to your closet, so we won't re-read it every search.` : '';
   }
@@ -133,6 +146,8 @@
     else run(p);
     $('redo').onclick = () => run(p);
     $('retry').onclick = () => run(p);
+    $('noteRetry').onclick = () => run(p);
+    $('noteOk').onclick = () => { $('note').hidden = true; };
   });
 }
 </script>
