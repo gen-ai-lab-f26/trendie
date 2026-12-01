@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<title>Trendie – email confirmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=9">
+<style>
+  .box { max-width: 460px; margin: 0 auto; text-align: center; }
+  .big { font-size: 56px; line-height: 1; margin: 6px 0 10px; }
+  .box p { margin: 0 0 14px; }
+  .who { font-weight: 700; word-break: break-all; }
+  .resend { text-align: left; margin-top: 10px; }
+  .ok { color: #1f7a3f; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Trendie</a></header>
+
+<div class="wrap">
+  <h1 class="script" id="h">Checking your link…</h1>
+
+  <!-- link worked -->
+  <section class="card box" id="good" data-title="Email confirmed" data-icon="closet" hidden>
+    <div class="big" aria-hidden="true">💌</div>
+    <p><b>You're in!</b> Your email is confirmed<span id="whoLine"></span>.</p>
+    <p>Log in to start finding outfits.</p>
+    <a class="btn" href="login.html" id="toLogin">Log in →</a>
+  </section>
+
+  <!-- link expired / already used -->
+  <section class="card box" id="bad" data-title="Link didn't work" data-icon="warn" hidden>
+    <div class="big" aria-hidden="true">😩</div>
+    <p id="badWhy">That link expired or was already used.</p>
+    <p>If you already confirmed, just log in. If not, we can send a fresh link.</p>
+    <a class="btn" href="login.html">Log in →</a>
+    <form class="resend" id="resend" novalidate>
+      <label for="email">Send a new link to</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@nyu.edu">
+      <div class="center" style="margin-top:12px"><button class="btn light" type="submit" id="send">Email me a new link</button></div>
+      <p class="error" id="err" role="alert"></p>
+      <p class="ok" id="sent" hidden></p>
+    </form>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=9"></script>
+<script>
+{
+  // The confirmation email sends people here. Supabase puts either a login token or an error in the link.
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const bits = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+  const failed = bits.get('error') || bits.get('error_code');
+
+  (async () => {
+    // the link logs you in on its own; get the email from it, then log out here
+    // so you sign in fresh on the log-in page (and your profile from sign-up gets saved then)
+    let email = '';
+    try {
+      const user = await Trendie.user();
+      email = user?.email || '';
+      if (user) await Trendie.sb.auth.signOut({ scope: 'local' });
+    } catch (e) { /* still show the page */ }
+
+    if (failed && !email) {
+      $('h').textContent = 'Hmm, that link didn\'t work';
+      const why = bits.get('error_description');
+      if (why) $('badWhy').textContent = why.replace(/\+/g, ' ') + '.';
+      $('bad').hidden = false;
+      return;
+    }
+    $('h').textContent = 'Email confirmed!';
+    if (email) {
+      $('whoLine').innerHTML = `: <span class="who">${esc(email)}</span>`;
+      $('toLogin').href = 'login.html?confirmed=1&email=' + encodeURIComponent(email);
+    } else {
+      $('toLogin').href = 'login.html?confirmed=1';
+    }
+    $('good').hidden = false;
+    history.replaceState(null, '', location.pathname); // drop the token from the address bar
+  })();
+
+  $('resend').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim();
+    $('err').textContent = ''; $('sent').hidden = true;
+    if (!email) { $('err').textContent = 'Enter the email you signed up with.'; return; }
+    $('send').disabled = true;
+    try {
+      const { error } = await Trendie.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: new URL('confirmed.html', location.href).href } });
+      if (error) throw error;
+      $('sent').textContent = 'Sent! Check your inbox (and spam) for the new link.'; $('sent').hidden = false;
+    } catch (err) { $('err').textContent = Trendie.niceError(err); }
+    $('send').disabled = false;
+  });
+}
+</script>
+</body>
+</html>

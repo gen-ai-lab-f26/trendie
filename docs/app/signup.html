@@ -375,7 +375,7 @@
       if (!editing) {
         const { data, error } = await Trendie.sb.auth.signUp({
           email, password: pw,
-          options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href }
+          options: { emailRedirectTo: new URL('confirmed.html', location.href).href }
         });
         if (error) throw error;
         if (data.user && data.user.identities && data.user.identities.length === 0) throw new Error('already registered');

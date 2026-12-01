@@ -51,6 +51,9 @@
 {
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
+  // older confirmation emails point here: send them to the "Email confirmed" page
+  const forwarding = !!params.get('confirmed') && /access_token|error/.test(location.hash);
+  if (forwarding) location.replace('confirmed.html' + location.hash);
   let resetMode = false;
 
   function note(text, ok) { $('msg').hidden = false; $('msg').textContent = text; $('msg').classList.toggle('ok', !!ok); }
@@ -60,9 +63,10 @@
     note('Almost there! We emailed ' + params.get('check') + '. Click the link in it, then log in here. Check spam too.');
   }
   if (params.get('confirmed')) note('Email confirmed ✓ Now log in.', true);
+  if (params.get('email')) $('email').value = params.get('email');
 
   // already logged in? go straight to the closet
-  Trendie.user().then(u => { if (u && !params.get('check')) location.replace('vibe.html'); });
+  if (!forwarding) Trendie.user().then(u => { if (u && !params.get('check')) location.replace('vibe.html'); });
 
   $('forgot').addEventListener('click', () => {
     resetMode = !resetMode;
