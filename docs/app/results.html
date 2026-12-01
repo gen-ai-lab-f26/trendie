@@ -133,7 +133,7 @@
       const inCart = cart.some(c => key(c) === key(it));
       const isSaved = saved.some(c => key(c) === key(it));
       return `<article class="item">
-        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer">` : it.emoji}</div>
+        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('👗')">` : (it.emoji || '👗')}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.hood)} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
