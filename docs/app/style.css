@@ -33,9 +33,11 @@ body {
 .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 18px 40px; }
 .script { font-family: Pacifico, cursive; font-weight: 400; }
 h1.script {
-  font-size: clamp(36px, 6vw, 56px); line-height: 1.15; color: #fff;
-  text-shadow: 3px 3px 0 var(--ink); text-align: center; margin: 0 0 6px;
+  font-size: clamp(36px, 6vw, 56px); line-height: 1.35; color: #fff;
+  /* Pacifico's tails (y, g, p) hang low: extra room so they never run into the window below */
+  text-shadow: 3px 3px 0 var(--ink); text-align: center; margin: 0 0 26px; padding-bottom: .1em;
 }
+h1.script + .sub { margin-top: -18px; }
 .sub { text-align: center; color: #fff; font-weight: 600; margin: 0 0 28px; text-shadow: 1px 1px 0 var(--teal-dk); }
 
 /* ---------- windows ---------- */

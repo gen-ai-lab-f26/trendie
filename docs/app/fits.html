@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – my fits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+  /* My fits: whole outfits you saved from your bag, pinned up like polaroids */
+  .wrap { max-width: 1100px; }
+  .fits-win .win-body { background: #fffdf8 !important; }
+  .fits { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; margin-top: 8px; }
+  .fit { background: #fff; border: 3px solid var(--ink); padding: 12px 12px 14px; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-1deg); display: flex; flex-direction: column; }
+  .fit:nth-child(even) { transform: rotate(1deg); }
+  .fit .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; aspect-ratio: 1; background: #f4eef0; border: 2px solid var(--ink); }
+  .fit .collage .cell { background: #fff; display: grid; place-items: center; font-size: 40px; overflow: hidden; }
+  .fit .collage .cell img { width: 100%; height: 100%; object-fit: contain; }
+  .fit .collage.n1 { grid-template-columns: 1fr; }
+  .fit h3 { font-family: Pacifico, cursive; font-weight: 400; color: var(--hot); font-size: 24px; margin: 10px 0 0; line-height: 1.2; }
+  .fit .date { font: 13px "Space Mono", monospace; color: var(--muted); margin: 2px 0 8px; }
+  .fit ul { list-style: none; padding: 0; margin: 0 0 8px; font: 13px "Space Mono", monospace; }
+  .fit li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px dashed #ccc; }
+  .fit li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fit li a { color: var(--ink); }
+  .fit .total { font: 700 15px "Space Mono", monospace; display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .fit .acts { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+  .fit .acts .btn { font-size: 14px; padding: 6px 12px; min-height: 34px; }
+  .empty { text-align: center; padding: 26px 0; }
+  .how { font-size: 15px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="results.html">My picks</a><a href="saved.html">Saved ♥</a><a href="cart.html">Bag</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script">My fits ✨</h1>
+
+  <section class="card fits-win" data-title="MyFits.exe" data-icon="closet">
+    <p class="how">Whole outfits you saved. Build a look in your bag, hit <b>💾 Save this fit</b>, and it pins up here.</p>
+    <div class="fits" id="fits"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=6"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const key = (it) => it.store?.name + '|' + it.name;
+  let me = null;
+
+  function draw() {
+    const fits = Array.isArray(me.outfits) ? me.outfits : [];
+    if (!fits.length) {
+      $('fits').innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>No fits yet</h2>
+        <p class="hint">Add 2+ pieces to your bag, then hit “💾 Save this fit”.</p><a class="btn" href="results.html">Go to my picks →</a></div>`;
+      return;
+    }
+    $('fits').innerHTML = fits.map(f => {
+      const items = f.items || [];
+      const cells = items.slice(0, 4).map(it => `<div class="cell">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('👗')">` : (esc(it.emoji) || '👗')}</div>`).join('');
+      const date = f.created_at ? new Date(f.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+      return `<article class="fit">
+        <div class="collage${items.length === 1 ? ' n1' : ''}">${cells}</div>
+        <h3>${esc(f.name)}</h3>
+        <p class="date">${items.length} piece${items.length === 1 ? '' : 's'}${date ? ' · saved ' + esc(date) : ''}</p>
+        <ul>${items.map(it => `<li><span>${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</span><span>$${esc(it.price)}</span></li>`).join('')}</ul>
+        <div class="total"><span>TOTAL</span><span>$${esc(f.total ?? items.reduce((s, c) => s + (Number(c.price) || 0), 0))}</span></div>
+        <div class="acts">
+          <button type="button" class="btn" data-bag="${esc(f.id)}">🛍 Put in my bag</button>
+          <button type="button" class="btn" data-del="${esc(f.id)}">🗑 Delete</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  $('fits').addEventListener('click', async (e) => {
+    const bagBtn = e.target.closest('[data-bag]'), delBtn = e.target.closest('[data-del]');
+    if (bagBtn) {
+      const f = (me.outfits || []).find(o => o.id === bagBtn.dataset.bag); if (!f) return;
+      // add the fit's pieces to your bag (pieces already in it aren't doubled)
+      const cart = (me.cart || []).slice();
+      for (const it of f.items || []) if (!cart.some(c => key(c) === key(it))) cart.push(it);
+      try {
+        me = await Trendie.saveProfile({ cart });
+        TrendieUI.Sound.chaChing(); TrendieUI.pet();
+        if (await TrendieUI.dialog({ title: 'In your bag', icon: 'info', text: `<b>${esc(f.name)}</b> is in your bag.`, ok: 'See my route →', cancel: 'Stay here' })) location.href = 'cart.html';
+      } catch (err) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(Trendie.niceError ? Trendie.niceError(err) : err.message), ok: 'OK' }); }
+    }
+    if (delBtn) {
+      const f = (me.outfits || []).find(o => o.id === delBtn.dataset.del); if (!f) return;
+      if (!(await TrendieUI.dialog({ title: 'Delete fit?', icon: 'warn', text: `Delete <b>${esc(f.name)}</b>? The pieces stay in your picks.`, ok: 'Delete', cancel: 'Keep it' }))) return;
+      try { await Trendie.deleteOutfit(f.id); me = Trendie._profile; TrendieUI.Sound.pop(); draw(); }
+      catch (err) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(err.message), ok: 'OK' }); }
+    }
+  });
+
+  Trendie.bindLogout();
+  Trendie.requireProfile().then(p => { if (!p) return; me = p; draw(); });
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,47 @@ const Trendie = {
       if (value === null) localStorage.removeItem('trendie:' + key);
       else localStorage.setItem('trendie:' + key, JSON.stringify(value));
     } catch (e) { return null; }
+    // your ♡ Saved rack also lives on your account (profiles.saved), so it follows you to any device
+    if (/^saved:/.test(key)) Trendie._pushSaved(value || []);
+  },
+
+  // ---- Saved rack sync. The browser copy (localStorage) is what pages read; the account copy is the truth.
+  // profiles.saved = null means "never synced": this browser's rack gets uploaded once.
+  _savedTimer: null,
+  _pushSaved(list) {
+    clearTimeout(Trendie._savedTimer);
+    Trendie._savedTimer = setTimeout(() => {
+      Trendie.saveProfile({ saved: list }).catch(e => console.warn('saved sync failed', e));
+    }, 400);
+  },
+  _syncSaved(p) {
+    if (!p || !('saved' in p)) return; // column not there yet: keep browser-only behavior
+    const k = 'trendie:saved:' + p.id;
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) {}
+    if (Array.isArray(p.saved)) {
+      try { localStorage.setItem(k, JSON.stringify(p.saved)); } catch (e) {}
+    } else if (local.length) {
+      Trendie._pushSaved(local); // first time on the account: upload this browser's rack
+    }
+  },
+
+  // ---- Saved outfits (profiles.outfits): a whole look = the pieces in your bag, with a name.
+  outfitItem: (c) => ({ store: c.store, name: c.name, price: c.price, cat: c.cat || '', emoji: c.emoji || '', img: c.img || '', link: c.link || '' }),
+  async saveOutfit(name, items) {
+    const p = Trendie._profile || await Trendie.loadProfile();
+    const outfits = Array.isArray(p?.outfits) ? p.outfits : [];
+    const fit = {
+      id: Date.now().toString(36), name: String(name || 'My fit').trim().slice(0, 40) || 'My fit',
+      items: items.map(Trendie.outfitItem), total: items.reduce((s, c) => s + (Number(c.price) || 0), 0),
+      created_at: new Date().toISOString(),
+    };
+    await Trendie.saveProfile({ outfits: [fit, ...outfits].slice(0, 40) });
+    return fit;
+  },
+  async deleteOutfit(id) {
+    const p = Trendie._profile || await Trendie.loadProfile();
+    await Trendie.saveProfile({ outfits: (p?.outfits || []).filter(o => o.id !== id) });
   },
 
   // ---- taste from your ♡ Saved rack: which describing words (color, fabric, fit, vibe) keep showing up.
@@ -67,6 +108,7 @@ const Trendie = {
     const { data, error } = await Trendie.sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) { console.error(error); return null; }
     Trendie._profile = data;
+    Trendie._syncSaved(data);
     return data;
   },
 
@@ -97,6 +139,18 @@ const Trendie = {
 
   // Ask the backend (Supabase Edge Function "shop-search") for REAL products with photos, searched from NYC.
   // The SerpApi key lives on the backend, never here. Each call spends 1 of the monthly searches, so callers save the results.
+  // Live store stock for one pick: which stores carry it, their price + stock notes, and whether YOUR size
+  // (from your profile, matched to the piece: top / bottom / shoe) is available. 1 SerpApi search per check.
+  async stockCheck(item) {
+    const { data, error } = await Trendie.sb.functions.invoke('stock-check', { method: 'POST', body: { token: item.token, title: item.name } });
+    if (error) {
+      let msg = 'Stock check is down right now.';
+      try { const body = await error.context.json(); if (body?.error) msg = body.error; } catch (e) {}
+      throw new Error(msg);
+    }
+    return data;
+  },
+
   async shopSearch(params) {
     const { data, error } = await Trendie.sb.functions.invoke('shop-search', { method: 'POST', body: params });
     if (error) {
