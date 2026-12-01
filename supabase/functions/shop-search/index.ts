@@ -28,6 +28,17 @@ export function buildQuery(input: { q?: string; dept?: string; cats?: string[] }
   return parts.join(" ").slice(0, 160).trim();
 }
 
+// Google sometimes ignores the "men's" / "women's" in the query. Pieces clearly made for the other department
+// get dropped (or moved to the back if dropping them would leave fewer than 8).
+const WOMENS = /\b(women'?s?|womens|ladies|lady's|girls'?|maternity|bras?|bralette|blouses?|skirts?|bodysuits?|camisoles?|dress(?!\s*(shirt|pant|shoe|sock|boot|slack)))\b/i;
+const MENS = /\b(men'?s?|mens|man's|boys'?)\b/i;
+export function deptFilter(items: any[], dept?: string): any[] {
+  if (dept !== "mens" && dept !== "womens") return items;
+  const wrong = (t: string) => dept === "mens" ? WOMENS.test(t) && !/unisex/i.test(t) : MENS.test(t) && !WOMENS.test(t) && !/unisex/i.test(t);
+  const ok = items.filter((it) => !wrong(it.title || "")), bad = items.filter((it) => wrong(it.title || ""));
+  return ok.length >= 8 ? ok : [...ok, ...bad];
+}
+
 // Turn SerpApi's shopping_results into the small shape the app uses. Drops anything without a photo or price,
 // over budget, or a 5th+ item from the same store. Pass several lists (nearby first) and they're merged in order.
 export function normalize(results: any[], budget?: number, more: any[][] = [], max = MAX_RESULTS) {
@@ -190,7 +201,7 @@ if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
       const why = [near, online].map((x: any) => x.status === "rejected" ? x.reason?.message : "").filter(Boolean)[0];
       return json({ error: "Search failed: " + (why || "no results") }, 502);
     }
-    const candidates = normalize(nearData ? nearbyResults(nearData) : [], budget, [onlineData?.shopping_results || []], MAX_CANDIDATES);
+    const candidates = deptFilter(normalize(nearData ? nearbyResults(nearData) : [], budget, [onlineData?.shopping_results || []], MAX_CANDIDATES + 10), input.dept).slice(0, MAX_CANDIDATES);
 
     // re-rank by taste. If there's no taste yet, no Claude key, or Claude fails, keep Google's order.
     let items = candidates.slice(0, MAX_RESULTS), ranked = false, rank_error = "";
