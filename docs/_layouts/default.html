@@ -3,47 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if page.title %}{{ page.title | strip_html }} · {% endif %}Generative AI Lab</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<title>{% if page.title %}{{ page.title | strip_html }} · {% endif %}Trendie · Generative AI Lab</title>
+<meta name="description" content="Trendie turns your Pinterest taste into real outfits you can buy in NYC this week, ranked for you by AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  /* The look of your Product Page. Change --accent to your product's colour if you like. */
+  /* Trendie's Product Page: same 90s / Win98 look as the app (teal desktop, pink, navy title bars). */
   :root {
-    --ink: #1a1915;
-    --muted: #5e5a52;
-    --paper: #faf9f6;
-    --panel: #f1eee7;
-    --line: #e3dfd6;
-    --accent: #1a1915;
+    --ink: #15090f;
+    --muted: #5d4a52;
+    --hot: #d8357a;
+    --pink: #f5b8d2;
+    --navy: #0a1f8f;
+    --teal: #367a76;
+    --win: #c0c0c0;
+    --paper: #fffdf8;
+    --pixel: "Pixelify Sans", "Poppins", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0; color: var(--ink);
+    font: 17px/1.65 Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%2378b0a6' stroke-width='3' opacity='.55'%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3Cpath d='M95 30q10-10 20 0t20 0'/%3E%3Cpath d='M22 108l16 16M38 108l-16 16'/%3E%3Cpath d='M110 100l12 22h-24z'/%3E%3C/g%3E%3C/svg%3E");
   }
-  main { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
-  .course { font-size: 15px; color: var(--muted); margin: 0 0 40px; }
-  h1 { font-size: clamp(40px, 8vw, 64px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; }
-  h1 + p { font-size: 22px; line-height: 1.45; margin: 0 0 24px; }
-  h1 + p + p { margin-bottom: 56px; }
-  h1 + p + p a { font-weight: 600; }
-  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 64px 0 16px; }
-  h3 { font-size: 18px; line-height: 1.3; margin: 32px 0 8px; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 18px 90px; }
+  .course { font: 14px var(--pixel); color: #e6f2ef; margin: 0 0 18px; text-align: center; letter-spacing: .02em; }
+
+  /* hero: the big window */
+  h1 { font-family: Pacifico, cursive; font-weight: 400; color: var(--hot); text-align: center;
+       font-size: clamp(56px, 12vw, 104px); line-height: 1.05; margin: 0;
+       text-shadow: 4px 4px 0 var(--ink); }
+  h1 + p { font-size: clamp(19px, 2.6vw, 24px); line-height: 1.45; text-align: center; color: #fff; font-weight: 600;
+           margin: 14px auto 22px; max-width: 640px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  h1 + p + p { text-align: center; margin: 0 0 34px; }
+  h1 + p + p a { display: inline-block; margin: 4px 5px; padding: 10px 18px; background: var(--win); color: #000;
+    font: 600 16px var(--pixel); text-decoration: none;
+    box-shadow: inset -2px -2px #0a0a0a, inset 2px 2px #fff, inset -4px -4px #808080, inset 4px 4px #dfdfdf; }
+  h1 + p + p a:first-of-type { background: var(--hot); color: #fff; box-shadow: inset -2px -2px #6b0f37, inset 2px 2px #ff9cc6, 4px 4px 0 var(--ink); font-size: 18px; padding: 12px 22px; }
+  h1 + p + p a:hover { filter: brightness(1.06); }
+  h1 + p + p a:active { box-shadow: inset 2px 2px #0a0a0a, inset -2px -2px #fff; }
+
+  /* every section is a Win98 window: the h2 is its blue title bar */
+  .win { background: var(--paper); margin: 0 0 28px; border: 0;
+         box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 8px 8px 0 rgba(21,9,15,.55);
+         padding: 3px; }
+  .win > .body { padding: 18px 22px 20px; }
+  h2 { margin: 0; padding: 6px 10px; color: #fff; font: 600 17px var(--pixel); letter-spacing: .02em;
+       background: linear-gradient(90deg, var(--navy), #1084d0); display: flex; align-items: center; justify-content: space-between; }
+  h2::after { content: "_ ▢ ✕"; font: 12px var(--pixel); letter-spacing: 6px; opacity: .9; }
+  h3 { font: 600 20px Poppins, sans-serif; margin: 22px 0 6px; color: var(--hot); }
   p { margin: 0 0 12px; }
-  a { color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  a { color: var(--navy); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { color: var(--hot); }
+  strong { font-weight: 700; }
   ol, ul { padding-left: 24px; margin: 0 0 12px; }
-  li { margin-bottom: 6px; padding-left: 4px; }
-  p > img:only-child { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--panel); }
-  table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 16px 0; }
-  th, td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
-  th { font-size: 14px; font-weight: 600; color: var(--muted); }
-  code { font-size: 0.9em; background: var(--panel); padding: 2px 6px; border-radius: 6px; }
+  li { margin-bottom: 7px; padding-left: 4px; }
+  ol li::marker { font: 700 17px var(--pixel); color: var(--hot); }
+  p > img:only-child { display: block; width: 100%; height: auto; border: 3px solid var(--ink); background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; background: #fff; }
+  th, td { text-align: left; padding: 9px 12px; border: 1px solid #c9bfc4; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: var(--win); font: 600 14px var(--pixel); }
+  code { font: 0.88em "Space Mono", monospace; background: #f3e9ee; padding: 1px 5px; }
+  blockquote { margin: 12px 0; padding: 10px 16px; background: #fff3f8; border-left: 5px solid var(--hot); font-style: italic; }
+  hr { border: 0; border-top: 2px dashed var(--ink); margin: 18px 0; }
+
+  /* small extras used in index.md */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 4px 0 6px; }
+  .stat { background: #fff; border: 2px solid var(--ink); padding: 12px 14px; box-shadow: 4px 4px 0 var(--pink); }
+  .stat b { display: block; font: 700 26px var(--pixel); color: var(--hot); line-height: 1.1; }
+  .stat span { font-size: 14px; color: var(--muted); }
+  .receipt { font: 14px/1.55 "Space Mono", monospace; background: #fff; border: 2px dashed var(--ink); padding: 14px 18px; max-width: 460px; }
+  .receipt .row { display: flex; justify-content: space-between; gap: 10px; }
+  .receipt .tot { font-weight: 700; border-top: 2px dashed var(--ink); margin-top: 6px; padding-top: 6px; }
+  .verdict { display: inline-block; background: var(--hot); color: #fff; font: 700 20px var(--pixel); padding: 6px 14px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 10px; }
+  .todo { background: #fff8d6; border: 2px dashed #b38f00; padding: 8px 12px; font-size: 15px; }
+  .live { border: 3px solid var(--ink); background: var(--teal); aspect-ratio: 16 / 10; overflow: hidden; }
+  .live iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .cap { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .foot { text-align: center; color: #e6f2ef; font: 14px var(--pixel); margin-top: 30px; }
+  .foot a { color: #fff; }
+  @media (max-width: 600px) { .win > .body { padding: 14px 14px 16px; } h2::after { display: none; } }
 </style>
 </head>
 <body>
 <main>
 <p class="course">Generative AI Lab · NYU Stern · Fall 2026</p>
 {{ content }}
+<p class="foot">Made with 💖 in NYC by Lia Kostas &amp; Chris Volpe · <a href="https://gen-ai-lab-f26.github.io/trendie/app/">Open Trendie</a></p>
 </main>
+<script>
+  // wrap each "## Section" (and everything under it) in a Win98 window, so the page looks like the app
+  (function () {
+    const main = document.querySelector('main');
+    const kids = [...main.children];
+    let win = null, body = null;
+    for (const el of kids) {
+      if (el.tagName === 'H2') {
+        win = document.createElement('section'); win.className = 'win';
+        body = document.createElement('div'); body.className = 'body';
+        el.replaceWith(win); win.append(el, body);
+      } else if (win && !el.classList.contains('foot')) {
+        body.appendChild(el);
+      }
+    }
+  })();
+</script>
 </body>
 </html>
