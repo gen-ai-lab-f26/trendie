@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendie – saved picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
+<style>
+  /* Saved picks: the revolving rack from Lia's wireframe */
+  .wrap { max-width: 1100px; }
+  .rack-win .win-body { background: #fffdf8 !important; }
+  .rack { position: relative; overflow: hidden; padding: 6px 0 14px; }
+  .rack .rail { height: 8px; background: #a0a0a0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .rack .belt { display: flex; gap: 34px; width: max-content; padding: 0 17px; animation: spin 26s linear infinite; }
+  .rack:hover .belt { animation-play-state: paused; }
+  .rack .hang { display: flex; flex-direction: column; align-items: center; }
+  .rack .hook { width: 3px; height: 16px; background: var(--ink); }
+  .rack .tag { width: 86px; height: 110px; border: 3px solid var(--ink); border-radius: 10px 10px 4px 4px; background: #fff; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 34px; }
+  .rack .tag img { width: 100%; height: 100%; object-fit: contain; }
+  @keyframes spin { to { transform: translateX(-50%); } }
+  .grid { margin-top: 18px; }
+  .item .ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
+  .item .ph.photo { padding: 0; overflow: hidden; }
+  .card .item a.t { font-family: inherit; font-size: inherit; color: var(--ink); text-decoration: none; }
+  .card .item a.t:hover { color: var(--hot); text-decoration: underline; background: none; }
+  .item .why { font-family: "Gochi Hand", cursive; font-size: 17px; line-height: 1.25; color: #3a2d8c; background: none; padding: 0; }
+  .item .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .item .acts .add { margin-top: 0; }
+  .empty-rack { text-align: center; padding: 24px 0; }
+  @media (prefers-reduced-motion: reduce) { .rack .belt { animation: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="results.html">My picks</a><a href="vibe.html">New search</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script" style="margin-bottom:18px">Saved picks ♥</h1>
+
+  <section class="card rack-win" data-title="Saved.exe" data-icon="closet">
+    <div class="rack" id="rack" aria-hidden="true"></div>
+    <p class="hint" id="count"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js?v=5"></script>
+<script src="ui.js?v=4"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const key = (it) => it.store.name + '|' + it.name;
+  let me = null, saved = [], cart = [];
+  Trendie.bindLogout();
+
+  const pic = (it) => it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : (it.emoji || '👗');
+
+  function draw() {
+    $('cartLink').textContent = `Cart (${cart.length})`;
+    $('count').textContent = saved.length ? `${saved.length} saved pick${saved.length === 1 ? '' : 's'} on your rack. Hover the rack to pause it.` : '';
+    if (!saved.length) {
+      $('rack').innerHTML = '';
+      $('grid').innerHTML = `<div class="empty-rack" style="grid-column:1/-1"><h2>Your rack is empty</h2><p class="hint">Hit “♡ Save” on a pick to hang it here.</p><a class="btn" href="results.html">Back to my picks</a></div>`;
+      return;
+    }
+    // the belt repeats twice so the loop is seamless
+    const hangers = saved.concat(saved.length < 6 ? saved.concat(saved) : []).map(it => `<div class="hang"><div class="hook"></div><div class="tag">${pic(it)}</div></div>`).join('');
+    $('rack').innerHTML = `<div class="rail"></div><div class="belt">${hangers}${hangers}</div>`;
+    $('grid').innerHTML = saved.map(it => {
+      const online = it.store.hood === 'Online';
+      const inCart = cart.some(c => key(c) === key(it));
+      return `<article class="item">
+        <div class="ph${it.img ? ' photo' : ''}">${pic(it)}</div>
+        <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
+        <p class="meta">${esc(it.store.name)}${online ? ' · Online' : ', ' + esc(it.store.hood)}</p>
+        <p class="price">$${it.price}</p>
+        ${it.why ? `<p class="why">${esc(it.why)}</p>` : ''}
+        <div class="acts">
+          <button class="add" data-rm="${esc(key(it))}">Remove</button>
+          <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    me = p; cart = me.cart || [];
+    saved = Trendie.local('saved:' + me.id) || [];
+    draw();
+  });
+
+  $('grid').addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) {
+      saved = saved.filter(c => key(c) !== rm.dataset.rm);
+      Trendie.local('saved:' + me.id, saved);
+      TrendieUI.Sound.pop(); draw();
+      return;
+    }
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const it = saved.find(c => key(c) === b.dataset.k); if (!it) return;
+    if (cart.some(c => key(c) === key(it))) { cart = cart.filter(c => key(c) !== key(it)); TrendieUI.Sound.pop(); }
+    else { cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji || '', img: it.img || '', link: it.link || '' }); TrendieUI.Sound.chaChing(); TrendieUI.pet(); }
+    draw();
+    Trendie.saveProfile({ cart }).catch(err => console.error(err));
+  });
+}
+</script>
+</body>
+</html>
