@@ -77,6 +77,13 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - Saved items still live in the browser only (localStorage), so taste doesn't follow you to another device yet.
 - **Landing page when you're logged in:** the big button is now "Find outfits, <name> →" (search page) instead of "Make my closet"; the link under it goes back into your closet. Logged in but setup unfinished = "Finish my closet →".
 - store.js cache tag is now `?v=6` on index, vibe and results.
+- **AI taste ranking (Claude re-ranks every live search).** After Google Shopping returns results, `shop-search` sends up to 40 of them to Claude along with your Pinterest style DNA (read from your profile) and the names of up to 25 pieces you ♡ saved (the search page sends them).
+  - Claude scores each one 0-10 for you, weighing saved pieces most, then Pinterest, then the search words. It also gives a short reason.
+  - The best 24 are shown, best match first; items scoring 2 or less are dropped (as long as 8+ remain).
+  - Cards say e.g. "9/10 for you: brown satin like your saved slip". The banner says "Ranked for you by Trendie AI" when it worked.
+  - Being in a store near you is a small tiebreak bonus.
+  - If there's no taste yet or Claude fails or times out (15s), Google's order is kept and `rank_error` is returned.
+  - Costs 1 Claude call per search, on top of the SerpApi searches. Uses `ANTHROPIC_API_KEY` + `TRENDIE_MODEL` (default `claude-sonnet-5-5`) like style-dna. Function redeployed; tests now 10 passing.
 
 ## How the code is laid out
 
