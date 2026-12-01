@@ -1,0 +1,84 @@
+# Trendie: changelog + handoff
+
+**For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
+Last updated: Mon Nov 30, 2026, ~11:15 PM ET, by Chris (written with Claude).
+
+## Where things stand (TL;DR)
+
+- **Live app:** https://gen-ai-lab-f26.github.io/trendie/app/ (GitHub Pages, served from `docs/`)
+- **Product Page:** https://gen-ai-lab-f26.github.io/trendie/ (`docs/index.md`, still the template placeholder)
+- **Flow that works end to end:** landing → setup wizard (profile + Pinterest pins) → Lia's closet doors → Claude reads your Pinterest once ("style DNA") → vibe search → picks page with a live receipt → cart / shopping route.
+- **New tonight:** real product search (Google Shopping via SerpApi, searched from NYC). It's deployed and has a key, but **nobody has run a full search on the live site yet.** First thing to test: log in, search "brown suede mini skirt", and check that real photos show up.
+- **Due:** Tue Dec 8, 5 PM, with a live demo.
+
+## Timeline
+
+### Sun Nov 29 (evening, ET)
+- Created the repo `gen-ai-lab-f26/trendie` from the class project template, made it public, and gave Lia (`liakostas`) write access. Turned on Pages (main → `/docs`).
+- Chris: `INTENT.md` first draft.
+- Lia: `closet-doors.html` + `signup.html` draft screens. (They landed in `app/docs/app/` and `docs/docs/app/` by accident. Those copies are **not used**. The live versions are in `docs/app/`.)
+
+### Mon Nov 30 (morning, ~11 AM–12 PM ET)
+- **Built the app flow** in `docs/app/` as a static site (no build step) with **Supabase** for real logins. The pages: landing, signup, login, reset password, closet, taste (style DNA), vibe, results, cart.
+  - If you answer "No" to "Are you in NYC?" the app says "Sorry! We are only operating in NYC right now".
+- **Supabase project** `lvgcpwdzmqgsqnocoibt`: a `profiles` table with row level security, so users can only read/write their own row (`supabase/schema.sql`).
+- **Style DNA** (`supabase/functions/style-dna/index.ts`): an edge function that sends your uploaded pins (and the public board RSS when Pinterest allows it) to Claude **once** and saves a summary to `profiles.style_dna`, so Claude doesn't re-read Pinterest on every search. The Claude key lives only in Supabase secrets.
+- Tests for the Pinterest-link and Claude-answer parsing (`tests/style-dna.test.ts`).
+- Small fixes: password boxes match the email box, pink link color.
+
+### Mon Nov 30 (afternoon)
+- Lia: started `TEST_LOG.md` (baseline + 6 planned checks).
+
+### Mon Nov 30 (night, ~10–11 PM ET)
+- **Win98 / late-90s redesign.** Less plaid, easier to read, logo unchanged, "90s shopping bestie" tagline removed.
+  - Teal desktop background, every page is a Win98-style window (trimmed **98.css**, MIT license, in `docs/app/win98.css`), a taskbar with a Start menu (highlights the page you're on), a clock, a little "closet pal" that hops, and a sound toggle.
+  - Pixel font: Pixelify Sans (Google Fonts).
+  - Signup is now a CD-ROM-style **Setup Wizard**. Style DNA shows a "Reading pins…" progress bar and a "Properties" window with color swatches.
+  - The picks page is a **catalog**: handwritten "why it fits you" notes, circled prices, an "ATTENTION SHOPPERS!" pop-up built from your real results, a cha-ching sound (on by default) and a **live receipt** that bills up as you add items. The cart is a **mall directory** route.
+  - All buttons are gray Win98 bevels (pink when selected). Landing status bar: "BETA: NYC ONLY".
+  - Plaid only stays behind the logo. No trademarked logos or characters; all icons are hand-drawn SVGs in `ui.js`.
+- **Real product search** (replaces the emoji sample items):
+  - `supabase/functions/shop-search/index.ts`: an edge function that calls SerpApi's Google Shopping engine with `location=New York`. It returns title, price, store, product link and photo, and filters by budget. Only logged-in users can call it.
+  - `vibe.html` runs the search during the "Searching NYC…" bar and saves results to `profiles.last_search.live`, so reloading the picks page doesn't spend another search.
+  - `results.html` shows real photos. Items from brands with an NYC store in our list (Zara, Aritzia, UO…) are tagged "In person · neighborhood" and sorted first. Depop/Poshmark/used items are tagged "Resale".
+  - If live search fails, it **falls back to the sample catalog** (`catalog.js`), and the banner explains why.
+  - Tests: `tests/shop-search.test.ts`.
+
+## How the code is laid out
+
+| Path | What it is |
+| --- | --- |
+| `docs/app/*.html` | One page per screen, plain HTML + JS, no build step |
+| `docs/app/store.js` | `Trendie` helper object: Supabase client, auth, profile load/save, `readTaste()`, `shopSearch()` |
+| `docs/app/ui.js` | `TrendieUI`: Win98 title bars, dialogs, taskbar/Start menu, sounds, icons |
+| `docs/app/style.css`, `win98.css` | Theme (98.css trimmed to window/title-bar/status-bar/progress) |
+| `docs/app/catalog.js` | Sample items + NYC store list + word matching (now the fallback only) |
+| `docs/app/closet.html` | Lia's closet-doors animation. Chris's side left the animation alone |
+| `supabase/functions/style-dna/` | Claude reads Pinterest → style profile |
+| `supabase/functions/shop-search/` | SerpApi Google Shopping → real products |
+| `supabase/schema.sql` | `profiles` table + row level security |
+| `tests/` | Deno tests for both functions |
+
+**Run the tests:**
+`deno test --no-check tests/style-dna.test.ts`
+`deno test --import-map tests/import_map.json tests/shop-search.test.ts`
+
+## Setup facts an AI needs (no secrets here)
+
+- **Supabase URL:** `https://lvgcpwdzmqgsqnocoibt.supabase.co`. The publishable key in `store.js` is meant to be public. Row level security protects the data.
+- **Supabase secrets** (dashboard → Edge Functions → Secrets): `ANTHROPIC_API_KEY`, `SERPAPI_KEY`. **Never put key values in the repo or in chat.** An old unused secret named `claude-key` may still exist and can be deleted.
+- **Edge functions are deployed from the Supabase dashboard editor**, not the CLI. Both have "Verify JWT with legacy secret" **OFF**, because each function checks the login itself with `getUser()`. If you change a function file in the repo, redeploy it in the dashboard too.
+- **Auth:** Site URL = the live app URL. Redirects allowed for `https://gen-ai-lab-f26.github.io/trendie/**`. "Confirm email" is still **ON**, and Supabase's built-in mailer only reaches team emails (about 2 per hour). Decide before the demo whether to turn it off.
+- **SerpApi free plan:** 250 searches a month. Each new vibe search = 1 search.
+- **Caching:** GitHub Pages caches CSS/JS for about 10 minutes. The pages load `style.css?v=4`, `ui.js?v=4`, `store.js?v=5` and so on. **Bump the `?v=` number** when you change a shared file, or people see the old version.
+- **How Chris pushes:** through GitHub's web upload, so commit messages are one line each.
+
+## Open items / decisions
+
+1. **Test live search end to end** on the live site (log in → search → real photos → add to bag → cart shows photos).
+2. **Turn off "Confirm email"** in Supabase before the demo? (Otherwise new demo signups can't log in.)
+3. **Product Page** (`docs/index.md`) is still the template. Fill it from `INTENT.md` + `TEST_LOG.md` only.
+4. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
+5. **TEST_LOG §4 "real failure":** the "0/3 checks failed" on Nov 30 ~11:36 AM was **not a bug**. Those were GitHub Pages builds *cancelled* because 3 commits landed within 40 seconds, and the next build succeeded. A real failure we fixed: catalog word matching treated "for" as matching "platform" and "mini" as matching "minimal". The fix was a stop-word list plus whole-word/plural matching (prefix match only for 5+ letter words), checked by re-running the same search.
+6. **TEST_LOG:** add real cost per style-DNA run (token counts are saved in `style_dna.meta`) and the SerpApi searches used.
+7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): both still need 2 days each.**
