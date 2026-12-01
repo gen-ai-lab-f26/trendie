@@ -60,6 +60,12 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - If the board doesn't come through, the Style DNA window says why (secret board, wrong kind of link, Pinterest blocked it) and offers **Fix my board link** (jumps to the Pinterest step of the wizard), **Try again**, or **Keep my uploads**. The function now saves `style_dna.meta.board_status` (`ok`, `bad_link`, `blocked`, `empty`, `unreachable`, `none`).
 - **Searches use your style:** vague searches (under 5 words) get 2–3 describing words from your style DNA (a color, fabrics, aesthetics; never other garments). For example "going out top" becomes "going out top brown suede". Saved as `last_search.style_words`.
 - Tests now import the real function files instead of a hand-copied shim (`tests/shim.ts` deleted).
+- **Strict sizes by what you shop** (setup wizard, Fit + sizes step): the size dropdowns stay locked until you pick Womenswear/Menswear, then only show that chart. "Both / unisex" asks which chart to use. All three sizes are required. Saved as `profiles.sizes = { system, top, bottom, shoe }`.
+  - Women's: tops XXS–XXL; bottoms either numeric 00–16 (pants/skirts/dresses) **or** jeans waist 23–34; shoes US women's 5–12.
+  - Men's: tops XS–XXL; waist 28–42 inches (no numeric 0–16); shoes US men's 6–15.
+  - Switching charts clears the sizes (a men's 10 shoe isn't a women's 10). Old saved sizes that aren't in the chart get cleared when you edit, so you re-pick them.
+- **Search box example text** is now one random line from a women's pool or a men's pool (13 each, based on what you shop), and the "Try: coffee date · going out · class fit" buttons were removed.
+- **Cart / shopping route** now has "← Back to my picks" and "New search" buttons under the route, so you can keep shopping without the Start menu.
 
 ## How the code is laid out
 
