@@ -77,28 +77,14 @@
   // ---------- taskbar ----------
   function taskbar() {
     if (document.querySelector('.taskbar')) return;
-    // links from the old top bar become Start menu items
-    const old = [...document.querySelectorAll('.topbar nav a')].map(a => ({ href: a.getAttribute('href'), text: a.textContent.trim(), logout: a.hasAttribute('data-logout') }));
-    const base = [
-      { href: 'index.html', text: 'Trendie home', icon: 'hanger' },
-      { href: 'vibe.html', text: 'Find outfits', icon: 'search' },
-      { href: 'results.html', text: 'My picks', icon: 'hanger' },
-      { href: 'saved.html', text: 'Saved ♥', icon: 'heart' },
-      { href: 'fits.html', text: 'My fits (saved outfits)', icon: 'dress' },
-      { href: 'cart.html', text: 'Shopping bag', icon: 'bag' },
-      { href: 'taste.html', text: 'My style DNA', icon: 'pet' },
-      { href: 'signup.html', text: 'Edit my profile + sizes', icon: 'closet' },
-    ];
-    const seen = new Set(base.map(b => b.href));
-    const extra = old.filter(o => !seen.has(o.href) && !o.logout && o.href !== '#');
-    // pages behind the login get one-click buttons on the taskbar (always visible), in the order you shop:
-    // find outfits → your picks → saved → my fits → bag. Logged-out pages (home, log in, sign up) keep the plain taskbar.
+    // No Start menu (Dec 1): every destination is a one-click button right on the taskbar.
+    // App pages (behind the login) get the full row in the order you shop. Other pages start with the
+    // logged-out row and switch to the full row once we know you're logged in.
     const APP = ['vibe.html', 'results.html', 'saved.html', 'fits.html', 'cart.html', 'taste.html'];
     const page = (location.pathname.split('/').pop() || 'index.html');
     const inApp = APP.includes(page);
-    // everything from the Start menu, laid out flat on the taskbar so nothing is hidden behind a click
     const quick = [
-      { href: 'index.html', text: 'Home', icon: 'hanger' },
+      { href: 'index.html', text: 'Trendie', icon: 'hanger' },
       { href: 'vibe.html', text: 'Find outfits', icon: 'search' },
       { href: 'results.html', text: 'My picks', icon: 'hanger' },
       { href: 'saved.html', text: 'Saved', icon: 'heart', count: 'saved' },
@@ -109,66 +95,56 @@
       { soon: true, text: 'Avatar try-on', icon: 'dress' },
       { logout: true, text: 'Log out', icon: 'exit' },
     ];
+    const guest = [
+      { href: 'index.html', text: 'Trendie', icon: 'hanger' },
+      { href: 'login.html', text: 'Log in', icon: 'closet' },
+      { href: 'signup.html', text: 'Make my closet', icon: 'dress' },
+    ];
     const quickBtn = (q) => {
       const ic = ICONS[q.icon].replace('<svg', '<svg width="16" height="16" aria-hidden="true"');
       if (q.soon) return `<span class="btn98 soon" title="${q.text}: coming soon (under construction)" aria-disabled="true">${ic}<span class="lbl">${q.text}</span><i class="wip"></i></span>`;
       if (q.logout) return `<a class="btn98" href="#" data-tb-logout title="Log out">${ic}<span class="lbl">${q.text}</span></a>`;
       return `<a class="btn98" href="${q.href}"${q.href === page ? ' aria-current="page"' : ''} title="${q.text}">${ic}<span class="lbl">${q.text}</span>${q.count ? `<b class="count" data-count="${q.count}" hidden></b>` : ''}</a>`;
     };
-    const logout = old.some(o => o.logout);
-    const title = document.title.replace(/^Trendie\s*[–-]\s*/, '') || 'Trendie';
 
     const bar = document.createElement('div'); bar.className = 'taskbar';
     bar.innerHTML = `
-      <button class="btn98 start" type="button" aria-haspopup="menu" aria-expanded="false">${ICONS.hanger}Start</button>
-      ${inApp
-        ? `<nav class="task quick" aria-label="Trendie">${quick.map(quickBtn).join('')}</nav>`
-        : `<div class="task"><button class="btn98" type="button" tabindex="-1">${ICONS.hanger.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}${esc(title)}</button></div>`}
+      <nav class="task quick${inApp ? '' : ' guest'}" aria-label="Trendie"></nav>
       <div class="tray">
         <span class="pet" title="Your closet pal">${ICONS.pet}</span>
         <button type="button" class="snd" aria-label="Sound on"></button>
         <span class="clock"></span>
       </div>`;
     document.body.appendChild(bar);
-
-    const menu = document.createElement('div'); menu.className = 'startmenu'; menu.hidden = true; menu.setAttribute('role', 'menu');
-    menu.innerHTML = `<div class="side">Trendie 98</div><ul>
-      ${base.concat(extra).map(b => `<li><a role="menuitem" href="${esc(b.href)}">${ICONS[b.icon] ? ICONS[b.icon].replace('<svg', '<svg width="20" height="20"') : ''}${esc(b.text)}</a></li>`).join('')}
-      <li><span class="soon">Avatar try-on <i class="wip" title="Under construction">wip</i></span></li>
-      <li><hr></li>
-      ${logout ? '<li><a role="menuitem" href="#" data-logout>Log out…</a></li>' : '<li><a role="menuitem" href="login.html">Log in…</a></li>'}
-    </ul>`;
-    document.body.appendChild(menu);
-    // highlight the page you're on (signup/taste count as your closet setup, results as search)
-    const here = (location.pathname.split('/').pop() || 'index.html');
-    const alias = { 'results.html': 'vibe.html', 'reset.html': 'login.html', 'signup.html': 'index.html' };
-    const cur = [...menu.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === here)
-      || [...menu.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === alias[here]);
-    if (cur) cur.setAttribute('aria-current', 'page');
-    const start = bar.querySelector('.start');
-    const toggle = (open) => { menu.hidden = !open; start.setAttribute('aria-expanded', String(open)); if (open) { Sound.pop(); (cur || menu.querySelector('a')).focus({ preventScroll: true }); } };
-    start.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
-    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); start.focus(); } });
-    if (window.Trendie && Trendie.bindLogout) Trendie.bindLogout();
-    bar.querySelector('[data-tb-logout]')?.addEventListener('click', (e) => { e.preventDefault(); if (typeof Trendie !== 'undefined') Trendie.logout(); });
-
-    // live counts on the Saved + Bag buttons (saved lives in this browser, the bag in your profile)
-    if (inApp) {
-      const counts = () => {
-        const T = typeof Trendie !== 'undefined' ? Trendie : null; // store.js's const, not on window
-        const id = T?._profile?.id;
-        let saved = 0;
-        try { saved = id ? (JSON.parse(localStorage.getItem('trendie:saved:' + id) || '[]') || []).length : 0; } catch (e) {}
-        const bag = (T?._profile?.cart || []).length;
-        const fits = (T?._profile?.outfits || []).length;
-        bar.querySelectorAll('[data-count]').forEach(b => {
-          const n = { saved, bag, fits }[b.dataset.count] || 0;
-          b.hidden = !n; b.textContent = n;
-        });
-      };
-      counts(); setInterval(counts, 1500);
+    const nav = bar.querySelector('.quick');
+    const fill = (list) => {
+      nav.innerHTML = list.map(quickBtn).join('');
+      nav.querySelector('[data-tb-logout]')?.addEventListener('click', (e) => { e.preventDefault(); if (typeof Trendie !== 'undefined') Trendie.logout(); });
+    };
+    fill(inApp ? quick : guest);
+    // home / log in / sign up: show the full row if you're already logged in (and set up)
+    if (!inApp && typeof Trendie !== 'undefined') {
+      Trendie.user().then(async (u) => {
+        if (!u) return;
+        const me = Trendie._profile || await Trendie.loadProfile(u).catch(() => null);
+        if (me) { fill(quick); nav.classList.remove('guest'); }
+      }).catch(() => {});
     }
+
+    // live counts on the Saved + Bag + My fits buttons (saved lives in this browser, the rest in your profile)
+    const counts = () => {
+      const T = typeof Trendie !== 'undefined' ? Trendie : null; // store.js's const, not on window
+      const id = T?._profile?.id;
+      let saved = 0;
+      try { saved = id ? (JSON.parse(localStorage.getItem('trendie:saved:' + id) || '[]') || []).length : 0; } catch (e) {}
+      const bag = (T?._profile?.cart || []).length;
+      const fits = (T?._profile?.outfits || []).length;
+      bar.querySelectorAll('[data-count]').forEach(b => {
+        const n = { saved, bag, fits }[b.dataset.count] || 0;
+        b.hidden = !n; b.textContent = n;
+      });
+    };
+    counts(); setInterval(counts, 1500);
 
     // sound toggle
     const snd = bar.querySelector('.snd');

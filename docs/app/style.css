@@ -206,3 +206,5 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--hot); outli
   .taskbar .tray { padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .pet.happy { animation: none; } }
+/* logged-out row (Home · Log in · Make my closet) always shows its labels */
+.taskbar .quick.guest .lbl { display: inline !important; }

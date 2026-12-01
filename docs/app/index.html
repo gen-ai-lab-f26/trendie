@@ -9,14 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <style>
   .desk { min-height: calc(100vh - 44px); display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; padding: 24px 16px; gap: 12px; }
   .icons { display: flex; flex-direction: column; gap: 22px; align-self: start; padding-top: 8px; }
-  .dicon { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #fff; font: 14px var(--pixel); text-align: center; padding: 6px; }
-  .dicon svg { width: 44px; height: 44px; filter: drop-shadow(2px 2px 0 #0006); }
-  .dicon span { padding: 1px 4px; }
-  .dicon:hover span, .dicon:focus span { background: var(--navy); outline: 1px dotted #fff; }
   .main { max-width: 640px; width: 100%; justify-self: center; }
   /* the logo panel: the one place plaid lives on this page */
   .logo-panel {
@@ -36,18 +32,14 @@
   @media (prefers-reduced-motion: reduce) { .ticker > span { animation: none; padding-left: 8px; } }
   @media (max-width: 760px) {
     .desk { grid-template-columns: 1fr; align-items: start; }
-    .icons { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 6px; order: 2; }
-    .icons.right { display: none; }
+    .icons { display: none; }
   }
 </style>
 </head>
 <body>
 <main class="desk">
-  <nav class="icons" aria-label="Desktop">
-    <a class="dicon" href="saved.html" id="iCloset"></a>
-    <a class="dicon" href="vibe.html" id="iVibe"></a>
-    <a class="dicon" href="cart.html" id="iBag"></a>
-  </nav>
+  <!-- desktop shortcut icons removed Dec 1: the taskbar buttons replaced them. Empty column keeps the window centered. -->
+  <div class="icons" aria-hidden="true"></div>
 
   <div class="main">
     <section class="card clip" data-title="Trendie.exe" data-icon="hanger">
@@ -68,14 +60,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
-<script src="ui.js?v=7"></script>
+<script src="ui.js?v=8"></script>
 <script>
 {
-  const I = TrendieUI.ICONS;
-  const icon = (id, svg, text) => { document.getElementById(id).innerHTML = svg + `<span>${text}</span>`; };
-  icon('iCloset', I.heart, 'Saved ♥');
-  icon('iVibe', I.search, 'Find outfits');
-  icon('iBag', I.bag, 'Shopping Bag');
 
 
   // logged in already? no "make a closet" pitch: one button, straight to Find outfits
