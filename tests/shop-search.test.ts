@@ -1,6 +1,5 @@
-// Run: deno test tests/shop-search.test.ts
 // (the import map swaps the supabase client for a stub so tests run offline)
-// deno test --import-map tests/import_map.json tests/shop-search.test.ts
+// deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
 const { buildQuery, normalize } = await import("../supabase/functions/shop-search/index.ts");

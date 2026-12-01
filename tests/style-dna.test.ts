@@ -1,7 +1,7 @@
-// Run: deno test tests/style-dna.test.ts
-// Note: importing index.ts would start the server, so the pure helpers are re-imported through a tiny shim.
+// Run: deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as assertEquals, throws as assertThrows } from "node:assert";
-import { boardToRss, imagesFromRss, parseDna } from "./shim.ts";
+(globalThis as any).__TRENDIE_TEST__ = true;
+const { boardToRss, imagesFromRss, parseDna, isShortLink } = await import("../supabase/functions/style-dna/index.ts");
 
 Deno.test("board links become RSS feeds", () => {
   assertEquals(boardToRss("https://www.pinterest.com/bhoomika/fall-fits/"), "https://www.pinterest.com/bhoomika/fall-fits.rss");
@@ -9,7 +9,7 @@ Deno.test("board links become RSS feeds", () => {
   assertEquals(boardToRss("https://www.pinterest.co.uk/bhoomika/fall-fits/"), "https://www.pinterest.com/bhoomika/fall-fits.rss");
   assertEquals(boardToRss("https://www.pinterest.com/bhoomika/"), null);          // profile, not a board
   assertEquals(boardToRss("https://www.pinterest.com/pin/12345/"), null);         // single pin
-  assertEquals(boardToRss("https://pin.it/abc123"), null);                        // short link
+  assertEquals(boardToRss("https://pin.it/abc123"), null);                        // short link (expanded first, see isShortLink)
   assertEquals(boardToRss("https://evil.com/bhoomika/fall-fits"), null);          // not pinterest
   assertEquals(boardToRss("not a url"), null);
 });
@@ -37,4 +37,12 @@ Deno.test("Claude's answer is parsed even with extra text around the JSON", () =
 Deno.test("garbage answers are rejected instead of saved", () => {
   assertThrows(() => parseDna("sorry I can't do that"));
   assertThrows(() => parseDna('{"summary":"","search_keywords":[]}'));
+});
+
+Deno.test("pin.it share links are recognized so they can be expanded", () => {
+  assertEquals(isShortLink("https://pin.it/abc123"), true);
+  assertEquals(isShortLink("  https://www.pin.it/abc123 "), true);
+  assertEquals(isShortLink("https://www.pinterest.com/me/board/"), false);
+  assertEquals(isShortLink("https://evilpin.it/x"), false);
+  assertEquals(isShortLink("not a link"), false);
 });
