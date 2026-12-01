@@ -75,6 +75,18 @@ const Trendie = {
     return data.style_dna;
   },
 
+  // Ask the backend (Supabase Edge Function "shop-search") for REAL products with photos, searched from NYC.
+  // The SerpApi key lives on the backend, never here. Each call spends 1 of the monthly searches, so callers save the results.
+  async shopSearch(params) {
+    const { data, error } = await Trendie.sb.functions.invoke('shop-search', { method: 'POST', body: params });
+    if (error) {
+      let msg = 'Live search is down right now.';
+      try { const body = await error.context.json(); if (body?.error) msg = body.error; } catch (e) {}
+      throw new Error(msg);
+    }
+    return data;
+  },
+
   async logout() {
     await Trendie.sb.auth.signOut();
     location.href = 'index.html';

@@ -17,6 +17,10 @@
   .catalog .win-body { background: #fffdf8 !important; }
   .catalog .grid { margin-top: 18px; }
   .item .ph { background: var(--tint); }
+  .item .ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
+  .item .ph.photo { padding: 0; overflow: hidden; }
+  .card .item a.t { font-family: inherit; font-size: inherit; color: var(--ink); text-decoration: none; }
+  .card .item a.t:hover { color: var(--hot); text-decoration: underline; background: none; }
   .item .price { display: inline-block; align-self: flex-start; padding: 2px 12px; margin: 8px 0 0 -4px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M8 26C6 8 92 4 95 22c2 16-60 26-84 18C2 37 4 20 20 12' fill='none' stroke='%23e0377f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
   .item .why { font-family: "Gochi Hand", cursive; font-size: 17px; line-height: 1.25; color: #3a2d8c; background: none; padding: 0; transform: rotate(-1deg); }
@@ -61,7 +65,7 @@
         <span id="count" style="font-size:14px;font-weight:600"></span>
       </div>
       <div class="grid" id="grid"></div>
-      <p class="banner">Heads up: these are <b>sample items</b> at real NYC stores while we hook up live inventory. Prices and stock aren't real yet, so check the store before you go.</p>
+      <p class="banner" id="banner"></p>
     </section>
 
     <aside class="card receipt-win clip" data-title="Receipt.txt" data-icon="bag">
@@ -78,8 +82,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
-<script src="catalog.js"></script>
+<script src="store.js?v=5"></script>
+<script src="catalog.js?v=5"></script>
 <script src="ui.js?v=4"></script>
 <script>
 {
@@ -127,14 +131,29 @@
       const where = online ? 'Online' : 'In person · ' + it.store.hood;
       const inCart = cart.some(c => key(c) === key(it));
       return `<article class="item">
-        <div class="ph" style="--tint:${it.color}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.emoji}</div>
-        <h3>${esc(it.name)}</h3>
-        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)} ↗</a>`}</p>
+        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer">` : it.emoji}</div>
+        <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
+        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.hood)} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
         <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
       </article>`;
     }).join('');
+  }
+
+  // real products from the shop-search function -> the card shape the page already uses
+  const RESALE = /depop|poshmark|thredup|ebay|vestiaire|therealreal|grailed|beacon|buffalo exchange|vinted|mercari/i;
+  const nycStores = {};
+  TrendieCatalog.items.forEach(it => { if (it.store.hood !== 'Online') nycStores[it.store.name.toLowerCase()] = it.store; });
+  function fromLive(list) {
+    const want = new Set(TrendieCatalog.words([q.q, ...(q.occasion || []), ...(me.style_dna?.search_keywords || []), ...(me.style_dna?.colors || [])].join(' ')));
+    return list.map(r => {
+      const nyc = Object.entries(nycStores).find(([n]) => r.source.toLowerCase().includes(n));
+      const store = nyc ? nyc[1] : { name: r.source, hood: 'Online', kind: RESALE.test(r.source) || r.used ? 'resale' : 'big' };
+      const hits = TrendieCatalog.words(r.title).filter(w => want.has(w));
+      const why = [hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', nyc ? `${store.name} has a store in ${store.hood}` : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
+      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true };
+    }).sort((a, b) => (b.store.hood !== 'Online') - (a.store.hood !== 'Online'));
   }
 
   async function attention() {
@@ -157,7 +176,11 @@
     if (!p) return;
     me = p; q = me.last_search; cart = me.cart || [];
     if (!q) { location.replace('vibe.html'); return; }
-    results = TrendieCatalog.search(me, q);
+    const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
+    results = live || TrendieCatalog.search(me, q);
+    $('banner').innerHTML = live
+      ? 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means the brand has an NYC store; call ahead for stock.'
+      : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.`;
     const bits = [];
     if (q.q) bits.push(`“${q.q}”`);
     if (q.cats?.length) bits.push(q.cats.join(', '));
@@ -180,7 +203,7 @@
     const it = results.find(r => key(r) === b.dataset.k);
     let added = null;
     if (cart.some(c => key(c) === key(it))) { cart = cart.filter(c => key(c) !== key(it)); TrendieUI.Sound.pop(); }
-    else { cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji }); added = key(it); TrendieUI.Sound.chaChing(); TrendieUI.pet(); }
+    else { cart.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji || '', img: it.img || '', link: it.link || '' }); added = key(it); TrendieUI.Sound.chaChing(); TrendieUI.pet(); }
     draw(); drawReceipt(added);
     Trendie.saveProfile({ cart }).catch(err => console.error(err));
   });

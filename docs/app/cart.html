@@ -26,6 +26,11 @@
   .stop h3 { margin: 0; font-size: 16px; }
   .stop h3 a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; }
   .stop p { margin: 2px 0 0; font-size: 13px; color: #6b4b57; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .card .picks a.pick { font-family: inherit; font-weight: 400; }
+  .card .picks a.pick, .pick { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-decoration: none; background: #fff; padding: 4px 8px 4px 4px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+  .pick[href]:hover span { color: var(--hot); text-decoration: underline; }
+  .pick img { width: 44px; height: 44px; object-fit: contain; background: #fff; }
 </style>
 </head>
 <body>
@@ -52,11 +57,11 @@
       <div id="stops"></div>
     </section>
   </div>
-  <p class="banner">Sample items while live inventory is being hooked up. Store links open Google Maps.</p>
+  <p class="banner">Store names open Google Maps. Item photos link to the product page so you can check price and stock before you go.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
+<script src="store.js?v=5"></script>
 <script src="ui.js?v=4"></script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -83,7 +88,7 @@
       const link = 'https://www.google.com/maps/search/' + encodeURIComponent(g.store.name + ' ' + g.store.hood + ' New York');
       return `<div class="stop"><div class="pin"><span>${online ? '@' : i + 1}</span></div><div>
         <h3>${online ? esc(g.store.name) + ' (online)' : `<a href="${link}" target="_blank" rel="noopener">${esc(g.store.name)}, ${esc(g.store.hood)} ↗</a>`}</h3>
-        <p>${g.items.map(x => esc(x.name)).join(' · ')}</p></div></div>`;
+        <div class="picks">${g.items.map(x => `<a class="pick" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ''}>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(x.name)}</span></a>`).join('')}</div></div></div>`;
     }).join('');
   }
   $('lines').addEventListener('click', (e) => {

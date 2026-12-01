@@ -79,7 +79,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="store.js"></script>
+<script src="store.js?v=5"></script>
 <script src="ui.js?v=4"></script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -111,14 +111,24 @@
     if (q.length < 3 && Trendie.picked($('cats')).length === 0) { $('err').textContent = 'Give us at least a few words or pick what you\'re looking for.'; return; }
     if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
     $('f').style.display = 'none'; $('loading').style.display = 'block';
-    let w = 10; const t = setInterval(() => { w = Math.min(95, w + 15); $('bar').style.width = w + '%'; }, 120);
+    // the bar creeps toward 95% while the live search runs (a few seconds), then fills
+    let w = 8; const t = setInterval(() => { w += (95 - w) * 0.08; $('bar').style.width = w + '%'; }, 200);
+    const search = {
+      q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),
+      budget: Number($('budget').value) || null, where, at: new Date().toISOString()
+    };
     try {
-      await Trendie.saveProfile({ last_search: {
-        q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),
-        budget: Number($('budget').value) || null, where, at: new Date().toISOString()
-      } });
+      // real products (1 SerpApi search). If it fails we still go on and show the sample picks.
+      try {
+        const words = q || search.occasion.join(' ');
+        const live = await Trendie.shopSearch({ q: words, cats: search.cats, budget: search.budget || me?.budget, dept: me?.dept });
+        search.live = live.items; search.live_q = live.q;
+      } catch (err) { search.live = null; search.live_error = err.message; }
+      await Trendie.saveProfile({ last_search: search });
+      clearInterval(t); $('bar').style.width = '100%';
       location.href = 'results.html';
     } catch (err) {
+      clearInterval(t);
       $('f').style.display = ''; $('loading').style.display = 'none';
       $('err').textContent = Trendie.niceError(err);
     }

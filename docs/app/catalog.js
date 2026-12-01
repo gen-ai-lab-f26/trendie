@@ -97,5 +97,5 @@ const TrendieCatalog = (() => {
       })
       .sort((a, b) => b.score - a.score || a.price - b.price);
   }
-  return { search, items };
+  return { search, items, words };
 })();
