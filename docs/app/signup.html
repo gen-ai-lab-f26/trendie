@@ -81,13 +81,21 @@
         <button type="button" class="chip" data-v="mens" aria-pressed="false">Menswear</button>
         <button type="button" class="chip" data-v="both" aria-pressed="false">Both / unisex</button>
       </div>
+      <div id="sizeSetWrap" hidden>
+        <label>Which size chart should we use?</label>
+        <div class="chips" id="sizeSet">
+          <button type="button" class="chip" data-v="womens" aria-pressed="false">Women's sizes</button>
+          <button type="button" class="chip" data-v="mens" aria-pressed="false">Men's sizes</button>
+        </div>
+      </div>
+      <p class="hint" id="sizeHint">Pick what you shop first, then your sizes show up.</p>
       <div class="row">
-        <div><label for="top">Top size</label>
-          <select id="top"><option value="">–</option><option>XXS</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
-        <div><label for="bottom">Bottom / waist</label>
-          <select id="bottom"><option value="">–</option><option>00</option><option>0</option><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>14</option><option>26</option><option>28</option><option>30</option><option>32</option><option>34</option><option>36</option></select></div>
-        <div><label for="shoe">Shoe size (US)</label>
-          <select id="shoe"><option value="">–</option></select></div>
+        <div><label for="top" id="topLbl">Top size</label>
+          <select id="top" disabled><option value="">–</option></select></div>
+        <div><label for="bottom" id="bottomLbl">Bottoms</label>
+          <select id="bottom" disabled><option value="">–</option></select></div>
+        <div><label for="shoe" id="shoeLbl">Shoe size (US)</label>
+          <select id="shoe" disabled><option value="">–</option></select></div>
         <div><label for="budget">Max per piece ($)</label><input id="budget" type="number" min="10" step="5" placeholder="80"></div>
       </div>
     </section>
@@ -149,8 +157,49 @@
 <script src="ui.js?v=4"></script>
 <script>
   const $ = (id) => document.getElementById(id);
-  // shoe sizes 5–13 in halves
-  for (let s = 5; s <= 13; s += 0.5) $('shoe').insertAdjacentHTML('beforeend', `<option>${s}</option>`);
+  // ---------- strict size charts (US). Only these values can be picked or saved. ----------
+  const halves = (a, b) => { const out = []; for (let x = a; x <= b; x += 0.5) out.push(String(x)); return out; };
+  const SIZES = {
+    womens: {
+      top: { label: "Top size (women's)", groups: [['', ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']]] },
+      bottom: { label: "Bottoms (women's)", groups: [
+        ['Pants / skirts / dresses', ['00', '0', '2', '4', '6', '8', '10', '12', '14', '16']],
+        ['Jeans waist (inches)', ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34']],
+      ] },
+      shoe: { label: "Shoe size (US women's)", groups: [['', halves(5, 12)]] },
+    },
+    mens: {
+      top: { label: "Top size (men's)", groups: [['', ['XS', 'S', 'M', 'L', 'XL', 'XXL']]] },
+      bottom: { label: "Waist (men's, inches)", groups: [['', ['28', '29', '30', '31', '32', '33', '34', '36', '38', '40', '42']]] },
+      shoe: { label: "Shoe size (US men's)", groups: [['', halves(6, 13).concat(['14', '15'])]] },
+    },
+  };
+  const sizeSystem = () => {
+    const d = Trendie.picked($('dept'))[0];
+    return d === 'both' ? Trendie.picked($('sizeSet'))[0] : d;
+  };
+  const allowed = (sys, k) => sys ? SIZES[sys][k].groups.flatMap(g => g[1]) : [];
+  // rebuild the 3 dropdowns for women's or men's sizes; keep a value only if it's valid in the new chart
+  let lastSys = null;
+  function buildSizes() {
+    const d = Trendie.picked($('dept'))[0];
+    $('sizeSetWrap').hidden = d !== 'both';
+    const sys = sizeSystem();
+    $('sizeHint').hidden = !!sys;
+    $('sizeHint').textContent = d === 'both' ? 'Pick which size chart fits you, then your sizes show up.' : 'Pick what you shop first, then your sizes show up.';
+    for (const k of ['top', 'bottom', 'shoe']) {
+      const sel = $(k), keep = sel.value;
+      $(k + 'Lbl').textContent = sys ? SIZES[sys][k].label : { top: 'Top size', bottom: 'Bottoms', shoe: 'Shoe size (US)' }[k];
+      sel.innerHTML = '<option value="">–</option>' + (sys ? SIZES[sys][k].groups.map(([g, list]) => {
+        const opts = list.map(v => `<option>${v}</option>`).join('');
+        return g ? `<optgroup label="${g}">${opts}</optgroup>` : opts;
+      }).join('') : '');
+      sel.disabled = !sys;
+      // switching women's <-> men's clears sizes (a men's 10 shoe is not a women's 10)
+      sel.value = sys === lastSys && allowed(sys, k).includes(keep) ? keep : '';
+    }
+    lastSys = sys;
+  }
 
   function nycChanged() {
     const inNyc = Trendie.picked($('nyc'))[0] === 'yes';
@@ -161,7 +210,9 @@
     $('err').textContent = '';
   }
   Trendie.chips($('nyc'), true, nycChanged);
-  Trendie.chips($('dept'), true);
+  Trendie.chips($('dept'), true, buildSizes);
+  Trendie.chips($('sizeSet'), true, buildSizes);
+  buildSizes();
   Trendie.chips($('styles'), false);
   Trendie.chips($('shops'), false);
 
@@ -221,7 +272,10 @@
     Trendie.setPicked($('nyc'), [me.nyc ? 'yes' : 'no']); nycChanged();
     if (me.hood) $('hood').value = me.hood;
     Trendie.setPicked($('dept'), [me.dept]);
-    $('top').value = me.sizes?.top || ''; $('bottom').value = me.sizes?.bottom || ''; $('shoe').value = me.sizes?.shoe || '';
+    if (me.dept === 'both' && me.sizes?.system) Trendie.setPicked($('sizeSet'), [me.sizes.system]);
+    buildSizes();
+    // old sizes that aren't in the chart (from before the strict lists) are cleared, so you re-pick them
+    for (const k of ['top', 'bottom', 'shoe']) if (allowed(sizeSystem(), k).includes(me.sizes?.[k])) $(k).value = me.sizes[k];
     $('budget').value = me.budget || '';
     Trendie.setPicked($('styles'), me.styles); Trendie.setPicked($('shops'), me.shops);
     $('avoid').value = me.avoid || ''; $('board').value = me.board || '';
@@ -247,7 +301,17 @@
         else if ($('pw').value !== $('pw2').value) p.push('matching passwords');
       }
     }
-    if (i === 1 && !Trendie.picked($('dept'))[0]) p.push('what you shop (womens / mens / both)');
+    if (i === 1) p.push(...sizeProblems());
+    return p;
+  }
+  function sizeProblems() {
+    const p = [];
+    const d = Trendie.picked($('dept'))[0];
+    if (!d) return ['what you shop (womens / mens / both)'];
+    const sys = sizeSystem();
+    if (!sys) return ["which size chart to use (women's or men's)"];
+    for (const [k, name] of [['top', 'top size'], ['bottom', sys === 'mens' ? 'waist size' : 'bottom size'], ['shoe', 'shoe size']])
+      if (!allowed(sys, k).includes($(k).value)) p.push(`your ${name}`);
     return p;
   }
   function show(i) {
@@ -290,7 +354,7 @@
       if (pw.length < 8) problems.push('a password with 8+ characters');
       else if (pw !== $('pw2').value) problems.push('matching passwords');
     }
-    if (!dept) problems.push('what you shop (womens / mens / both)');
+    problems.push(...sizeProblems());
     if (board && !/^https?:\/\/([a-z]+\.)?pinterest\.[a-z.]+\//i.test(board) && !/^https?:\/\/pin\.it\//i.test(board))
       problems.push('a real Pinterest link (or leave it blank)');
     if (pins.length < 3) problems.push(`at least 3 pins or screenshots (you have ${pins.length}), so Trendie can see your style even if Pinterest blocks your board`);
@@ -298,7 +362,7 @@
 
     const profile = {
       name, nyc: true, hood: $('hood').value,
-      dept, sizes: { top: $('top').value, bottom: $('bottom').value, shoe: $('shoe').value },
+      dept, sizes: { system: sizeSystem(), top: $('top').value, bottom: $('bottom').value, shoe: $('shoe').value },
       budget: Number($('budget').value) || null,
       styles: Trendie.picked($('styles')), shops: Trendie.picked($('shops')),
       avoid: $('avoid').value.trim(), board, pins
