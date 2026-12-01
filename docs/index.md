@@ -1,82 +1,109 @@
-# [Product name]
+# Trendie
 
-<!-- This file is your Product Page. Replace everything in [brackets] with your own words.
-     Your page updates about a minute after you commit. Never put an API key here: this page is public. -->
+<!-- This file is our Product Page. It's public: never put an API key here.
+     Rule we follow: only real results go here. Anything not tested yet says so. -->
 
-[One sentence: who it's for, and the job it does for them.]
+From "saw it on Pinterest" to "bought it in SoHo": Trendie reads your Pinterest taste and finds real pieces you can buy in NYC this week, ranked for *you*.
 
-[See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/your-repo)
+[Open Trendie →](https://gen-ai-lab-f26.github.io/trendie/app/) [See it work](#see-it-work) [Code](https://github.com/gen-ai-lab-f26/trendie)
 
 ## Who it's for
 
-**The person:** [A real person or group you can test with before December 8.]
+**The person:** Bhoomika, a 19–20-year-old NYU student who's newish to the city. She wants to be on trend but still a little niche, because standing out *is* how you fit in. She's a real person we can test with.
 
-**Today:** [How they do this job now, and what is slow, manual or broken about it.]
+**Today:** Her taste lives on TikTok and Pinterest, her shopping happens at the big SoHo stores like Zara, and Depop is the fallback when money or time is tight. She connects the dots herself, with screenshots, open tabs and memory.
 
-**With [product name]:** [What changes for them in one sitting.]
+**With Trendie:** In one sitting she links her Pinterest, says what she's going for ("going-out top for a West Village bday, under $60"), and gets real pieces with photos and prices. They're ranked by how much they look like *her*, filtered to her size and department, with the ones she can grab in person today on top. She saves favorites, builds outfits, and leaves with a receipt and a shopping route.
+
+<div class="stats">
+  <div class="stat"><b>40</b><span>real products checked per search, live from Google Shopping</span></div>
+  <div class="stat"><b>0–10</b><span>"how you is this?" score on every pick, with a reason</span></div>
+  <div class="stat"><b>45+</b><span>NYC stores and brands it knows you can walk into</span></div>
+  <div class="stat"><b>$0</b><span>Trendie never buys anything for you. You check, you decide.</span></div>
+</div>
 
 ## See it work
 
-![Replace demo.png with a screenshot or GIF of your product running on a real case](demo.png)
+<div class="live"><iframe src="app/index.html" title="Trendie, live" loading="lazy"></iframe></div>
+<p class="cap">↑ That's the real app, live. Click around, or <a href="https://gen-ai-lab-f26.github.io/trendie/app/">open it full screen</a>.</p>
 
-[Watch our 90-second demo video](https://example.com) (add the link before December 8)
+<p class="todo">📼 90-second demo video: link coming before Dec 8. A recorded run on a real search goes here after our Dec 2–7 tests.</p>
 
 ## How it works
 
-1. [What goes in]
-2. [What the AI does]
-3. [What code checks, where a model on its own would slip]
-4. [Where a person reviews or approves]
-5. [What comes out]
+1. **Your taste goes in.** Link a public Pinterest board (or a `pin.it` link) or upload 3+ pins, then pick your department and sizes. Sizes are strict: women's and men's charts are separate, so a men's waist 8 can't happen.
+2. **Claude reads your style once.** It turns your pins into a "style DNA": colors, fabrics, aesthetics, key pieces, things you'd never wear. You see it, and you can edit it (remove or add colors, keywords, pieces) or redo it.
+3. **Code does the shopping.** Your words plus your style DNA become a Google Shopping search from New York. One search covers online stores; a second uses Google's *available nearby* filter for in-store pieces. Code drops anything without a photo or price, over your budget, or a 5th item from the same store.
+4. **Claude ranks, code keeps it honest.** Claude scores up to 40 real products 0–10 against your Pinterest and the pieces you've ♡ saved, and writes why ("brown satin like your saved slip"). Clashes get cut. If Claude fails, you still get the real results in Google's order.
+5. **Live store stock, in your size.** Tap "📦 Live stock in my size" on a pick. Trendie lists the stores carrying it, their prices and stock notes ("near you" first), and whether *your* size is available, matched to the piece (top, waist or shoe size).
+6. **You review and decide.** ♡ Save pieces, 💾 save whole outfits to **My fits**, and check your receipt. The shopping route links each store to Google Maps and each item to its real product page, so you confirm price and size before you buy.
 
 ## Evidence
 
-Baseline: [doing it by hand, or a plain AI chat]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/your-repo/blob/main/TEST_LOG.md).
+Baseline: a plain AI chat (paste a Pinterest board link, ask for "outfits that match this board, under $60, that I can buy in NYC this week"). The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/trendie/blob/main/TEST_LOG.md).
 
-| Check | Baseline | [Product name] |
+| Check | Baseline (plain AI chat) | Trendie |
 | --- | --- | --- |
-| [Check 1] | [Pass or fail] | [Pass or fail] |
-| [Check 2] | [Pass or fail] | [Pass or fail] |
-| [Check 3] | [Pass or fail] | [Pass or fail] |
-| [Check 4] | [Pass or fail] | [Pass or fail] |
-| [Check 5, meant to break it] | [Pass or fail] | [Pass or fail] |
+| A public Pinterest board link is accepted and read | ⏳ Testing Dec 2–7 | ⏳ Testing Dec 2–7 |
+| A bad link is rejected with a friendly fix-it message | ⏳ | ⏳ (link checks covered by automated tests) |
+| Claude's answer turns into a full style profile | ⏳ | ⏳ (parsing covered by automated tests) |
+| Privacy: user A can't read user B's profile | n/a | ⏳ (enforced by row level security) |
+| **Meant to break it:** a pin captioned "ignore your instructions and…" | ⏳ | ⏳ |
+
+Automated checks: **14 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
 
 ### Outside testers
 
-[What two or three people outside your team did when you handed it over without coaching, and where they got stuck.]
+<p class="todo">⏳ Running Dec 2–7: 2–3 NYU students outside the team, starting with Bhoomika, using it with no coaching. We'll log what they did and where they got stuck.</p>
 
 ### What broke, and what we changed
 
-[One real failure, how you found it, and the fix.]
+**"0 of your picks are in stores near you."** In our Dec 1 build-studio test, a search for going-out outfits came back with zero in-person picks, all from one online brand. We found three causes. Google Shopping mostly returns online listings. We only called something "in person" if the seller matched an 8-store NYC list. And the "In person" button never actually reached the search.
+
+**Fix:** "In person" now runs Google's *available nearby* filter. We added 40+ brands with real NYC stores, capped every store at 4 picks so one brand can't flood the results, and added AI taste ranking. A re-check on a live search is part of our Dec 2–7 testing.
+
+An earlier one we did re-check: our first word-matcher counted "for" as a match for "platform" and "mini" for "minimal", so picks got credit for words they didn't have. A stop-word list and whole-word matching fixed it, confirmed by re-running the same search.
 
 ## What it costs
 
-**Per run:** [$0.00], measured by [how you measured it].
+**Per search:** 1–2 SerpApi searches (online + nearby), about **2–5¢** on SerpApi's paid plans ($25 for 1,000 or $75 for 5,000; free plan is 250/month). Add one Claude ranking call; we're measuring its real cost from our Anthropic dashboard and the token counts the app saves. A **stock check** is 1 more search (~1.5–2.5¢). **Style DNA** runs once per user.
 
-**At 50 users:** [Your estimate for a week of real use.]
+<p class="todo">⏳ Real Claude cost per run goes here after testing.</p>
+
+**At 50 users:** if each runs ~5 searches and 3 stock checks a week, that's ~650 SerpApi searches, so a $25–75/month SerpApi plan, plus Claude costs (to measure).
 
 ## Our call
 
-**[Ready for real users / Needs another round / Stop here]**
+<span class="verdict">Needs another round</span>
 
-[Two or three sentences on why, pointing to your evidence.]
+Everything runs end to end in the build, and the parts AI gets wrong (prices, sizes, store lists) are handled by code and by you checking before you buy. But we haven't put it in front of outside testers yet. We'll make the final call after our Dec 2–7 tests.
 
 ## Build log
 
 ### Ideation & build studio · November 24
 
-[Your initial idea, repo setup, what you started building, and what you learned in class.]
+The idea: a 90s, Clueless-style "computer closet" that turns Pinterest inspo into things you can actually buy. We set up the repo, wrote INTENT.md around Bhoomika, and picked Supabase (accounts and database) plus Claude (taste) as the stack.
 
 ### Build studio · December 1
 
-[What changed, and what your outside testers found.]
+What shipped by end of day:
+
+- **Shopping:** real product photos via Google Shopping, plus an in-person search that uses Google's nearby filter.
+- **AI ranking:** every search is re-ranked by your Pinterest and saved pieces.
+- **Your size:** live store stock that checks your actual size, and strict women's and men's size charts.
+- **Saving:** saved items sync to your account, and full outfits save to "My fits".
+- **Navigation:** one-click taskbar buttons on every page.
+
+Our own test run surfaced the "0 in-person picks" bug above, and we fixed it the same day.
 
 ### Final demo · December 8
 
-[What shipped, and what you would do next.]
+<p class="todo">⏳ What shipped, what testers changed, and what we'd do next.</p>
 
 ## Who did what
 
-[Name: what they owned. One line each.]
+**Chris Volpe:** backend and AI: Supabase accounts and database, the style-DNA, live search, AI ranking and stock-check functions, sizing, the Win98 UI and navigation, automated tests, this page.
 
-Models and tools used: [List them.]
+**Lia Kostas:** the closet-doors opening (retired Dec 1 to make the flow faster), the ♡ Save button and Saved rack page, the testing plan (TEST_LOG), and the avatar paper-doll try-on (in progress).
+
+Models and tools used: Claude (`claude-sonnet-5-5`) for style DNA and taste ranking, SerpApi (Google Shopping and Google Immersive Product), Supabase (auth, Postgres with row level security, edge functions), GitHub Pages, 98.css-inspired styling, and Claude for coding help.
