@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Nov 30, 2026, ~11:55 PM ET, by Lia (written with Claude).
+Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -51,7 +51,15 @@ Last updated: Mon Nov 30, 2026, ~11:55 PM ET, by Lia (written with Claude).
   - Saves are stored **in this browser only** (`localStorage` key `trendie:saved:<user id>`), so no database change was needed. To sync across devices later: add a `saved jsonb default '[]'` column to `profiles` and save it like `cart`.
   - Fix commit right after: the "♥ Saved" button was pink text on a pink pressed button (invisible), and the buttons wrapped onto two lines; now white text and one line.
   - **How it was checked:** a headless-browser test with a fake logged-in profile and fake search results: Save/unsave, the count, the Start menu link, the rack, Add to bag from the rack, Remove and the empty state all worked, with no page errors. **Not yet checked on the live site with a real login.**
-- Noticed, not fixed: on the picks page, a live result with no photo shows the word "undefined" in the photo box (live items have no emoji to fall back on).
+- Noticed: on the picks page, a live result with no photo showed the word "undefined" in the photo box. **Fixed Dec 1 by Chris:** it shows a 👗 instead, and a photo that fails to load is swapped for 👗 too.
+
+### Tue Dec 1 (afternoon)
+- **Pinterest reading is sturdier:**
+  - `pin.it/...` share links from the Pinterest app now work: `style-dna` follows them to the real board address.
+  - The setup wizard now asks for **at least 3 uploaded pins/screenshots**, so Claude always has something to look at even if Pinterest blocks the board. The board link is optional and the wizard says it must be **public**.
+  - If the board doesn't come through, the Style DNA window says why (secret board, wrong kind of link, Pinterest blocked it) and offers **Fix my board link** (jumps to the Pinterest step of the wizard), **Try again**, or **Keep my uploads**. The function now saves `style_dna.meta.board_status` (`ok`, `bad_link`, `blocked`, `empty`, `unreachable`, `none`).
+- **Searches use your style:** vague searches (under 5 words) get 2–3 describing words from your style DNA (a color, fabrics, aesthetics; never other garments). For example "going out top" becomes "going out top brown suede". Saved as `last_search.style_words`.
+- Tests now import the real function files instead of a hand-copied shim (`tests/shim.ts` deleted).
 
 ## How the code is laid out
 
@@ -68,15 +76,13 @@ Last updated: Mon Nov 30, 2026, ~11:55 PM ET, by Lia (written with Claude).
 | `supabase/schema.sql` | `profiles` table + row level security |
 | `tests/` | Deno tests for both functions |
 
-**Run the tests:**
-`deno test --no-check tests/style-dna.test.ts`
-`deno test --import-map tests/import_map.json tests/shop-search.test.ts`
+**Run the tests:** `deno test --allow-env --import-map tests/import_map.json tests/` (7 tests)
 
 ## Setup facts an AI needs (no secrets here)
 
 - **Supabase URL:** `https://lvgcpwdzmqgsqnocoibt.supabase.co`. The publishable key in `store.js` is meant to be public. Row level security protects the data.
 - **Supabase secrets** (dashboard → Edge Functions → Secrets): `ANTHROPIC_API_KEY`, `SERPAPI_KEY`. **Never put key values in the repo or in chat.** An old unused secret named `claude-key` may still exist and can be deleted.
-- **Edge functions are deployed from the Supabase dashboard editor**, not the CLI. Both have "Verify JWT with legacy secret" **OFF**, because each function checks the login itself with `getUser()`. If you change a function file in the repo, redeploy it in the dashboard too.
+- **Edge functions are deployed from the Supabase dashboard editor** (paste the repo file into the function's Code tab and deploy), not the CLI. Both have "Verify JWT with legacy secret" **OFF**, because each function checks the login itself with `getUser()`. If you change a function file in the repo, redeploy it in the dashboard too.
 - **Auth:** Site URL = the live app URL. Redirects allowed for `https://gen-ai-lab-f26.github.io/trendie/**`. "Confirm email" is still **ON**, and Supabase's built-in mailer only reaches team emails (about 2 per hour). Decide before the demo whether to turn it off.
 - **SerpApi free plan:** 250 searches a month. Each new vibe search = 1 search.
 - **Caching:** GitHub Pages caches CSS/JS for about 10 minutes. The pages load `style.css?v=4`, `ui.js?v=4`, `store.js?v=5` and so on. **Bump the `?v=` number** when you change a shared file, or people see the old version.
@@ -84,11 +90,11 @@ Last updated: Mon Nov 30, 2026, ~11:55 PM ET, by Lia (written with Claude).
 
 ## Open items / decisions
 
-1. **Test live search end to end** on the live site (log in → search → real photos → add to bag → cart shows photos).
+1. **Test end to end on the live site:** a real Pinterest board (public, and also a `pin.it` link), then a live search → real photos → add to bag → cart shows photos.
 2. **Turn off "Confirm email"** in Supabase before the demo? (Otherwise new demo signups can't log in.)
 3. **Product Page** (`docs/index.md`) is still the template. Fill it from `INTENT.md` + `TEST_LOG.md` only.
 4. **Test Save ♥ on the live site** with a real login (picks → Save two → Saved ♥ page).
 4b. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
 5. **TEST_LOG §4 "real failure":** the "0/3 checks failed" on Nov 30 ~11:36 AM was **not a bug**. Those were GitHub Pages builds *cancelled* because 3 commits landed within 40 seconds, and the next build succeeded. A real failure we fixed: catalog word matching treated "for" as matching "platform" and "mini" as matching "minimal". The fix was a stop-word list plus whole-word/plural matching (prefix match only for 5+ letter words), checked by re-running the same search.
 6. **TEST_LOG:** add real cost per style-DNA run (token counts are saved in `style_dna.meta`) and the SerpApi searches used.
-7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): both still need 2 days each.**
+7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): Chris has Dec 1. Lia needs 2 days, Chris needs 1 more.**

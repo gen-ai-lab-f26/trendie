@@ -14,7 +14,7 @@ Your agent reads this file first. Keep it short and current.
 
 - **Install:** nothing for the site. Tests need Deno.
 - **Run:** `cd docs/app && python3 -m http.server 8765`, then open http://localhost:8765 (logins and search hit the real Supabase project)
-- **Check:** `deno test --no-check tests/style-dna.test.ts` and `deno test --import-map tests/import_map.json tests/shop-search.test.ts`
+- **Check:** `deno test --allow-env --import-map tests/import_map.json tests/`
 
 ## Rules
 
