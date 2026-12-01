@@ -218,7 +218,25 @@
         <div style="font-size:12px;color:#555;margin-top:6px">Live from Google Shopping just now. Size availability is per product, not per store, so call ahead before you go.</div></div>` });
   }
 
+  // 👁 show/hide on every password box, so people can check what they typed
+  function pwEyes() {
+    document.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
+      inp.dataset.eye = '1';
+      const wrap = document.createElement('span'); wrap.className = 'pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pw-eye'; b.textContent = '👁'; b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        b.textContent = show ? '🙈' : '👁';
+      });
+      wrap.appendChild(b);
+    });
+  }
+
   window.TrendieUI = { ICONS, Sound, dialog, titleBars, pet, esc, saveFit, stockCheck };
-  const boot = () => { titleBars(); taskbar(); };
+  const boot = () => { titleBars(); taskbar(); pwEyes(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

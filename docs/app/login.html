@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
   .box { max-width: 440px; margin: 0 auto; }
   .note { background: #fde4ef; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin: 0 0 8px; }
@@ -23,7 +23,7 @@
 
 <div class="wrap">
   <h1 class="script">Welcome back</h1>
-  <p class="sub">Log in to open your closet.</p>
+  <p class="sub">Log in to find outfits.</p>
 
   <form class="card box" id="f" data-title="Log on to Trendie" data-icon="closet" novalidate>
     <p class="note" id="msg" hidden></p>
@@ -34,7 +34,7 @@
       <input id="pw" type="password" autocomplete="current-password">
     </div>
     <div class="center" style="margin-top:22px">
-      <button class="btn" type="submit" id="go">Open my closet →</button>
+      <button class="btn" type="submit" id="go">Log in →</button>
       <p class="error" id="err" role="alert"></p>
     </div>
     <div class="links">
@@ -46,7 +46,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
-<script src="ui.js?v=8"></script>
+<script src="ui.js?v=9"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -67,7 +67,7 @@
   $('forgot').addEventListener('click', () => {
     resetMode = !resetMode;
     $('pwWrap').hidden = resetMode;
-    $('go').textContent = resetMode ? 'Email me a reset link' : 'Open my closet →';
+    $('go').textContent = resetMode ? 'Email me a reset link' : 'Log in →';
     $('forgot').textContent = resetMode ? 'Back to log in' : 'Forgot password?';
     $('err').textContent = '';
   });

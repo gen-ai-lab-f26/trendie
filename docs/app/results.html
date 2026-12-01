@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
   .wrap { max-width: 1200px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
@@ -59,6 +59,7 @@
 
 <div class="wrap">
   <h1 class="script">Your picks</h1>
+  <p class="searched" id="searched" hidden></p>
 
   <div class="layout">
     <section class="card catalog" data-title="Trendie Catalog — Fall '98" data-icon="search">
@@ -69,6 +70,7 @@
         <button type="button" class="chip" data-f="online">Online</button>
         <button type="button" class="chip" data-f="resale">Resale</button>
         <span class="spacer"></span>
+        <label class="sortbox">Sort <select id="sort"><option value="best">Best match</option><option value="low">Lowest price</option></select></label>
         <span id="count" style="font-size:14px;font-weight:600"></span>
       </div>
       <div class="grid" id="grid"></div>
@@ -92,12 +94,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
 <script src="catalog.js?v=5"></script>
-<script src="ui.js?v=8"></script>
+<script src="ui.js?v=9"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let me = null, q = null, cart = [], saved = [], results = [], filter = 'all', shownTotal = 0;
+  let me = null, q = null, cart = [], saved = [], results = [], filter = 'all', sort = 'best', shownTotal = 0;
   Trendie.bindLogout();
 
   const key = (it) => it.store.name + '|' + it.name;
@@ -134,6 +136,8 @@
       if (filter === 'resale') return it.store.kind === 'resale';
       return true;
     });
+    // results already come best match first; lowest price re-sorts a copy
+    if (sort === 'low') shown.sort((a, b) => a.price - b.price);
     $('count').textContent = `${shown.length} pick${shown.length === 1 ? '' : 's'}`;
     if (!shown.length) {
       $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Nothing yet 😩</h2><p class="hint">Try a bigger budget, fewer filters or different words.</p><a class="btn" href="vibe.html">Change my search</a></div>`;
@@ -213,21 +217,52 @@
     });
   }
 
-  Trendie.requireProfile().then(p => {
+  // "You searched: … ✏️ Edit" so you always see what you asked for (the search page opens with it filled in)
+  function drawSearched() {
+    const bits = [q.q ? `“${esc(q.q)}”` : '', (q.occasion || []).map(esc).join(', '), (q.cats || []).map(esc).join(', '),
+      q.budget ? `under $${q.budget}` : '', (q.where || []).map(w => w === 'in-person' ? 'in person' : esc(w)).join(' + ')].filter(Boolean);
+    $('searched').innerHTML = `You searched: <b>${bits.join(' · ')}</b><a href="vibe.html">✏️ Edit</a>`;
+    $('searched').hidden = false;
+  }
+
+  function show() {
+    const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
+    results = live || TrendieCatalog.search(me, q);
+    $('banner').innerHTML = live
+      ? (q.ranked ? 'Ranked for you by Trendie AI, using your Pinterest + the pieces you saved. ' : '') + 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means Google found it at a store near you or the brand has NYC stores; call ahead for stock.'
+      : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.<button type="button" class="btn" id="retryLive">🔄 Get real products</button>`;
+    draw();
+  }
+
+  // run the real search from here: for searches saved before live search existed, or to retry one that failed
+  async function fetchLive() {
+    results = []; $('count').textContent = '';
+    $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Getting real products…</h2><p class="hint">Checking stores near you and online shops. This takes about 10–20 seconds.</p></div>`;
+    $('banner').textContent = '';
+    try {
+      const live = await Trendie.shopSearch({ q: q.style_words || q.q || (q.occasion || []).join(' '), cats: q.cats, budget: q.budget || me.budget, dept: me.dept, where: q.where,
+        saved: saved.map(x => x.name).filter(Boolean).slice(-25) });
+      q.live = live.items; q.live_q = live.q; q.ranked = !!live.ranked; delete q.live_error;
+    } catch (err) { q.live = null; q.live_error = err.message; }
+    try { await Trendie.saveProfile({ last_search: q }); } catch (e) { /* still show them */ }
+    show();
+  }
+
+  Trendie.requireProfile().then(async p => {
     if (!p) return;
     me = p; q = me.last_search; cart = me.cart || [];
     saved = Trendie.local('saved:' + me.id) || [];
     $('savedLink').textContent = `Saved ♥ (${saved.length})`;
     if (!q) { location.replace('vibe.html'); return; }
-    const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
-    results = live || TrendieCatalog.search(me, q);
-    $('banner').innerHTML = live
-      ? (q.ranked ? 'Ranked for you by Trendie AI, using your Pinterest + the pieces you saved. ' : '') + 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means Google found it at a store near you or the brand has NYC stores; call ahead for stock.'
-      : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.`;
+    q.where = Array.isArray(q.where) ? q.where : ['online'];
     if (!q.where.includes('in-person') || !me.nyc) document.querySelector('[data-f="in-person"]').hidden = true;
-    draw(); drawReceipt();
+    drawSearched(); drawReceipt();
+    if (q.live === undefined) await fetchLive(); else show();
     attention();
   });
+
+  $('banner').addEventListener('click', (e) => { if (e.target.closest('#retryLive')) fetchLive(); });
+  $('sort').addEventListener('change', (e) => { sort = e.target.value; draw(); });
 
   $('filters').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
