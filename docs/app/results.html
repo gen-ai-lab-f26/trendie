@@ -35,6 +35,10 @@
   .receipt .empty { color: var(--muted); text-align: center; padding: 10px 0; }
   @keyframes print { from { opacity: 0; transform: translateY(-6px); } }
   .receipt .btn { width: 100%; margin-top: 14px; font-size: 17px; }
+  /* save + add row (Lia) */
+  .item .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .item .acts .add { margin-top: 0; }
+  .item .save[aria-pressed="true"] { color: var(--hot); }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .receipt-win { position: static; }
@@ -45,7 +49,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html">Trendie</a>
-  <nav><a href="vibe.html">New search</a><a href="closet.html">My closet</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
+  <nav><a href="vibe.html">New search</a><a href="closet.html">My closet</a><a href="saved.html" id="savedLink">Saved ♥</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
 </header>
 
 <div class="wrap">
@@ -87,7 +91,7 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let me = null, q = null, cart = [], results = [], filter = 'all', shownTotal = 0;
+  let me = null, q = null, cart = [], saved = [], results = [], filter = 'all', shownTotal = 0;
   Trendie.bindLogout();
 
   const key = (it) => it.store.name + '|' + it.name;
@@ -128,13 +132,17 @@
       const online = it.store.hood === 'Online';
       const where = online ? 'Online' : 'In person · ' + it.store.hood;
       const inCart = cart.some(c => key(c) === key(it));
+      const isSaved = saved.some(c => key(c) === key(it));
       return `<article class="item">
         <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer">` : it.emoji}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.hood)} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
-        <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
+        <div class="acts">
+          <button class="add save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save'}</button>
+          <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
+        </div>
       </article>`;
     }).join('');
   }
@@ -173,6 +181,8 @@
   Trendie.requireProfile().then(p => {
     if (!p) return;
     me = p; q = me.last_search; cart = me.cart || [];
+    saved = Trendie.local('saved:' + me.id) || [];
+    $('savedLink').textContent = `Saved ♥ (${saved.length})`;
     if (!q) { location.replace('vibe.html'); return; }
     const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
     results = live || TrendieCatalog.search(me, q);
@@ -191,6 +201,17 @@
     draw();
   });
   $('grid').addEventListener('click', (e) => {
+    const s = e.target.closest('.save');
+    if (s) {
+      // Save ♥: keep it on your rack without putting it in the bag (stored in this browser for now)
+      const it = results.find(r => key(r) === s.dataset.s); if (!it) return;
+      if (saved.some(c => key(c) === key(it))) { saved = saved.filter(c => key(c) !== key(it)); TrendieUI.Sound.pop(); }
+      else { saved.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji || '', img: it.img || '', link: it.link || '', why: it.why || '' }); TrendieUI.Sound.pop(); TrendieUI.pet(); }
+      Trendie.local('saved:' + me.id, saved);
+      $('savedLink').textContent = `Saved ♥ (${saved.length})`;
+      draw();
+      return;
+    }
     const b = e.target.closest('.add'); if (!b) return;
     const it = results.find(r => key(r) === b.dataset.k);
     let added = null;
