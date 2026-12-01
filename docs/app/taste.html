@@ -42,6 +42,8 @@
   .add { display: none; gap: 6px; margin-top: 8px; }
   .editing .add { display: flex; }
   .add input { flex: 1; max-width: 260px; font-size: 14px; padding: 4px 8px; }
+  .add-err { color: #b0003a; font-size: 13px; font-weight: 600; margin: 4px 0 0; }
+  .add-err:empty { display: none; }
   .add .btn98 { min-height: 30px; padding: 2px 12px; font: 14px var(--pixel); }
   .group.empty-g { display: none; }
   .editing .group.empty-g { display: block; }
@@ -112,19 +114,66 @@
   let dnaNow = null, editing = false, saveTimer = null;
   Trendie.bindLogout();
 
-  // color names -> fabric swatches (CSS knows most names; a few fashion words get mapped)
-  const FASHION = { brown: '#6b4226', tan: '#d2b48c', khaki: '#c3b091', cream: '#f4ecd8', camel: '#c19a6b', 'baby pink': '#f8c8dc', blush: '#f2b8c6', burgundy: '#800020', olive: '#708238', denim: '#5b7ea4', 'baby blue': '#a7c7e7', nude: '#e3bc9a', ivory: '#fffff0', charcoal: '#36454f', mocha: '#7b5b48', sage: '#b2ac88', 'sage green': '#9caf88', 'forest green': '#2e5339', 'olive green': '#708238', 'chocolate brown': '#5a3825', 'washed indigo': '#4b5d8a', cherry: '#d2042d', rust: '#b7410e', mustard: '#e1ad01', lilac: '#c8a2c8', taupe: '#8b7d6b', espresso: '#4b3621', 'hot pink': '#ff69b4' };
+  // color names -> fabric swatches. One fixed fashion palette (no browser guesses like pure #0000ff "blue").
+  // Words like washed / faded / dark change the shade. Colors not on the list aren't shown or added.
+  const PALETTE = {
+    // neutrals
+    white: '#f7f5f0', 'off white': '#f2ede1', ivory: '#f6f1e1', cream: '#f4ecd8', ecru: '#e6dcc3', bone: '#e3dac9', oatmeal: '#d9cdb4', beige: '#d8c3a5',
+    sand: '#c9b38f', stone: '#b5ab9b', taupe: '#8b7d6b', greige: '#a69e91', grey: '#8f8f8f', gray: '#8f8f8f', 'heather grey': '#a3a3a3', 'heather gray': '#a3a3a3',
+    silver: '#c0c0c0', charcoal: '#3a3f44', slate: '#5f6b73', black: '#151515', 'jet black': '#0b0b0b', 'off black': '#262626', ink: '#1f2333',
+    // browns
+    tan: '#c9a77c', khaki: '#bfae86', camel: '#c19a6b', caramel: '#b9783f', cognac: '#9a4f25', toffee: '#8a5a33', brown: '#6b4226', chocolate: '#4e3021',
+    'chocolate brown': '#4e3021', espresso: '#3f2b1f', mocha: '#7b5b48', coffee: '#6f4e37', walnut: '#5c4033', chestnut: '#7b3f22', rust: '#a8461b',
+    terracotta: '#c0623f', 'burnt orange': '#c8661f', copper: '#b06a3b', bronze: '#8c6a3c', mushroom: '#a39382', 'dusty brown': '#8d7462', nude: '#ddb796',
+    // reds + pinks
+    red: '#b8322a', 'cherry red': '#b01c2e', cherry: '#b01c2e', 'fire engine red': '#c8241f', crimson: '#9e1b32', scarlet: '#c22a1e', brick: '#9c3d2e', 'brick red': '#9c3d2e',
+    burgundy: '#6e1f2a', wine: '#6b2737', oxblood: '#5a1a1f', maroon: '#6a1f2b', merlot: '#5e1f2c', raspberry: '#b3365b', fuchsia: '#c2185b', magenta: '#b0357a',
+    'hot pink': '#e3489a', pink: '#e8a1b6', 'baby pink': '#f4c6d3', 'pastel pink': '#f4c6d3', blush: '#ebbcbc', 'dusty pink': '#c9969b', 'dusty rose': '#c08b8f',
+    rose: '#c97a86', mauve: '#a87b89', coral: '#e87a62', salmon: '#e89a85', peach: '#f2b99a', apricot: '#f0a875',
+    // oranges + yellows
+    orange: '#e07b2c', tangerine: '#ec7a30', amber: '#d69128', mustard: '#c9a032', ochre: '#c58b2a', gold: '#c9a64a', yellow: '#efd14b', 'butter yellow': '#f2e19b',
+    butter: '#f2e19b', lemon: '#f2e36b', 'pale yellow': '#f3e7a6', marigold: '#e8a420',
+    // greens
+    green: '#3f7d4a', 'forest green': '#2e5339', forest: '#2e5339', 'hunter green': '#2f4a35', 'bottle green': '#1f4a33', emerald: '#1f7a55', 'kelly green': '#3c9a4b',
+    olive: '#6b7139', 'olive green': '#6b7139', 'army green': '#525a33', moss: '#6b7a43', 'moss green': '#6b7a43', sage: '#a7ae8e', 'sage green': '#9caf88',
+    mint: '#b7dfc5', 'mint green': '#b7dfc5', pistachio: '#b9cf95', lime: '#a7c94a', 'lime green': '#a7c94a', teal: '#2e7a7a', jade: '#3f9a7a', seafoam: '#9fd4bf',
+    // blues
+    blue: '#3b5fa8', navy: '#1f2a44', 'navy blue': '#1f2a44', midnight: '#1b2238', 'midnight blue': '#1b2238', indigo: '#33406b', 'washed indigo': '#4b5d8a', denim: '#4f6d93',
+    'denim blue': '#4f6d93', 'dark denim': '#2f415c', 'light denim': '#8aa4c2', 'light wash': '#9db3cc', 'dark wash': '#2f415c', cobalt: '#2a4fa0', 'royal blue': '#2c4ea3',
+    'sky blue': '#93bfe3', 'baby blue': '#a9c9e8', 'powder blue': '#b4cde3', 'pale blue': '#bcd2e8', 'ice blue': '#cfe0ee', 'steel blue': '#5b7a99', 'slate blue': '#5d6f99',
+    'dusty blue': '#7f97ad', periwinkle: '#9aa6d9', turquoise: '#3fb5b0', aqua: '#6fc8c8', cornflower: '#6f8fd6', 'electric blue': '#2f6fe0',
+    // purples
+    purple: '#6a3d8f', violet: '#7a4ea3', plum: '#5e2f4f', eggplant: '#3e2340', aubergine: '#3e2340', lavender: '#b9a6d6', lilac: '#c4a7cf', orchid: '#b678b8', grape: '#5a2e6b',
+    // other
+    'leopard': 'linear-gradient(135deg,#c79a5b,#8a5a2b)', tortoise: 'linear-gradient(135deg,#7a4a22,#3a2212)', multicolor: 'linear-gradient(90deg,#d84a4a,#e8b23a,#4aa36a,#3b6fb8,#8a4ab8)',
+  };
+  const LIGHTEN = /^(washed|faded|worn|dusty|muted|soft|pale|light|sun-?bleached|bleached|vintage|stone-?washed|acid-?washed|heathered|pastel)$/;
+  const DARKEN = /^(dark|deep|rich|true|inky)$/;
+  const IGNORE = /^(classic|warm|cool|off-?duty|toned|tone|shades?|of|and|&|-)$/;
+  const mix = (hex, to, k) => {
+    const a = hex.match(/\w\w/g).map(h => parseInt(h, 16)), b = to.match(/\w\w/g).map(h => parseInt(h, 16));
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  };
+  // "faded denim blue" -> denim blue, faded; "worn black" -> black, worn; "ecru" -> ecru
   function swatchColor(name) {
-    const n = name.toLowerCase().trim();
-    if (FASHION[n]) return FASHION[n];
-    const last = n.split(' ').pop();
-    if (CSS.supports('color', n.replace(/\s+/g, ''))) return n.replace(/\s+/g, '');
-    if (FASHION[last]) return FASHION[last];
-    if (CSS.supports('color', last)) return last;
-    return null;
+    const words = String(name).toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(w => w && !IGNORE.test(w));
+    let light = 0, dark = 0;
+    const core = words.filter(w => LIGHTEN.test(w) ? (light++, false) : DARKEN.test(w) ? (dark++, false) : true);
+    // longest run of words that's on the palette, preferring the end ("washed forest green" -> forest green)
+    let hit = null;
+    for (let len = core.length; len > 0 && !hit; len--) {
+      for (let i = core.length - len; i >= 0; i--) { const k = core.slice(i, i + len).join(' '); if (PALETTE[k]) { hit = PALETTE[k]; break; } }
+    }
+    if (!hit && PALETTE[words.join(' ')]) hit = PALETTE[words.join(' ')]; // e.g. "light wash", "dark denim"
+    if (!hit) return null;
+    if (!hit.startsWith('#')) return hit;
+    // washed out: toward a soft grey (blacks only a little, so "worn black" stays black)
+    if (light) hit = mix(hit, '#c9c4bb', hit.match(/\w\w/g).reduce((t, h) => t + parseInt(h, 16), 0) < 120 ? 0.12 : 0.35);
+    if (dark) hit = mix(hit, '#000000', 0.3);
+    return hit;
   }
   function swatches(list) {
-    return `<div class="swatches">${list.map((c, i) => { const col = swatchColor(c); return `<span class="sw"><i style="background:${col || 'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)'}"></i>${esc(c)}<button type="button" class="x" data-k="colors" data-i="${i}" aria-label="Remove ${esc(c)}">×</button></span>`; }).join('')}</div>`;
+    return `<div class="swatches">${list.map((c, i) => { const col = swatchColor(c); if (!col) return ''; return `<span class="sw"><i style="background:${col}"></i>${esc(c)}<button type="button" class="x" data-k="colors" data-i="${i}" aria-label="Remove ${esc(c)}">×</button></span>`; }).join('')}</div>`;
   }
   function drawGroups(dna) {
     $('groups').innerHTML = Object.entries(LABELS).map(([k, label]) => {
@@ -132,8 +181,8 @@
       const body = k === 'colors' ? swatches(list)
         : `<div class="tags">${list.map((t, i) => `<span>${esc(t)}<button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('')}</div>`;
       return `<div class="group${list.length ? '' : ' empty-g'}"><h3>${label}</h3>${body}
-        <form class="add" data-k="${k}"><input maxlength="40" placeholder="${PLACE[k]}" aria-label="Add to ${label}"><button class="btn98" type="submit">+ Add</button></form></div>`;
-    }).join('');
+        <form class="add" data-k="${k}"><input maxlength="40" placeholder="${PLACE[k]}" aria-label="Add to ${label}"${k === 'colors' ? ' list="colorList"' : ''}><button class="btn98" type="submit">+ Add</button></form>${k === 'colors' ? '<p class="add-err" role="alert"></p>' : ''}</div>`;
+    }).join('') + `<datalist id="colorList">${Object.keys(PALETTE).map(c => `<option value="${c}">`).join('')}</datalist>`;
   }
   // your edits save to your profile right away (style_dna), and every search after this uses them
   function saveDna() {
@@ -155,6 +204,12 @@
     const f = e.target, k = f.dataset.k, inp = f.querySelector('input');
     const v = inp.value.replace(/\s+/g, ' ').trim().toLowerCase();
     if (!v || !dnaNow) return;
+    // colors: only ones Trendie has a swatch for (pick from the list; "washed" / "dark" etc. work too)
+    if (k === 'colors' && !swatchColor(v)) {
+      const err = f.parentNode.querySelector('.add-err');
+      if (err) err.textContent = `Trendie doesn't know "${v}" yet. Pick one from the list (start typing, e.g. sage green, ecru, washed black).`;
+      return;
+    }
     const list = Array.isArray(dnaNow[k]) ? dnaNow[k] : (dnaNow[k] = []);
     if (!list.map(t => String(t).toLowerCase()).includes(v)) list.push(v);
     TrendieUI.Sound.pop(); drawGroups(dnaNow); saveDna();
