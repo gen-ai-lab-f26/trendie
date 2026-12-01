@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Tue Dec 1, 2026, ~3:15 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -129,6 +129,19 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - **Sign-up steps fit on a phone:** the 4 step names share the width and wrap, instead of "Your Pinterest" getting cut off.
   - **Taskbar:** a visible focus outline for keyboard users, and 40px tap targets on phones. Removed the dead Start-menu CSS.
   - Cache tag: `style.css?v=8`.
+
+### Tue Dec 1 (~3 PM ET): real photos fix + Chris's approved UX changes
+- **Bug: picks showed emoji sample items instead of real photos.** Cause: the saved search was from Mon night (11:15 PM), made by an older search page before live search was hooked up, so it had no real products and the picks page fell back to `catalog.js` samples. Live search itself works (checked on the live site: 24 real products with photos).
+  - **Fix:** `results.html` now runs the real search itself when a saved search never tried one (`last_search.live` missing), shows "Getting real products…", then saves the results. When a live search failed, the sample banner has a **🔄 Get real products** retry button.
+- **Bug: a men's account got a women's cropped blouse first.** Google sometimes ignores "men's" / "women's" in the query, and with no style DNA there's no AI ranking to catch it.
+  - **Fix:** `shop-search` has a new `deptFilter`: pieces clearly made for the other department (women's / blouse / skirt / dress, but not dress shirts / unisex; or men's for women's accounts) get dropped, or moved to the back if fewer than 8 would be left. Deployed (sha `25bec68e`). New test (15 passing).
+- **Chris approved (from the UX research list):**
+  - **Show-password eye 👁** on every password box (sign-up, log-in, reset). Added once in `ui.js` (`pwEyes`), so any page with a password box gets it. **Confirm password stays.**
+  - **Sort on picks:** Best match (default) / Lowest price.
+  - **"You searched: … ✏️ Edit"** line under "Your picks". Edit opens Find outfits with the last search filled in.
+  - **Kept as is (Chris's call):** the "Attention shoppers!" popup, and log-in before searching.
+- Log-in page copy: "Log in to find outfits." and the button says "Log in →" (the closet is gone).
+- Cache tags: `ui.js?v=9`, `style.css?v=9`.
 
 ## How the code is laid out
 
