@@ -174,8 +174,9 @@
       try {
         const words = withStyle(q || search.occasion.join(' '));
         if (words !== q) search.style_words = words;
-        const live = await Trendie.shopSearch({ q: words, cats: search.cats, budget: search.budget || me?.budget, dept: me?.dept, where });
-        search.live = live.items; search.live_q = live.q;
+        const live = await Trendie.shopSearch({ q: words, cats: search.cats, budget: search.budget || me?.budget, dept: me?.dept, where,
+          saved: (Trendie.local('saved:' + me?.id) || []).map(x => x.name).filter(Boolean).slice(-25) });
+        search.live = live.items; search.live_q = live.q; search.ranked = !!live.ranked;
       } catch (err) { search.live = null; search.live_error = err.message; }
       await Trendie.saveProfile({ last_search: search });
       clearInterval(t); $('bar').style.width = '100%';
