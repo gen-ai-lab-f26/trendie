@@ -210,3 +210,6 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--hot); outli
 .sortbox { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
 .sortbox select { width: auto; padding: 4px 6px; font-size: 14px; }
 .banner .btn { margin-left: 8px; padding: 4px 10px; font-size: 14px; }
+
+/* Find outfits: style DNA reading in the background */
+.dna-note { background: #fde4ef; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; margin: 0 0 14px; }

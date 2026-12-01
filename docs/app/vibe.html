@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="win98.css?v=3">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
   .box { max-width: 760px; margin: 0 auto; }
   textarea#q { font-size: 18px; min-height: 120px; }
@@ -28,6 +28,7 @@
   <p class="sub" id="sub">Tell us what you're going for. We'll find it in stores near you.</p>
 
   <form class="card box" id="f" data-title="Find: Outfits" data-icon="search" novalidate>
+    <p class="dna-note" id="dnaNote" role="status" hidden></p>
     <label for="q">What are you going for?</label>
     <textarea id="q" placeholder="describe the fit you want"></textarea>
 
@@ -142,9 +143,26 @@
   Trendie.bindLogout();
   ['occ', 'cats', 'where'].forEach(id => Trendie.chips($(id), false));
 
+  // No style DNA yet (new accounts skip that step when they confirm their email first)?
+  // Read their Pinterest now, in the background, while they type. Saved once, then every search uses it.
+  let dnaJob = null;
+  function readDnaInBackground() {
+    if (me.style_dna || !((me.pins || []).length || me.board)) return;
+    $('dnaNote').hidden = false;
+    $('dnaNote').textContent = '✨ Reading your Pinterest so your picks match your style (about 10–20 seconds). Start typing, we\'ll wait for it.';
+    dnaJob = Trendie.readTaste().then(dna => {
+      me.style_dna = dna;
+      if (dna?.aesthetics?.length) $('sub').textContent = `Shopping near ${me.hood} for your ${dna.aesthetics.slice(0, 2).join(' + ')} vibe. What are you going for?`;
+      $('dnaNote').innerHTML = `✨ Style DNA ready${dna?.aesthetics?.length ? ': <b>' + dna.aesthetics.slice(0, 2).map(a => String(a).replace(/[<>&]/g, '')).join(' + ') + '</b>' : ''}. Your searches use it now. <a href="taste.html">See it</a>`;
+    }).catch(() => {
+      $('dnaNote').innerHTML = 'Couldn\'t read your Pinterest right now. You can still search, or <a href="taste.html">try again on Style DNA</a>.';
+    }).finally(() => { dnaJob = null; });
+  }
+
   Trendie.requireProfile().then(p => {
     if (!p) return;
     me = p;
+    readDnaInBackground();
     pickExample();
     $('budget').value = me.budget || '';
     const dna = me.style_dna;
@@ -169,16 +187,18 @@
     // the bar creeps toward 95% while the live search runs (a few seconds), then fills
     // say what's happening while it works (stores, then ranking), so the wait never feels stuck
     const msgs = [[0, 'Flipping through the racks…'], [where.includes('in-person') ? 2500 : 99999, 'Checking stores near you…'], [5000, 'Checking online shops…'], [8000, 'Ranking picks by your taste…'], [14000, 'Almost there…']];
-    const t0 = Date.now();
+    let t0 = Date.now(), waiting = false;
     let w = 8; const t = setInterval(() => {
       w += (95 - w) * 0.08; $('bar').style.width = w + '%';
-      const el = Date.now() - t0; const m = msgs.filter(([ms]) => el >= ms).pop(); if (m && $('loadMsg').textContent !== m[1]) $('loadMsg').textContent = m[1];
+      if (waiting) return; const el = Date.now() - t0; const m = msgs.filter(([ms]) => el >= ms).pop(); if (m && $('loadMsg').textContent !== m[1]) $('loadMsg').textContent = m[1];
     }, 200);
     const search = {
       q, occasion: Trendie.picked($('occ')), cats: Trendie.picked($('cats')),
       budget: Number($('budget').value) || null, where, at: new Date().toISOString()
     };
     try {
+      // style DNA still reading? wait for it (up to 25 sec) so this search already uses your taste
+      if (dnaJob) { waiting = true; $('loadMsg').textContent = 'Finishing your style DNA…'; await Promise.race([dnaJob, new Promise(r => setTimeout(r, 25000))]); waiting = false; t0 = Date.now(); }
       // real products (1 SerpApi search, or 2 when both in person + online are on). If it fails we still go on and show the sample picks.
       try {
         const words = withStyle(q || search.occasion.join(' '));
