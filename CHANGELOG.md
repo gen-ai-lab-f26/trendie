@@ -91,6 +91,39 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
   - Logged-out pages (home, log in, reset) keep the plain taskbar.
   - `closet.html` (Lia's page) doesn't load ui.js, so it has no taskbar. Lia: if you want it there, add `win98.css`/`style.css?v=5` + `ui.js?v=5` and the page joins in automatically.
   - Cache tags bumped: `ui.js?v=5`, `style.css?v=5` on all pages.
+- **Saved ♥ now lives on your account** (`profiles.saved`, new column). Pages still read the browser copy, but store.js keeps it in sync, so Lia's pages didn't need changes.
+  - Every save or unsave is also pushed to your profile.
+  - On login, the account copy wins. The first time, an existing browser rack gets uploaded (`saved` null = never synced).
+- **My fits (saved outfits)**: new page `fits.html` + `profiles.outfits` column.
+  - "💾 Save this fit" is on the receipt (results, when 2+ pieces are in your bag) and on the cart page. It names the outfit and saves your bag's pieces.
+  - My fits shows a polaroid per outfit (photo collage, pieces, total) with "Put in my bag" and Delete.
+  - Added a My fits taskbar button with a count, and a Start menu entry.
+- **Live store stock in your size** (new edge function `stock-check`, deployed; JWT verify off like the others). Each live pick has "📦 Live stock in my size".
+  - Uses SerpApi's Google Immersive Product API with the `token` shop-search now saves on each pick. That's 1 search per check, only when tapped.
+  - Shows the stores carrying it ("near you" first), price and stock notes, and whether YOUR size is available. The size is picked by what the piece is (shoe → shoe size, jeans/skirt/pants → waist/bottom, else top).
+  - Flags men's/women's mismatches. It tells the truth about the limits: size availability is per product, not per store.
+  - Tests in `tests/stock-check.test.ts` (14 passing total).
+- Start menu: removed the "Live store stock (wip)" placeholder since it's real now. **Avatar try-on stays: Lia is building it.**
+- **Closet-doors page retired** (Chris's call: it did the same job as Find outfits). `closet.html` is now an instant redirect to `vibe.html` so old links work; Lia's original is in git history. Login, sign-up, reset and style-DNA now go straight to Find outfits. The logged-in home has one button, "Find outfits, <name> →". The desktop icons are now Saved ♥ / Find outfits / Shopping Bag. "My closet" is off the taskbar and Start menu.
+- **Page titles no longer run into the window under them** (Pacifico's tails): more line height and space below `h1.script` on every page.
+- **Database:** ran in the Supabase SQL editor (also in `supabase/schema.sql`): `alter table public.profiles add column if not exists saved jsonb;` and `... outfits jsonb default '[]'`.
+- **Product Page** (`docs/index.md` + `docs/_layouts/default.html`) is written and styled like the app: teal desktop, Pacifico title, every section a Win98 window, the live app embedded as the demo.
+  - Content is from INTENT.md, this changelog and real results only. Anything not tested yet is marked ⏳: outside testers, the check results, real Claude cost and the demo video. **Fill those after the Dec 2–7 tests.**
+- Cache tags: `store.js?v=7`, `ui.js?v=6`.
+- **Everything from the Start menu is now flat on the taskbar** (Chris: easier to navigate). The order is: Home · Find outfits · My picks · Saved · My fits · Bag · Style DNA · Edit profile · Avatar try-on (greyed out, under construction, for Lia) · Log out.
+  - Below 1180px wide, the buttons show icons only, plus the label of the page you're on. Phones also hide Home and the greyed try-on so the rest fit; the row scrolls sideways if needed.
+  - The Start menu still works too. Log out on the taskbar has its own exit icon.
+- **Favicon:** the browser tab icon is now Trendie's pink script **T** (the real Pacifico "T" outline with the logo's dark shadow). It's in `docs/app/favicon.svg` plus a 64px `favicon.png` fallback, added to every app page and the Product Page.
+- Cache tags: `ui.js?v=7`, `style.css?v=6`.
+- **Style DNA is editable by you** (Style DNA page → "✏️ Edit my DNA"). You can remove any vibe, color, key piece, keyword, shape, fabric or store type, or type your own to add it.
+  - Empty groups show up in edit mode so you can fill them. "Keywords we search with" (`search_keywords`) and "Not you (never show)" (`avoid`) are editable too.
+  - Every change saves to `profiles.style_dna` right away ("Saved ✓") and marks `meta.edited_by_you`. Searches, AI ranking and stock checks all use the edited DNA.
+  - "Read it again" warns that it will replace your edits.
+- **No more Start menu** (Chris: the flat taskbar replaced it). The Start button and menu are gone everywhere.
+  - Logged-out pages show a short row: Trendie (home) · Log in · Make my closet.
+  - Once you're logged in, every page (home included) shows the full row. The home button is labeled **Trendie** instead of "Home".
+- **Home page desktop icons removed** (Saved / Find outfits / Shopping Bag): the taskbar replaced them.
+- Cache tags: `ui.js?v=8`, `style.css?v=7`.
 
 ## How the code is laid out
 
@@ -122,8 +155,8 @@ Last updated: Tue Dec 1, 2026, ~1:45 PM ET, by Chris (written with Claude). Earl
 ## Open items / decisions
 
 1. **Test end to end on the live site:** a real Pinterest board (public, and also a `pin.it` link), then a live search → real photos → add to bag → cart shows photos.
-2. **Turn off "Confirm email"** in Supabase before the demo? (Otherwise new demo signups can't log in.)
-3. **Product Page** (`docs/index.md`) is still the template. Fill it from `INTENT.md` + `TEST_LOG.md` only.
+2. **Turn off "Confirm email"** in Supabase before the demo (Authentication → Sign In / Providers → Email → Confirm email off → Save). Otherwise new demo signups can't log in.
+3. **Product Page** (`docs/index.md`) is drafted (Dec 1). Fill in the ⏳ parts (testers, checks, Claude cost, video link) from TEST_LOG once tests run.
 4. **Test Save ♥ on the live site** with a real login (picks → Save two → Saved ♥ page).
 4b. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
 5. **TEST_LOG §4 "real failure":** the "0/3 checks failed" on Nov 30 ~11:36 AM was **not a bug**. Those were GitHub Pages builds *cancelled* because 3 commits landed within 40 seconds, and the next build succeeded. A real failure we fixed: catalog word matching treated "for" as matching "platform" and "mini" as matching "minimal". The fix was a stop-word list plus whole-word/plural matching (prefix match only for 5+ letter words), checked by re-running the same search.
