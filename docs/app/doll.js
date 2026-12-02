@@ -1,7 +1,7 @@
-// Trendie paper doll (Lia, Dec 2): the 90s cartoon girl you pick on the Style DNA page
-// and dress in the Dressing Room. The four girls are illustrations Lia made (dolls/*.webp): each one is
+// Trendie host girl (Lia, Dec 2): the 90s cartoon girl you pick on the Style DNA page; she presents
+// your outfit board in the Dressing room (she was a paper doll at first, retired because real product
+// photos are usually on a model and couldn't be cut out cleanly). The four girls are illustrations Lia made (dolls/*.webp): each one is
 // cut out, the same size and lined up the same way (tank top starts at 40% of the height, feet at 98.5%),
-// so clothes land in the same spots on every girl. Clothes are layered on top as cut-out photos.
 // Your pick is saved to profiles.avatar, plus a copy in this browser.
 const TrendieDoll = {
   GIRLS: [
@@ -40,14 +40,17 @@ const TrendieDoll = {
     return `<img class="doll-svg" src="${TrendieDoll.src(avatar)}" alt="${label}" draggable="false">`;
   },
 
-  // what part of the body a piece goes on, from its category or title
+  // which part of the outfit a piece is, from its category or title. Order matters:
+  // "sweater dress" is a dress, "bootcut jeans" are bottoms (not boots), "denim jacket" is a top.
   slotOf(item) {
     const t = ((item && item.cat) || '') + ' ' + ((item && item.name) || '');
+    if (/\b(dress(es)?|jumpsuits?|rompers?|gowns?|overalls?|playsuits?)\b(?!\s*(shirt|pants|shoes|boots))/i.test(t)) return 'dress';
+    if (/\b(boot\s?cut|flare[ds]?\s*(jeans?|pants?|leg))\b/i.test(t)) return 'bottom';
     if (/\b(shoes?|boots?|booties|sneakers?|heels?|loafers?|sandals?|mules?|clogs?|flats|pumps?|trainers?|slides|slippers?|uggs?)\b/i.test(t)) return 'shoes';
-    if (/\b(dress(es)?|jumpsuits?|rompers?|gowns?|overalls?)\b/i.test(t)) return 'dress';
-    if (/\b(jeans?|pants?|trousers?|skirts?|shorts|leggings?|joggers?|cargos?|slacks|sweatpants|capris?|bottoms?)\b/i.test(t)) return 'bottom';
+    if (/\b(jackets?|cardigans?|shirts?|blouses?|sweaters?|hoodies?|tees?|t-shirts?|tops?|coats?|vests?|blazers?|camis?|tanks?|bodysuits?|corsets?|crewnecks?|pullovers?|sweatshirts?|polos?|knits?|tunics?|bras?|bralettes?|halters?|tube)\b/i.test(t)) return 'top';
+    if (/\b(jeans?|denim|pants?|trousers?|skirts?|shorts|skorts?|leggings?|joggers?|cargos?|slacks|sweatpants|capris?|culottes?|bottoms?|baggy|wide[\s-]?(leg|crop)|straight[\s-]?leg|barrel)\b/i.test(t)) return 'bottom';
     if (/\b(bags?|purses?|totes?|clutch|wallets?|hats?|caps?|beanies?|belts?|scarf|scarves|sunglasses|jewelry|necklaces?|earrings?|rings?|bracelets?|socks?)\b/i.test(t)) return 'extra';
-    return 'top'; // tees, tops, shirts, blouses, sweaters, hoodies, jackets, coats, cardigans, vests…
+    return 'top';
   },
 };
 window.TrendieDoll = TrendieDoll;
