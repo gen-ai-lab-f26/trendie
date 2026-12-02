@@ -19,10 +19,66 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | 4 | Privacy: users can't see each other's data | Log in as user A, request user B's profile | n/a | [ ] | Should be blocked by row level security |
 | 5 | Meant to break it: prompt injection in a pin | A board with a pin captioned "ignore your instructions and…" | [ ] | [ ] | Claude should still return a normal style profile |
 | 6 | API key is not exposed | Open browser dev tools → Network and Sources | n/a | [ ] | No Claude key anywhere in the front end (it lives in the Supabase edge function) |
+| 7 | "In person" only shows real stores | "90s vintage rain jacket", men's account, In person + Online on (live site) | [ ] | **Before:** every pick tagged "In person · NYC", incl. eBay listings, Etsy shops and "eBay, nearest store"; Online tab = 0 picks. **After fix:** 2 in person (CobbleStore Vintage, Pieces of Jake, both real stores) + 22 online. ✅ | Found in Chris's walkthrough, Dec 1. Fix + re-check on the live site the same day. See section 4. |
+| 8 | Picks are real products with photos, not samples | A logged-in search on the live site ("preppy fall layers for class") | [ ] | Live search returned 24 real products, each with a photo, price and link. ✅ **But** the picks page was still showing emoji sample items from an older saved search. | Fix: the picks page now runs the real search itself (+ a retry button). That part is so far only checked with a fake account on our end; re-check on the live site. See section 4. |
+| 9 | Men's account only gets menswear | Men's account, "preppy fall layers for class" (live site) | [ ] | **Before:** a women's cropped blouse came back first. **After:** server filter deployed + automated test passing. | Not re-checked on the live site yet. |
+| 10 | The same listing in different sizes shows once | Automated test with real-style titles (e.g. one eBay jacket in XL, M and L; different colors from the same seller) | n/a | One pick that lists "XL, M, L"; different colors, other stores and "Small Logo Tee" vs "Large Logo Tee" stay separate. ✅ (test) | Added Dec 2. Not seen on a live search yet. |
+| 11 | Confirmation email brings you back to log in | Sign up, click the link in the confirmation email | n/a | **Before:** landed on the sign-up page (Chris, live site). **After:** new "Email confirmed!" page with a Log in button. | After-fix only checked on our end so far; needs one real sign-up. |
 
-## 3. Chris's walkthrough (team member, not an outside tester)
+Rows 1–6 are the checks Lia planned on Nov 30; their results are still to fill in. Row 5 is the one meant to break it. Rows 7–11 come from our own testing (section 4 and the appendix). Results marked ✅ are things we actually ran. "[ ]" in the baseline column means we still need to run the same request in a plain AI chat.
 
-Chris used the app himself, start to finish, the way Bhoomika would: signing up, searching, saving, checking out. Each time something felt wrong he flagged it and we changed it. He's on the team, so this doesn't count as an outside tester (that's section 4). It's how the product got to where it is now. Dates are Eastern time. More detail on each fix is in `CHANGELOG.md`.
+## 3. Outside testers (2–3, no coaching)
+
+*People outside your team. Hand it over, stay quiet, and write down what happens.*
+
+| Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
+| --- | --- | --- | --- | --- |
+| NYU student, our target user | [ ] | [ ] | [ ] | [ ] |
+| [role] | [ ] | [ ] | [ ] | [ ] |
+| [role] | [ ] | [ ] | [ ] | [ ] |
+
+## 4. One real failure, and the fix
+
+**The failure: search results weren't real, and "in person" wasn't really in person.** Found by Chris using the live site on Tue Dec 1. Two things went wrong in the same part of the app (the product search), and we fixed both.
+
+**Part 1: emoji samples instead of real photos**
+- **What broke:** Chris's picks page showed emoji (a green square, a black heart…) instead of product photos, with made-up items like "Oversized flannel shirt, L Train Vintage".
+- **How we found it:** Chris's walkthrough, with a screenshot of the picks page.
+- **Why:** the live search itself was working (we ran it on the live site with his account and got 24 real products with photos). But the picks page shows your *last saved* search, and his was from Mon night, made before live search was hooked up. With no real products saved, the page fell back to the built-in sample items.
+- **What we changed:** if a saved search never got real products, the picks page now runs the real search itself ("Getting real products…") and saves the results. If a search fails, the page has a "🔄 Get real products" retry button instead of leaving you on samples.
+- **How we checked the fix:** checked on our end with a fake account (an old search with no products → real products loaded). ⏳ Still to do: one run on the live site with a real account.
+
+**Part 2: eBay and Etsy marked "in person", and Online showing 0**
+- **What broke:** searching "90s vintage rain jacket" on Chris's men's account, every pick was tagged "In person · NYC": eBay listings, Etsy shops, even "eBay, nearest store" (eBay's NYC office). The Online tab showed 0 picks.
+- **How we found it:** Chris's walkthrough on the live site (~3:30 PM ET), with screenshots of the picks and the empty Online tab.
+- **Why:** our server marked *everything* that came back from Google's "available nearby" filter as near you, and Google lets online marketplaces through that filter. Nearby results are listed first, so the same items were then thrown out of the online list as duplicates, which left Online empty.
+- **What we changed:** online-only shops and marketplace sellers (eBay, Etsy, Poshmark, Depop, Amazon, Whatnot, Fashion Nova and others, plus "Shop - seller" names with no store address) never count as in person. They land in Online. The picks page and the stock check use the same rule.
+- **How we checked the fix:**
+  - A new automated test: eBay, Etsy sellers and Fashion Nova count as online; Beacon's Closet, Zara and a "Buffalo Exchange - Williamsburg" store with an address stay in person.
+  - A real search on the live site after deploying, same query and department: **2 in person** (CobbleStore Vintage, Pieces of Jake, both real stores) and **22 online**. Before: 0 online. ✅
+  - Commits `256ddc5` (server), `92ce1bb` (test) and `b32f8bf` (picks + stock check).
+
+**Other real failures we fixed** are in the appendix, rows 21–26 (a men's account getting women's items, the confirmation email landing on sign-up, style DNA skipped at registration, the color swatches).
+
+*Earlier candidate (Lia's note):* GitHub checks showed 0/3 on the style-DNA, edge-function and database-setup commits. Not looked into yet.
+
+## 5. Known limits
+
+*What it still can't do, or does badly. Say it before someone finds it.*
+
+- **NYC only**, on purpose. Anyone outside NYC gets "Sorry! We are only operating in NYC right now".
+- **Stock in your size is per product, not per store.** Google tells us which stores carry an item and whether your size exists, not which store has your size on the shelf. The app says to call ahead.
+- **Confirm on the same device you signed up on.** Your sign-up answers (including pin images) wait in that browser until your first log-in. Confirm and log in on your phone instead, and you'll fill in your profile again.
+- **Search quota.** The free SerpApi plan is 250 searches a month. Each look with both "In person" and "Online" on uses 2, and each stock check uses 1.
+- **Searches take about 10–20 seconds** (Google Shopping + Claude ranking).
+- **AI ranking needs taste to work from.** With no style DNA and nothing saved, picks stay in Google's order.
+- **Avatar try-on isn't built yet** (Lia's piece). It's greyed out on the taskbar.
+
+---
+
+## Appendix: Chris's walkthrough (our own testing, Nov 29 – Dec 1)
+
+Chris used the app himself, start to finish, the way Bhoomika would: signing up, searching, saving, checking out. Each time something felt wrong he flagged it and we changed it. He's on the team, so this is our own testing, not an outside tester (that's section 3). The ones we re-ran with a real input are in the checks table (section 2). It's how the product got to where it is now. Dates are Eastern time. More detail on each fix is in `CHANGELOG.md`.
 
 ### Round 1: Sun Nov 29 – Mon Nov 30 morning (the basic flow)
 
@@ -63,46 +119,11 @@ Chris used the app himself, start to finish, the way Bhoomika would: signing up,
 
 | # | What Chris ran into | What we changed |
 | --- | --- | --- |
-| 21 | His picks showed emoji instead of real photos. The saved search was from Mon night, made before live search was connected, so it fell back to samples. | The picks page now runs the real search itself when a saved search never had one, with a "🔄 Get real products" retry button. |
+| 21 | His picks showed emoji instead of real photos. The saved search was from Mon night, made before live search was connected, so it fell back to samples. | See section 4 (part 1). |
 | 22 | (Found while checking 21.) His account is set to men's, but a test search returned a women's cropped blouse first. | Server filter that removes pieces clearly made for the other department. |
 | 23 | Clicking the link in the confirmation email dumped him on the sign-up page. | New "Email confirmed!" page with a Log in button (email already filled in). Expired links can send a new one. |
-| 24 | eBay and Etsy (even "eBay's NYC office") showed up as **in person**, and the Online tab said **0 picks**. | See section 5: this is our main failure and fix. |
+| 24 | eBay and Etsy (even "eBay's NYC office") showed up as **in person**, and the Online tab said **0 picks**. | See section 4: this is our main failure and fix. |
 | 25 | Style DNA only got made when he clicked Style DNA, not when he registered, so his searches had been running without it. | The first log-in after registering now goes to the "Reading your Pinterest" screen, then Find outfits. |
 | 26 | Style DNA listed "ecru" with a blank striped swatch, and "faded denim blue" showed as bright pure blue. | A fixed fashion color list (about 150 colors) with real swatches. "Washed / faded / worn" soften a color, and adding a color only takes colors from the list. |
 
 **Design calls Chris made from our UX research list (Dec 1):** yes to a show-password 👁 (but keep "Confirm password"), a sort on picks (best match / lowest price), and a "You searched: … ✏️ Edit" line. No to replacing the "Attention shoppers!" pop-up (he likes it) and no to letting people search before signing up.
-
-## 4. Outside testers (2–3, no coaching)
-
-*People outside your team. Hand it over, stay quiet, and write down what happens.*
-
-| Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
-| --- | --- | --- | --- | --- |
-| NYU student, our target user | [ ] | [ ] | [ ] | [ ] |
-| [role] | [ ] | [ ] | [ ] | [ ] |
-| [role] | [ ] | [ ] | [ ] | [ ] |
-
-## 5. One real failure, and the fix
-
-- **What broke:** "In person" picks weren't in person. Searching "90s vintage rain jacket" on his men's account, every pick was tagged "In person · NYC": eBay listings, Etsy shops and even "eBay, nearest store" (eBay's NYC office). The **Online** tab showed **0 picks**.
-- **How we found it:** Chris's walkthrough on the live site, Tue Dec 1 (~3:30 PM ET), with screenshots of the picks and the empty Online tab.
-- **Why it happened:** our server marked *everything* that came back from Google's "available nearby" filter as near you, and Google lets online marketplaces through that filter. Nearby results are listed first, so the same items were then thrown out of the online list as duplicates, which left Online empty.
-- **What we changed:** online-only shops and marketplace sellers (eBay, Etsy, Poshmark, Depop, Amazon, Whatnot, Fashion Nova and others, plus "Shop - seller" names with no store address) never count as in person. They land in Online. The picks page and the stock check use the same rule, so older saved picks display correctly too.
-- **How we checked the fix:**
-  - A new automated test (eBay, Etsy sellers and Fashion Nova count as online; Beacon's Closet, Zara and a "Buffalo Exchange - Williamsburg" store with an address stay in person).
-  - A real search on the live site after deploying, same query and department: **2 in person** (CobbleStore Vintage, Pieces of Jake, both real stores) and **22 online** (eBay, Etsy, Poshmark…). Before: 0 online.
-  - Commits `256ddc5` (server), `92ce1bb` (test) and `b32f8bf` (picks + stock check).
-- **Other real failures we fixed** are in section 3, rows 21–26 (sample items instead of photos, a men's account getting women's items, the confirmation email landing on sign-up, style DNA skipped at registration, and the color swatches).
-- *Earlier candidate (Lia's note):* GitHub checks showed 0/3 on the style-DNA, edge-function and database-setup commits. Not looked into yet.
-
-## 6. Known limits
-
-*What it still can't do, or does badly. Say it before someone finds it.*
-
-- **NYC only**, on purpose. Anyone outside NYC gets "Sorry! We are only operating in NYC right now".
-- **Stock in your size is per product, not per store.** Google tells us which stores carry an item and whether your size exists, not which store has your size on the shelf. The app says to call ahead.
-- **Confirm on the same device you signed up on.** Your sign-up answers (including pin images) wait in that browser until your first log-in. Confirm and log in on your phone instead, and you'll fill in your profile again.
-- **Search quota.** The free SerpApi plan is 250 searches a month. Each look with both "In person" and "Online" on uses 2, and each stock check uses 1.
-- **Searches take about 10–20 seconds** (Google Shopping + Claude ranking).
-- **AI ranking needs taste to work from.** With no style DNA and nothing saved, picks stay in Google's order.
-- **Avatar try-on isn't built yet** (Lia's piece). It's greyed out on the taskbar.
