@@ -48,6 +48,16 @@
   .group.empty-g { display: none; }
   .editing .group.empty-g { display: block; }
   .meta { font-size: 12px; color: #6b4b57; text-align: center; margin-top: 14px; }
+  /* character picker (Lia, Dec 2) */
+  .char-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  .char-preview { width: 150px; aspect-ratio: 200 / 440; flex: none; background: #fffdf8; border: 2px solid var(--ink); }
+  .char-preview svg { width: 100%; height: 100%; display: block; }
+  .char-opts { flex: 1 1 260px; min-width: 0; }
+  .char-lbl { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 6px; }
+  .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch-row button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; }
+  .swatch-row button[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--hot); }
+  .char-msg { font-size: 13px; color: var(--muted); min-height: 1.2em; margin: 12px 0; }
 </style>
 </head>
 <body>
@@ -89,6 +99,23 @@
     </div>
   </section>
 
+  <section class="card box" id="character" data-title="Pick your character" data-icon="dress" hidden>
+    <div class="char-row">
+      <div class="char-preview" id="charPreview"></div>
+      <div class="char-opts">
+        <p class="hint" style="margin-bottom:12px">This is the paper doll you dress in the <a href="dressing.html">Dressing room</a>.</p>
+        <span class="char-lbl">Girl</span>
+        <div class="chips" id="charGirls"></div>
+        <span class="char-lbl">Skin</span>
+        <div class="swatch-row" id="charSkins"></div>
+        <span class="char-lbl">Hair</span>
+        <div class="swatch-row" id="charHairs"></div>
+        <p class="char-msg" id="charMsg" aria-live="polite"></p>
+        <a class="btn" href="dressing.html">Go to my dressing room →</a>
+      </div>
+    </div>
+  </section>
+
   <section class="card box" id="fail" data-title="Trendie" data-icon="hanger" hidden>
     <h2>Hmm, that didn't work 😩</h2>
     <p class="hint" id="failMsg"></p>
@@ -105,6 +132,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
 <script src="ui.js?v=10"></script>
+<script src="doll.js?v=1"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -265,6 +293,36 @@
     $('retry').onclick = () => run(p);
     $('noteRetry').onclick = () => run(p);
     $('noteOk').onclick = () => { $('note').hidden = true; };
+  });
+}
+</script>
+<script>
+// Pick your character (Lia, Dec 2): saved to your account when profiles.avatar exists, and to this browser either way
+{
+  const $ = (id) => document.getElementById(id);
+  let me = null, av = null;
+  function draw() {
+    $('charPreview').innerHTML = TrendieDoll.svg(av, { label: 'Your character' });
+    $('charGirls').innerHTML = TrendieDoll.GIRLS.map(g => `<button type="button" class="chip" data-girl="${g.id}" aria-pressed="${av.girl === g.id}">${g.name}</button>`).join('');
+    const sw = (list, kind) => list.map(([c, n]) => `<button type="button" data-${kind}="${c}" style="background:${c}" aria-label="${n} ${kind}" aria-pressed="${av[kind] === c}"></button>`).join('');
+    $('charSkins').innerHTML = sw(TrendieDoll.SKINS, 'skin');
+    $('charHairs').innerHTML = sw(TrendieDoll.HAIRS, 'hair');
+  }
+  $('character').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-girl],[data-skin],[data-hair]'); if (!b || !me) return;
+    if (b.dataset.girl) av.girl = b.dataset.girl;
+    if (b.dataset.skin) av.skin = b.dataset.skin;
+    if (b.dataset.hair) av.hair = b.dataset.hair;
+    draw(); TrendieUI.Sound.pop(); TrendieUI.pet();
+    $('charMsg').textContent = 'Saving…';
+    const r = await TrendieDoll.save(me, av);
+    $('charMsg').textContent = r.synced ? 'Saved ✓' : 'Saved on this device ✓';
+  });
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    me = p; av = TrendieDoll.load(p);
+    draw(); $('character').hidden = false;
+    if (location.hash === '#character') setTimeout(() => $('character').scrollIntoView({ block: 'start' }), 300);
   });
 }
 </script>
