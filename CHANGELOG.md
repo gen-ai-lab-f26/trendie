@@ -183,7 +183,6 @@ Last updated: Wed Dec 2, 2026, ~11:30 AM ET, by Chris (written with Claude). Ear
   - The card says "Same piece, sizes listed: XL, M, L" (`results.html`).
   - Deployed (sha `3d2a6d48`). New test (17 passing). Not seen on a live search yet.
 - Not done (Chris undecided): reusing recent searches to save SerpApi quota.
-- Push note: GitHub's file upload got stuck on "Processing your files…" this morning, so these were pushed through GitHub's in-browser editor instead. One commit (`2bc50ed`) briefly had the old `shop-search/index.ts` pasted after the new one; `986e27d` fixed it right after. The file on GitHub now matches what's deployed on Supabase exactly (sha `3d2a6d48`).
 
 ## How the code is laid out
 
