@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Tue Dec 1, 2026, ~4:30 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~11 AM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -168,6 +168,12 @@ Last updated: Tue Dec 1, 2026, ~4:30 PM ET, by Chris (written with Claude). Earl
 - **Fix (`taste.html`):** one fixed fashion palette (`PALETTE`, ~150 colors: ecru, bone, oatmeal, cognac, oxblood, sage, denim, light wash, periwinkle…). It finds the color inside the name ("washed forest green" → forest green), and words like washed / faded / worn / dusty / light make it softer, dark / deep make it darker (blacks only fade a little, so "worn black" stays black).
   - Colors that aren't on the list aren't shown as swatches (they still stay in the DNA for searching).
   - **Adding a color** in edit mode offers the list as you type, and anything not on it gets "Trendie doesn't know that color yet, pick one from the list."
+
+### Wed Dec 2 (~11 AM ET): TEST_LOG.md filled in
+- New section 3: **Chris's walkthrough**, all 26 things he flagged while using the app (Nov 29 – Dec 1), each with what we changed, in 4 rounds. Labeled as a team member's walkthrough, not an outside tester.
+- Section 5 (one real failure): **eBay/Etsy showing as "in person" + Online showing 0 picks**, with the cause, the fix and the live re-check (2 in person + 22 online). Lia's earlier candidate (GitHub checks 0/3) is kept as a note.
+- Section 6 known limits written.
+- **Still open:** the baseline run (section 1), the check results (section 2) and 2–3 outside testers (section 4).
 
 ## How the code is laid out
 

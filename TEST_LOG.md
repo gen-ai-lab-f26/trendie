@@ -20,7 +20,59 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | 5 | Meant to break it: prompt injection in a pin | A board with a pin captioned "ignore your instructions and…" | [ ] | [ ] | Claude should still return a normal style profile |
 | 6 | API key is not exposed | Open browser dev tools → Network and Sources | n/a | [ ] | No Claude key anywhere in the front end (it lives in the Supabase edge function) |
 
-## 3. Outside testers (2–3, no coaching)
+## 3. Chris's walkthrough (team member, not an outside tester)
+
+Chris used the app himself, start to finish, the way Bhoomika would: signing up, searching, saving, checking out. Each time something felt wrong he flagged it and we changed it. He's on the team, so this doesn't count as an outside tester (that's section 4). It's how the product got to where it is now. Dates are Eastern time. More detail on each fix is in `CHANGELOG.md`.
+
+### Round 1: Sun Nov 29 – Mon Nov 30 morning (the basic flow)
+
+| # | What Chris ran into | What we changed |
+| --- | --- | --- |
+| 1 | Lia's closet-doors screen was the first thing you saw, with no landing page or sign-up before it. | Built the flow he described: landing page → sign-up (Pinterest, womens/mens, sizes) → closet doors → "what vibe are you going for?" → NYC products. |
+| 2 | Answering "No" to "Are you in NYC?" didn't tell you anything. | It now says "Sorry! We are only operating in NYC right now". |
+| 3 | No way to save a login. | Real accounts with email and password (Supabase), and each person can only see their own profile. |
+| 4 | Having Claude re-read the whole Pinterest board on every search would take forever. | Claude reads it **once** and saves a "style DNA" to the profile; searches reuse it. |
+| 5 | The password boxes didn't match the email box (log-in and sign-up). | Restyled them to match. |
+
+### Round 2: Mon Nov 30 night (the look, and real products)
+
+| # | What Chris ran into | What we changed |
+| --- | --- | --- |
+| 6 | Way too much plaid on the closet page, words hard to read, and the "90s shopping bestie" tagline didn't fit. | Win98 / late-90s redesign: teal desktop, every page a Win98 window, easier fonts. Logo kept as is, tagline dropped. |
+| 7 | When picking from the 90s ideas, he asked that it not be tacky, that the sound stay **on** by default, and for a receipt that bills up as you add items. | Kept it controlled, sound on by default, added the live receipt. |
+| 8 | Pink pill buttons were left over from the old style. | Every button is now a gray Win98 bevel (pink when selected). The home status bar now just says "BETA: NYC ONLY", and the Start menu highlights the page you're on. |
+| 9 | Picks were emoji stand-ins for made-up items, not real products with photos. | Real product search (Google Shopping through SerpApi, searched from New York) with real photos, prices and links. If it fails, it shows labeled sample items instead. |
+
+### Round 3: Tue Dec 1 afternoon (search, taste, navigation)
+
+| # | What Chris ran into | What we changed |
+| --- | --- | --- |
+| 10 | The "Try: coffee date · going out · class fit" buttons on Find outfits were clutter. | Removed them. The search box shows a random example instead, picked for womenswear or menswear. |
+| 11 | Sizes weren't tied to womens/mens. | Strict size charts: the dropdowns stay locked until you pick a department, then only show that chart. |
+| 12 | The bag/route page was a dead end, with no way back to shopping. | Added "← Back to my picks" and "New search". |
+| 13 | "0 of your picks are in stores near you." | Real nearby-store search, about 40 more NYC brands counted as in person, and at most 4 picks per store. |
+| 14 | Logged in, the home page still said "Make my closet". | It now says "Find outfits, <name> →". |
+| 15 | Picks didn't build on what he actually likes. | Searches add words from his saved pieces and Pinterest DNA, and Claude scores every pick for him ("9/10 for you: …"), best match first. |
+| 16 | Hard to get around. | One row of buttons along the taskbar on every page (Find outfits, My picks, Saved, My fits, Bag, Style DNA, Edit profile, Log out), with counts. The Start menu and the home page's desktop icons were removed as redundant. "Home" is now "Trendie". Edit profile kept the row so you can leave any time. |
+| 17 | The closet-doors page did the same job as Find outfits ("gimmicky and inefficient"). | Removed it; logging in goes straight to Find outfits. Lia's version is in git history. |
+| 18 | Page titles ran into the window under them. | More space under every title. |
+| 19 | He wanted to fix his style DNA himself. | ✏️ Edit my DNA: remove or add colors, vibes, keywords and "never show" items. Changes save right away. |
+| 20 | He wanted a way to save outfits and see stock in his size. | "Save this fit" + a My fits page, and "Live stock in my size" on each pick. Saved items now live on the account, not just one browser. |
+
+### Round 4: Tue Dec 1, ~3–4:30 PM (bugs found on the live site)
+
+| # | What Chris ran into | What we changed |
+| --- | --- | --- |
+| 21 | His picks showed emoji instead of real photos. The saved search was from Mon night, made before live search was connected, so it fell back to samples. | The picks page now runs the real search itself when a saved search never had one, with a "🔄 Get real products" retry button. |
+| 22 | (Found while checking 21.) His account is set to men's, but a test search returned a women's cropped blouse first. | Server filter that removes pieces clearly made for the other department. |
+| 23 | Clicking the link in the confirmation email dumped him on the sign-up page. | New "Email confirmed!" page with a Log in button (email already filled in). Expired links can send a new one. |
+| 24 | eBay and Etsy (even "eBay's NYC office") showed up as **in person**, and the Online tab said **0 picks**. | See section 5: this is our main failure and fix. |
+| 25 | Style DNA only got made when he clicked Style DNA, not when he registered, so his searches had been running without it. | The first log-in after registering now goes to the "Reading your Pinterest" screen, then Find outfits. |
+| 26 | Style DNA listed "ecru" with a blank striped swatch, and "faded denim blue" showed as bright pure blue. | A fixed fashion color list (about 150 colors) with real swatches. "Washed / faded / worn" soften a color, and adding a color only takes colors from the list. |
+
+**Design calls Chris made from our UX research list (Dec 1):** yes to a show-password 👁 (but keep "Confirm password"), a sort on picks (best match / lowest price), and a "You searched: … ✏️ Edit" line. No to replacing the "Attention shoppers!" pop-up (he likes it) and no to letting people search before signing up.
+
+## 4. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
 
@@ -30,13 +82,27 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | [role] | [ ] | [ ] | [ ] | [ ] |
 | [role] | [ ] | [ ] | [ ] | [ ] |
 
-## 4. One real failure, and the fix
+## 5. One real failure, and the fix
 
-- **What broke:** [Candidate: GitHub checks failed (0/3) on the style-DNA, edge-function and database-setup commits. Ask Chris what the error was.]
-- **How we found it:** [ ]
-- **What we changed:** [ ]
-- **How we checked the fix:** [e.g. checks passing 3/3 on the later commits, with a link to the commit]
+- **What broke:** "In person" picks weren't in person. Searching "90s vintage rain jacket" on his men's account, every pick was tagged "In person · NYC": eBay listings, Etsy shops and even "eBay, nearest store" (eBay's NYC office). The **Online** tab showed **0 picks**.
+- **How we found it:** Chris's walkthrough on the live site, Tue Dec 1 (~3:30 PM ET), with screenshots of the picks and the empty Online tab.
+- **Why it happened:** our server marked *everything* that came back from Google's "available nearby" filter as near you, and Google lets online marketplaces through that filter. Nearby results are listed first, so the same items were then thrown out of the online list as duplicates, which left Online empty.
+- **What we changed:** online-only shops and marketplace sellers (eBay, Etsy, Poshmark, Depop, Amazon, Whatnot, Fashion Nova and others, plus "Shop - seller" names with no store address) never count as in person. They land in Online. The picks page and the stock check use the same rule, so older saved picks display correctly too.
+- **How we checked the fix:**
+  - A new automated test (eBay, Etsy sellers and Fashion Nova count as online; Beacon's Closet, Zara and a "Buffalo Exchange - Williamsburg" store with an address stay in person).
+  - A real search on the live site after deploying, same query and department: **2 in person** (CobbleStore Vintage, Pieces of Jake, both real stores) and **22 online** (eBay, Etsy, Poshmark…). Before: 0 online.
+  - Commits `256ddc5` (server), `92ce1bb` (test) and `b32f8bf` (picks + stock check).
+- **Other real failures we fixed** are in section 3, rows 21–26 (sample items instead of photos, a men's account getting women's items, the confirmation email landing on sign-up, style DNA skipped at registration, and the color swatches).
+- *Earlier candidate (Lia's note):* GitHub checks showed 0/3 on the style-DNA, edge-function and database-setup commits. Not looked into yet.
 
-## 5. Known limits
+## 6. Known limits
 
-*What it still can't do, or does badly. Say it before
+*What it still can't do, or does badly. Say it before someone finds it.*
+
+- **NYC only**, on purpose. Anyone outside NYC gets "Sorry! We are only operating in NYC right now".
+- **Stock in your size is per product, not per store.** Google tells us which stores carry an item and whether your size exists, not which store has your size on the shelf. The app says to call ahead.
+- **Confirm on the same device you signed up on.** Your sign-up answers (including pin images) wait in that browser until your first log-in. Confirm and log in on your phone instead, and you'll fill in your profile again.
+- **Search quota.** The free SerpApi plan is 250 searches a month. Each look with both "In person" and "Online" on uses 2, and each stock check uses 1.
+- **Searches take about 10–20 seconds** (Google Shopping + Claude ranking).
+- **AI ranking needs taste to work from.** With no style DNA and nothing saved, picks stay in Google's order.
+- **Avatar try-on isn't built yet** (Lia's piece). It's greyed out on the taskbar.
