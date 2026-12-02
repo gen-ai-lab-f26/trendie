@@ -212,6 +212,7 @@ Last updated: Wed Dec 2, 2026, ~6:15 PM ET, by Lia (written with Claude). Earlie
 - Removed: the doll try-on, the cut-out code and the white-blend fallback.
 - **Fixed sorting** (`TrendieDoll.slotOf`): "Baggy Jean", "Wide Crop Denim", "Bootcut Jeans", "Wide Leg Trousers" now count as bottoms, "Denim Jacket" / "Cardigan" / "Dress Shirt" as tops, "Sweater Dress" as a dress (16 real-style titles checked).
 - Style DNA page: "Pick your character" is now "Pick your host".
+- **Filter fix (~7 PM):** jeans were still showing under "Tops" live. Two causes: every item carried the first category of its search (a search for "tops + jeans" stamped everything "tops"), and "knit" counted as a top ("Knit Denim Pants"). Now the label comes from the last garment word in the title ("...Pull-On Pants" = bottom, "Denim & Knit Cardigan" = top), with denim/knit/baggy only as tie-breakers and the search category as a last resort. 30 real-style titles checked, all right.
 - **How it was checked:** headless browser with a fake account: curtains open and stay open on reload; 4 pieces pinned; dress replaces the bottom; saving fills the rack; a rack hanger pins to the board; Save as fit; Add outfit to bag; Pin it up from My fits; board kept after reload; no sideways scroll on a phone; no page errors (TEST_LOG check 14). Not yet checked on the live site with a real login.
 
 ## How the code is laid out
