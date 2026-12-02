@@ -18,6 +18,7 @@ create table if not exists public.profiles (
   cart jsonb default '[]'::jsonb,
   saved jsonb,                          -- ♡ Saved rack (null = never synced; the app uploads the browser copy once)
   outfits jsonb default '[]'::jsonb,    -- saved outfits: [{ id, name, items, total, created_at }]
+  avatar jsonb,                         -- Dressing room character: { girl, skin, hair } (Lia, Dec 2)
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -38,3 +39,5 @@ revoke all on public.profiles from anon;
 -- Dec 1: added after launch (safe to re-run)
 alter table public.profiles add column if not exists saved jsonb;
 alter table public.profiles add column if not exists outfits jsonb default '[]'::jsonb;
+-- Dec 2 (Lia): the Dressing room character. Until this runs, the app keeps the character in the browser only.
+alter table public.profiles add column if not exists avatar jsonb;
