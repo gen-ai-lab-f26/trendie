@@ -55,7 +55,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html">Trendie</a>
-  <nav><a href="vibe.html">New search</a><a href="saved.html" id="savedLink">Saved ♥</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
+  <nav><a href="vibe.html">New search</a><a href="dressing.html?tab=saved" id="savedLink">Saved ♥</a><a href="cart.html" id="cartLink">Cart (0)</a><a href="#" data-logout>Log out</a></nav>
 </header>
 
 <div class="wrap">
@@ -233,6 +233,8 @@
   function show() {
     const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
     results = live || TrendieCatalog.search(me, q);
+    // the Dressing room's "Active picks" tab reads this copy (Lia, Dec 2)
+    Trendie.local('active:' + me.id, results.slice(0, 30).map(it => ({ ...Trendie.outfitItem(it), why: it.why || '' })));
     $('banner').innerHTML = live
       ? (q.ranked ? 'Ranked for you by Trendie AI, using your Pinterest + the pieces you saved. ' : '') + 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means Google found it at a store near you or the brand has NYC stores; call ahead for stock.'
       : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.<button type="button" class="btn" id="retryLive">🔄 Get real products</button>`;
