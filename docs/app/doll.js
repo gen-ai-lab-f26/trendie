@@ -40,17 +40,29 @@ const TrendieDoll = {
     return `<img class="doll-svg" src="${TrendieDoll.src(avatar)}" alt="${label}" draggable="false">`;
   },
 
-  // which part of the outfit a piece is, from its category or title. Order matters:
-  // "sweater dress" is a dress, "bootcut jeans" are bottoms (not boots), "denim jacket" is a top.
+  // which part of the outfit a piece is. Product titles usually end with the actual garment
+  // ("Knit Denim Wide Leg Pull-On Pants", "Denim & Knit Contrast Cardigan", "Sweater Dress"), so we take
+  // the LAST garment word in the title. Words like denim/knit/baggy only count if nothing clearer is there.
+  // The search category is a last resort: one search can mix tops and jeans, so it can't be trusted per item.
   slotOf(item) {
-    const t = ((item && item.cat) || '') + ' ' + ((item && item.name) || '');
-    if (/\b(dress(es)?|jumpsuits?|rompers?|gowns?|overalls?|playsuits?)\b(?!\s*(shirt|pants|shoes|boots))/i.test(t)) return 'dress';
-    if (/\b(boot\s?cut|flare[ds]?\s*(jeans?|pants?|leg))\b/i.test(t)) return 'bottom';
-    if (/\b(shoes?|boots?|booties|sneakers?|heels?|loafers?|sandals?|mules?|clogs?|flats|pumps?|trainers?|slides|slippers?|uggs?)\b/i.test(t)) return 'shoes';
-    if (/\b(jackets?|cardigans?|shirts?|blouses?|sweaters?|hoodies?|tees?|t-shirts?|tops?|coats?|vests?|blazers?|camis?|tanks?|bodysuits?|corsets?|crewnecks?|pullovers?|sweatshirts?|polos?|knits?|tunics?|bras?|bralettes?|halters?|tube)\b/i.test(t)) return 'top';
-    if (/\b(jeans?|denim|pants?|trousers?|skirts?|shorts|skorts?|leggings?|joggers?|cargos?|slacks|sweatpants|capris?|culottes?|bottoms?|baggy|wide[\s-]?(leg|crop)|straight[\s-]?leg|barrel)\b/i.test(t)) return 'bottom';
-    if (/\b(bags?|purses?|totes?|clutch|wallets?|hats?|caps?|beanies?|belts?|scarf|scarves|sunglasses|jewelry|necklaces?|earrings?|rings?|bracelets?|socks?)\b/i.test(t)) return 'extra';
-    return 'top';
+    const name = ((item && item.name) || '').split(/\s[|\u2013\u2014-]\s|\s(?:by|from|with)\s/i)[0];
+    const W = [
+      ['bottom', /^(boot\s?cut|flare[ds]?)$/],
+      ['dress',  /^(dress(es)?|jumpsuits?|rompers?|gowns?|overalls?|playsuits?|sundress(es)?)$/],
+      ['shoes',  /^(shoes?|boots?|booties|sneakers?|heels?|loafers?|sandals?|mules?|clogs?|flats|pumps?|trainers?|slides|slippers?|uggs?)$/],
+      ['top',    /^(jackets?|cardigans?|shirts?|blouses?|sweaters?|hoodies?|tees?|t-shirts?|tops?|coats?|vests?|blazers?|camis?|camisoles?|tanks?|bodysuits?|corsets?|crewnecks?|pullovers?|sweatshirts?|polos?|tunics?|bralettes?|halters?|shackets?|parkas?|puffers?|windbreakers?|turtlenecks?)$/],
+      ['bottom', /^(jeans?|pants?|trousers?|skirts?|shorts|skorts?|leggings?|joggers?|cargos?|slacks|sweatpants|capris?|culottes?|bottoms?|jeggings?)$/],
+      ['extra',  /^(bags?|purses?|totes?|clutch(es)?|wallets?|hats?|caps?|beanies?|belts?|scarf|scarves|sunglasses|jewelry|necklaces?|earrings?|rings?|bracelets?|socks?|backpacks?)$/],
+    ];
+    const WEAK = [['bottom', /^(denim|baggy|barrel|wide|straight|bootleg)$/], ['top', /^(knit|tube|crop|cropped)$/]];
+    const find = (text, list) => {
+      let hit = null;
+      for (const w of text.toLowerCase().match(/[a-z]+(?:[\s-]?cut)?|t-shirts?/g) || []) {
+        for (const [slot, re] of list) if (re.test(w)) { hit = slot; break; }
+      }
+      return hit;
+    };
+    return find(name, W) || find(name, WEAK) || find((item && item.cat) || '', W) || 'top';
   },
 };
 window.TrendieDoll = TrendieDoll;
