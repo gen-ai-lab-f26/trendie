@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~5:30 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~6:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -203,6 +203,16 @@ Last updated: Wed Dec 2, 2026, ~5:30 PM ET, by Lia (written with Claude). Earlie
 - **Pick your character** (Style DNA page) is now 4 buttons; the skin-tone and hair-color pickers are gone, since each girl has her own look.
 - **Dressing room:** clothing spots refit to the new bodies (bigger heads, so tops start lower): top 38.5–61.5%, bottom 55–93%, dress 38.5–85.5%, shoes 90–99.5% of the doll's height. Because the dolls already wear a white tank + shorts, the white-blend fallback keeps true colors without the drawn white base.
 - **How it was checked:** headless browser, all 4 girls wearing a tee + jeans + boots and then a dress; picker saves the girl; no page errors (TEST_LOG check 13). Not yet checked on the live site with real product photos.
+
+### Wed Dec 2 (~6:15 PM ET): Dressing room v2, outfit board instead of the doll, Lia
+- **Why:** real product photos are usually shot on a model against a colored background, so the free in-browser cut-out couldn't isolate the clothes and the doll showed a faded model through the outfit. A paid "clothing segmentation" API could fix it, but it adds cost and risk before the demo. Lia and Claude decided to drop the try-on doll and keep everything else.
+- **Curtains:** the page opens behind red velvet curtains ("Open the curtains ✦", or tap the curtains). They open once per visit (`sessionStorage trendie:curtains`) and respect reduced motion.
+- **Rack.exe (back):** a revolving rack of your saved pieces across the top. Hover pauses it; tap a hanger to pin that piece on the board. It no longer restarts its spin each time you pin something.
+- **OutfitBoard.bmp (replaces the doll):** a corkboard where pieces you tap get pinned as polaroids (one per spot: top, bottom or dress, shoes, extra; a dress replaces the bottom). It uses the photos as they are, so model shots look fine. Your girl from the Style DNA page is the **host** in the corner with a speech bubble ("Cute fit alert! 3 pieces · $160"). Outfit total, **Add outfit to bag**, **Save as fit**, **Clear the board**. My fits' button is now "📌 Pin it up". Bags, hats and jewelry can be pinned now (new "Extras" filter).
+- Removed: the doll try-on, the cut-out code and the white-blend fallback.
+- **Fixed sorting** (`TrendieDoll.slotOf`): "Baggy Jean", "Wide Crop Denim", "Bootcut Jeans", "Wide Leg Trousers" now count as bottoms, "Denim Jacket" / "Cardigan" / "Dress Shirt" as tops, "Sweater Dress" as a dress (16 real-style titles checked).
+- Style DNA page: "Pick your character" is now "Pick your host".
+- **How it was checked:** headless browser with a fake account: curtains open and stay open on reload; 4 pieces pinned; dress replaces the bottom; saving fills the rack; a rack hanger pins to the board; Save as fit; Add outfit to bag; Pin it up from My fits; board kept after reload; no sideways scroll on a phone; no page errors (TEST_LOG check 14). Not yet checked on the live site with a real login.
 
 ## How the code is laid out
 
