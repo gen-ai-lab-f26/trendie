@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<title>Trendie – dressing room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pixelify+Sans:wght@400;600&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="win98.css?v=3">
+<link rel="stylesheet" href="style.css?v=10">
+<style>
+  /* Dressing Room (Lia, Dec 2): paper doll on the left, your closet folder on the right.
+     Replaces the separate Saved and My fits pages: they're tabs here now. */
+  .wrap { max-width: 1240px; }
+  .room { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .doll-win { position: sticky; top: 16px; }
+  .doll-win .win-body, .closet-win .win-body { background: #fffdf8 !important; }
+
+  /* the doll + the clothes layered on her. Slot boxes are in % of the doll's 200x440 drawing. */
+  .stage { position: relative; width: 230px; margin: 0 auto; aspect-ratio: 200 / 440; }
+  .stage .doll-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage .slot { position: absolute; object-fit: contain; mix-blend-mode: multiply; pointer-events: none; }
+  /* product photos are mostly shot on white: multiply blends the white away so the piece looks cut out */
+  .slot.top    { left: 16%; width: 68%; top: 27%; height: 27%; object-position: center top; z-index: 3; }
+  .slot.bottom { left: 22%; width: 56%; top: 47%; height: 45%; object-position: center top; z-index: 2; }
+  .slot.dress  { left: 14%; width: 72%; top: 27%; height: 58%; object-position: center top; z-index: 3; }
+  .slot.shoes  { left: 28%; width: 44%; top: 86%; height: 12%; object-position: center bottom; z-index: 2; }
+  .slot.emoji  { display: grid; place-items: center; font-size: 56px; mix-blend-mode: normal; }
+  .slot.cut    { mix-blend-mode: normal; } /* real cut-out: background already removed */
+
+  .wearing { list-style: none; padding: 0; margin: 14px 0 0; font: 13px "Space Mono", monospace; }
+  .wearing li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px dashed #ccc; }
+  .wearing li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wearing li .off { border: 0; background: none; cursor: pointer; font-size: 16px; min-width: 32px; min-height: 32px; }
+  .wearing .total { font-weight: 700; font-size: 15px; justify-content: space-between; border: 0; }
+  .wearing .empty-w { color: var(--muted); border: 0; justify-content: center; text-align: center; }
+  .outfit-acts { display: grid; gap: 8px; margin-top: 12px; }
+  .outfit-acts .btn { width: 100%; font-size: 15px; }
+  .pick-char { display: block; text-align: center; margin-top: 10px; font-size: 14px; }
+
+  /* the folder */
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs button { font: 600 16px var(--pixel, inherit); padding: 8px 14px; border: 2px solid var(--ink); border-bottom: 0; background: #e6e0e3; cursor: pointer; border-radius: 6px 6px 0 0; min-height: 40px; }
+  .tabs button[aria-selected="true"] { background: #fffdf8; color: var(--hot); position: relative; top: 2px; }
+  .tabs .n { font-size: 13px; color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .filters .lbl { font-weight: 700; font-size: 14px; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .piece { position: relative; background: #fff; border: 3px solid var(--ink); display: flex; flex-direction: column; }
+  .piece.on { border-color: var(--hot); box-shadow: 0 0 0 3px var(--hot); }
+  .piece .wear { border: 0; background: #fff; padding: 0; cursor: pointer; text-align: left; font: inherit; display: flex; flex-direction: column; flex: 1; }
+  .piece .ph { aspect-ratio: 1; display: grid; place-items: center; font-size: 44px; overflow: hidden; background: #fff; border-bottom: 2px solid var(--ink); }
+  .piece .ph img { width: 100%; height: 100%; object-fit: contain; }
+  .piece .nm { font-size: 13px; font-weight: 600; padding: 6px 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .piece .pr { font: 700 14px "Space Mono", monospace; padding: 2px 8px 8px; }
+  .piece .badge { position: absolute; top: 6px; left: 6px; background: var(--navy, #0a1a8c); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; }
+  .piece.on .badge { background: var(--hot); }
+  .piece .corner { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 16px; display: grid; place-items: center; }
+  .piece .corner[aria-pressed="true"] { background: var(--hot); color: #fff; }
+  .fitcard { background: #fff; border: 3px solid var(--ink); padding: 10px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .fitcard .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; aspect-ratio: 1; background: #f4eef0; border: 2px solid var(--ink); }
+  .fitcard .collage div { background: #fff; display: grid; place-items: center; overflow: hidden; font-size: 30px; }
+  .fitcard .collage img { width: 100%; height: 100%; object-fit: contain; }
+  .fitcard h3 { margin: 0; font: 400 20px Pacifico, cursive; color: var(--hot); line-height: 1.25; }
+  .fitcard .meta { margin: 0; font: 12px "Space Mono", monospace; color: var(--muted); }
+  .fitcard .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .fitcard .acts .btn { font-size: 13px; padding: 5px 10px; min-height: 34px; }
+  .empty { text-align: center; padding: 22px 0; grid-column: 1 / -1; }
+  @media (max-width: 860px) {
+    .room { grid-template-columns: 1fr; }
+    .doll-win { position: static; }
+    .stage { width: 190px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Trendie</a>
+  <nav><a href="results.html">My picks</a><a href="cart.html">Bag</a><a href="#" data-logout>Log out</a></nav>
+</header>
+
+<div class="wrap">
+  <h1 class="script">Dressing room</h1>
+
+  <div class="room">
+    <section class="card doll-win" data-title="Me.bmp" data-icon="dress">
+      <div class="stage" id="stage"></div>
+      <ul class="wearing" id="wearing" aria-live="polite"></ul>
+      <div class="outfit-acts">
+        <button type="button" class="btn" id="toBag">🛍 Add outfit to bag</button>
+        <button type="button" class="btn" id="saveFit">💾 Save as fit</button>
+        <button type="button" class="btn light" id="clear">Take it all off</button>
+      </div>
+      <a class="pick-char" href="taste.html#character">Change my character →</a>
+    </section>
+
+    <section class="card closet-win" data-title="Closet.exe" data-icon="closet">
+      <div class="tabs" role="tablist" aria-label="Your closet" id="tabs">
+        <button type="button" role="tab" data-tab="active">Active picks <span class="n" id="nActive"></span></button>
+        <button type="button" role="tab" data-tab="saved">Saved ♥ <span class="n" id="nSaved"></span></button>
+        <button type="button" role="tab" data-tab="fits">My fits <span class="n" id="nFits"></span></button>
+      </div>
+      <div class="filters" id="filters">
+        <span class="lbl">Show</span>
+        <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="top">Tops</button>
+        <button type="button" class="chip" data-f="bottom">Bottoms</button>
+        <button type="button" class="chip" data-f="dress">Dresses</button>
+        <button type="button" class="chip" data-f="shoes">Shoes</button>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=10"></script>
+<script src="doll.js?v=1"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const key = (it) => (it.store?.name || '') + '|' + it.name;
+  const SLOT_NAME = { top: 'Top', bottom: 'Bottom', dress: 'Dress', shoes: 'Shoes', extra: 'Extra' };
+  let me = null, avatar = null, tab = 'active', filter = 'all';
+  let active = [], saved = [], worn = {}; // worn = { top, bottom, dress, shoes } -> item
+
+  const pic = (it) => it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('${esc(it.emoji || '👚')}')">` : esc(it.emoji || '👚');
+  const piece = (it) => Trendie.outfitItem(it);
+  const wornList = () => ['dress', 'top', 'bottom', 'shoes'].map(s => worn[s]).filter(Boolean);
+  const isOn = (it) => wornList().some(w => key(w) === key(it));
+
+  // what's on the shelf for "Active picks": the picks from your latest search (the picks page leaves a copy here)
+  function loadActive() {
+    const kept = Trendie.local('active:' + me.id);
+    if (Array.isArray(kept) && kept.length) return kept;
+    const live = me.last_search && Array.isArray(me.last_search.live) ? me.last_search.live : [];
+    return live.map(r => ({ name: r.title, price: r.price, img: r.img || '', link: r.link || '', cat: '', emoji: '',
+      store: { name: r.source || 'Online', hood: r.nearby ? 'Near you' : 'Online', kind: 'big' } }));
+  }
+
+  // ---------- cut-outs ----------
+  // Try to really remove the photo's background in the browser: load it with CORS, then clear the near-white
+  // pixels connected to the edges (product shots are usually on white). If the image server doesn't allow
+  // reading its pixels, fall back to the white-blend trick (CSS multiply) with a white base under the piece.
+  const cuts = new Map(); // img url -> data URL | 'blend' | 'pending'
+  function cutout(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+      const fail = () => resolve(null);
+      const timer = setTimeout(fail, 8000);
+      img.onerror = () => { clearTimeout(timer); fail(); };
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          const k = Math.min(1, 420 / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+          const d = x.getImageData(0, 0, w, h), p = d.data; // throws if the server didn't allow it
+          const light = (i) => { const r = p[i], g = p[i + 1], b = p[i + 2]; return Math.min(r, g, b) > 228 && Math.max(r, g, b) - Math.min(r, g, b) < 24; };
+          const seen = new Uint8Array(w * h), stack = [];
+          for (let i = 0; i < w; i++) stack.push(i, (h - 1) * w + i);
+          for (let j = 0; j < h; j++) stack.push(j * w, j * w + w - 1);
+          let cleared = 0;
+          while (stack.length) {
+            const n = stack.pop();
+            if (seen[n]) continue; seen[n] = 1;
+            if (!light(n * 4)) continue;
+            p[n * 4 + 3] = 0; cleared++;
+            const cx = n % w, cy = (n / w) | 0;
+            if (cx > 0) stack.push(n - 1); if (cx < w - 1) stack.push(n + 1);
+            if (cy > 0) stack.push(n - w); if (cy < h - 1) stack.push(n + w);
+          }
+          if (cleared < w * h * 0.05) return resolve(null); // not a white-background shot: keep the blend
+          x.putImageData(d, 0, 0);
+          resolve(c.toDataURL('image/png'));
+        } catch (e) { resolve(null); }
+      };
+      img.src = url;
+    });
+  }
+  function ensureCut(url) {
+    if (!url || cuts.has(url)) return;
+    cuts.set(url, 'pending');
+    cutout(url).then(res => { cuts.set(url, res || 'blend'); drawDoll(); });
+  }
+
+  // ---------- the doll ----------
+  function drawDoll() {
+    const on = wornList();
+    const base = [];
+    const layers = on.map(it => {
+      const s = TrendieDoll.slotOf(it);
+      if (!it.img) return `<div class="slot ${s} emoji" aria-hidden="true">${esc(it.emoji || '👚')}</div>`;
+      ensureCut(it.img);
+      const c = cuts.get(it.img);
+      if (c && c !== 'pending' && c !== 'blend') return `<img class="slot ${s} cut" src="${c}" alt="">`;
+      base.push(s);
+      return `<img class="slot ${s}" src="${esc(it.img)}" alt="" referrerpolicy="no-referrer">`;
+    }).join('');
+    $('stage').innerHTML = TrendieDoll.svg(avatar, {
+      noTop: !!(worn.top || worn.dress), noBottom: !!(worn.bottom || worn.dress), base,
+      label: on.length ? 'Your doll wearing ' + on.map(i => i.name).join(', ') : 'Your doll in a tank top and underwear',
+    }) + layers;
+    const total = on.reduce((s, c) => s + (Number(c.price) || 0), 0);
+    $('wearing').innerHTML = on.length
+      ? on.map(it => `<li><span>${SLOT_NAME[TrendieDoll.slotOf(it)]}:</span><span class="n" title="${esc(it.name)}">${esc(it.name)}</span><span>$${esc(it.price)}</span><button type="button" class="off" data-off="${esc(key(it))}" aria-label="Take off ${esc(it.name)}">✕</button></li>`).join('')
+        + `<li class="total"><span>OUTFIT TOTAL</span><span>$${total}</span></li>`
+      : '<li class="empty-w">Tap a piece on the right to try it on.</li>';
+    $('toBag').disabled = $('saveFit').disabled = $('clear').disabled = !on.length;
+    Trendie.local('worn:' + me.id, worn);
+  }
+
+  function wear(it) {
+    const s = TrendieDoll.slotOf(it);
+    if (s === 'extra') {
+      TrendieUI.dialog({ title: 'Dressing room', icon: 'info', text: `Bags, hats and jewelry can't go on the doll yet. <b>${esc(it.name)}</b> stays in your closet, and you can still add it to your bag from your picks.`, ok: 'OK' });
+      return;
+    }
+    if (isOn(it)) { // tap again = take it off
+      for (const k of Object.keys(worn)) if (worn[k] && key(worn[k]) === key(it)) delete worn[k];
+      TrendieUI.Sound.pop();
+    } else {
+      if (s === 'dress') { delete worn.top; delete worn.bottom; }
+      if (s === 'top' || s === 'bottom') delete worn.dress;
+      worn[s] = piece(it);
+      TrendieUI.Sound.pop(); TrendieUI.pet();
+    }
+    drawDoll(); drawShelf();
+  }
+
+  // ---------- the folder ----------
+  function drawCounts() {
+    $('nActive').textContent = active.length ? `(${active.length})` : '';
+    $('nSaved').textContent = saved.length ? `(${saved.length})` : '';
+    const fits = Array.isArray(me.outfits) ? me.outfits : [];
+    $('nFits').textContent = fits.length ? `(${fits.length})` : '';
+  }
+
+  function drawShelf() {
+    drawCounts();
+    $('tabs').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    $('filters').hidden = tab === 'fits';
+    if (tab === 'fits') return drawFits();
+    const list = (tab === 'active' ? active : saved).filter(it => filter === 'all' || TrendieDoll.slotOf(it) === filter);
+    if (!list.length) {
+      const none = tab === 'active'
+        ? `<h2>No active picks</h2><p class="hint">Run a search and your picks show up here to try on.</p><a class="btn" href="vibe.html">Find outfits →</a>`
+        : `<h2>Nothing saved${filter === 'all' ? '' : ' in this group'}</h2><p class="hint">Hit “♡ Save” on a pick to hang it in your closet.</p><a class="btn" href="results.html">Go to my picks →</a>`;
+      $('shelf').innerHTML = `<div class="empty">${filter !== 'all' && (tab === 'active' ? active : saved).length ? '<h2>Nothing in this group</h2><p class="hint">Try another filter.</p>' : none}</div>`;
+      return;
+    }
+    $('shelf').innerHTML = list.map(it => {
+      const on = isOn(it), k = esc(key(it));
+      const isSaved = saved.some(c => key(c) === key(it));
+      const corner = tab === 'active'
+        ? `<button type="button" class="corner" data-save="${k}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥' : '♡'}</button>`
+        : `<button type="button" class="corner" data-unsave="${k}" aria-label="Remove ${esc(it.name)} from saved">✕</button>`;
+      const slot = TrendieDoll.slotOf(it);
+      return `<article class="piece${on ? ' on' : ''}">
+        <button type="button" class="wear" data-wear="${k}" aria-pressed="${on}" aria-label="${on ? 'Take off' : 'Try on'} ${esc(it.name)}">
+          <div class="ph">${pic(it)}</div>
+          <span class="nm">${esc(it.name)}</span>
+          <span class="pr">$${esc(it.price)}</span>
+        </button>
+        <span class="badge">${on ? 'Wearing' : esc(SLOT_NAME[slot])}</span>
+        ${corner}
+      </article>`;
+    }).join('');
+  }
+
+  function drawFits() {
+    const fits = Array.isArray(me.outfits) ? me.outfits : [];
+    if (!fits.length) {
+      $('shelf').innerHTML = `<div class="empty"><h2>No fits yet</h2><p class="hint">Dress your doll, then hit “💾 Save as fit”.</p></div>`;
+      return;
+    }
+    $('shelf').innerHTML = fits.map(f => {
+      const items = f.items || [];
+      const cells = items.slice(0, 4).map(it => `<div>${pic(it)}</div>`).join('');
+      const total = f.total ?? items.reduce((s, c) => s + (Number(c.price) || 0), 0);
+      return `<article class="fitcard">
+        <div class="collage">${cells}</div>
+        <h3>${esc(f.name)}</h3>
+        <p class="meta">${items.length} piece${items.length === 1 ? '' : 's'} · $${esc(total)}</p>
+        <div class="acts">
+          <button type="button" class="btn" data-tryfit="${esc(f.id)}">👗 Try on</button>
+          <button type="button" class="btn" data-bagfit="${esc(f.id)}">🛍 Bag</button>
+          <button type="button" class="btn light" data-delfit="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">🗑</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  // put pieces in your bag (pieces already in it aren't doubled)
+  async function addToBag(items, label) {
+    const cart = (me.cart || []).slice();
+    let added = 0;
+    for (const it of items) if (!cart.some(c => key(c) === key(it))) { cart.push(piece(it)); added++; }
+    try {
+      me = await Trendie.saveProfile({ cart });
+      TrendieUI.Sound.chaChing(); TrendieUI.pet();
+      const msg = added ? `<b>${esc(label)}</b> is in your bag.` : `Everything in <b>${esc(label)}</b> was already in your bag.`;
+      if (await TrendieUI.dialog({ title: 'In your bag', icon: 'info', text: msg, ok: 'See my route →', cancel: 'Keep dressing' })) location.href = 'cart.html';
+    } catch (err) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(Trendie.niceError ? Trendie.niceError(err) : err.message), ok: 'OK' }); }
+  }
+
+  // ---------- clicks ----------
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.dataset.tab; TrendieUI.Sound.pop();
+    history.replaceState(null, '', '?tab=' + tab);
+    drawShelf();
+  });
+  $('filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    filter = b.dataset.f;
+    $('filters').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    drawShelf();
+  });
+  $('shelf').addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-wear],[data-save],[data-unsave],[data-tryfit],[data-bagfit],[data-delfit]'); if (!t) return;
+    const pool = tab === 'active' ? active : saved;
+    if (t.dataset.wear) { const it = pool.find(c => key(c) === t.dataset.wear); if (it) wear(it); return; }
+    if (t.dataset.save) {
+      const it = active.find(c => key(c) === t.dataset.save); if (!it) return;
+      if (saved.some(c => key(c) === key(it))) saved = saved.filter(c => key(c) !== key(it));
+      else { saved.push({ ...piece(it), why: it.why || '' }); TrendieUI.pet(); }
+      TrendieUI.Sound.pop();
+      Trendie.local('saved:' + me.id, saved); // also syncs to your account
+      drawShelf(); return;
+    }
+    if (t.dataset.unsave) {
+      saved = saved.filter(c => key(c) !== t.dataset.unsave);
+      TrendieUI.Sound.pop();
+      Trendie.local('saved:' + me.id, saved);
+      drawShelf(); return;
+    }
+    const fits = me.outfits || [];
+    const f = fits.find(o => o.id === (t.dataset.tryfit || t.dataset.bagfit || t.dataset.delfit)); if (!f) return;
+    if (t.dataset.tryfit) {
+      worn = {};
+      for (const it of f.items || []) { const s = TrendieDoll.slotOf(it); if (s !== 'extra') { if (s === 'dress') { delete worn.top; delete worn.bottom; } worn[s] = it; } }
+      TrendieUI.Sound.pop(); TrendieUI.pet();
+      drawDoll();
+      $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (t.dataset.bagfit) addToBag(f.items || [], f.name);
+    if (t.dataset.delfit) {
+      if (!(await TrendieUI.dialog({ title: 'Delete fit?', icon: 'warn', text: `Delete <b>${esc(f.name)}</b>? The pieces stay in your closet.`, ok: 'Delete', cancel: 'Keep it' }))) return;
+      try { await Trendie.deleteOutfit(f.id); me = Trendie._profile; TrendieUI.Sound.pop(); drawShelf(); }
+      catch (err) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(err.message), ok: 'OK' }); }
+    }
+  });
+  $('wearing').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-off]'); if (!b) return;
+    for (const k of Object.keys(worn)) if (worn[k] && key(worn[k]) === b.dataset.off) delete worn[k];
+    TrendieUI.Sound.pop(); drawDoll(); drawShelf();
+  });
+  $('toBag').addEventListener('click', () => addToBag(wornList(), 'This outfit'));
+  $('saveFit').addEventListener('click', async () => {
+    const fit = await TrendieUI.saveFit(wornList());
+    if (fit) { me = Trendie._profile || me; drawShelf(); }
+  });
+  $('clear').addEventListener('click', () => { worn = {}; TrendieUI.Sound.pop(); drawDoll(); drawShelf(); });
+
+  Trendie.bindLogout();
+  Trendie.requireProfile().then(p => {
+    if (!p) return;
+    me = p;
+    avatar = TrendieDoll.load(me);
+    active = loadActive();
+    saved = Trendie.local('saved:' + me.id) || [];
+    const w = Trendie.local('worn:' + me.id);
+    if (w && typeof w === 'object') worn = w;
+    const want = new URLSearchParams(location.search).get('tab');
+    tab = ['active', 'saved', 'fits'].includes(want) ? want : (active.length ? 'active' : 'saved');
+    drawDoll(); drawShelf();
+  });
+}
+</script>
+</body>
+</html>
