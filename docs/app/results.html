@@ -18,6 +18,7 @@
   .catalog .win-body { background: #fffdf8 !important; }
   .catalog .grid { margin-top: 18px; }
   .item .ph { background: var(--tint); }
+  .item .sizes { font-size: 13px; font-weight: 600; margin: 4px 0 0; }
   .item .ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
   .item .ph.photo { padding: 0; overflow: hidden; }
   .card .item a.t { font-family: inherit; font-size: inherit; color: var(--ink); text-decoration: none; }
@@ -154,6 +155,7 @@
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
+        ${it.sizes && it.sizes.length > 1 ? `<p class="sizes">Same piece, sizes listed: ${it.sizes.map(esc).join(', ')}</p>` : ''}
         ${it.token ? `<button type="button" class="stock-btn" data-st="${esc(key(it))}">📦 Live stock in my size</button>` : ''}
         <div class="acts">
           <button class="add save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save'}</button>
@@ -200,7 +202,7 @@
       const why = [matched && r.match_why ? `${r.match}/10 for you: ${r.match_why}` : '', !matched && likes.length ? `like stuff you saved: ${likes.slice(0, 3).join(', ')}` : '', hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', r.nearby ? `in stock at a store near you${r.address ? ' (' + r.address + ')' : ''}` : nyc ? (store.hood === 'NYC' ? `${store.name} has NYC stores` : `${store.name} has a store in ${store.hood}`) : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
       // best taste match first; being in a store near you is a small tiebreak bonus
       const score = (matched ? r.match * 10 : 0) + likes.length * 2 + new Set(hits).size + (store.hood !== 'Online' ? 3 : 0);
-      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score, token: r.token || '' };
+      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score, token: r.token || '', sizes: Array.isArray(r.sizes) ? r.sizes : [] };
     }).sort((a, b) => b.score - a.score);
   }
 
