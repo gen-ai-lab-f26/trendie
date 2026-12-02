@@ -2,7 +2,7 @@
 // deno test --allow-env --import-map tests/import_map.json tests/
 import { deepStrictEqual as eq } from "node:assert";
 (globalThis as any).__TRENDIE_TEST__ = true;
-const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes, deptFilter, isOnlineOnly } = await import("../supabase/functions/shop-search/index.ts");
+const { buildQuery, normalize, nearbyResults, applyRanking, tasteNotes, deptFilter, isOnlineOnly, sizeSplit } = await import("../supabase/functions/shop-search/index.ts");
 
 Deno.test("query mixes department, words and categories", () => {
   eq(buildQuery({ q: "brown suede mini", dept: "womens", cats: ["bottoms"] }), "women's brown suede mini bottoms");
@@ -90,4 +90,35 @@ Deno.test("online-only shops and marketplace sellers never count as nearby", () 
     shopping_results: [{ title: "Rain jacket", source: "Etsy - GodzillaMarket" }, { title: "Mini", source: "Zara" }],
   });
   eq(out.map((x: any) => x.source), ["Beacon's Closet", "Zara"]);
+});
+
+Deno.test("same listing in different sizes becomes one pick; anything else stays separate", () => {
+  const r = (title: string, source: string, price = 30, img = "https://img/a") =>
+    ({ title, source, extracted_price: price, product_link: "https://p/" + encodeURIComponent(title + source), thumbnail: img });
+  const out = normalize([
+    r("90s Vintage Men's Rain Jacket - XL Navy Blue Nylon", "eBay"),
+    r("90s Vintage Men's Rain Jacket - M Navy Blue Nylon", "eBay"),
+    r("90s Vintage Men's Rain Jacket - L Navy Blue Nylon", "eBay"),
+    // different color = different product, even from the same seller
+    r("90s Vintage Men's Rain Jacket - M Blue & Purple Nylon", "eBay"),
+    // same title + size from another store = different listing
+    r("90s Vintage Men's Rain Jacket - M Navy Blue Nylon", "Etsy - GodzillaMarket"),
+    // "small"/"large" alone is a design, not a size
+    r("Small Logo Tee", "Uniqlo"), r("Large Logo Tee", "Uniqlo"),
+    // jeans waist sizes
+    r("Levi's 501 Original Jeans W32 L30", "Levi's", 70), r("Levi's 501 Original Jeans W34 L32", "Levi's", 70),
+    // same size twice from the same seller = two separate listings
+    r("Corduroy Jacket Size M Brown", "Depop"), r("Corduroy Jacket Size M Brown!", "Depop"),
+  ]);
+  const titles = out.map((x: any) => x.title + " @ " + x.source);
+  eq(out.length, 8);
+  const navy = out.find((x: any) => x.title.includes("XL Navy"));
+  eq(navy.sizes, ["XL", "M", "L"]);
+  eq(titles.includes("90s Vintage Men's Rain Jacket - M Blue & Purple Nylon @ eBay"), true);
+  eq(titles.includes("90s Vintage Men's Rain Jacket - M Navy Blue Nylon @ Etsy - GodzillaMarket"), true);
+  eq(titles.filter((t: string) => t.includes("Logo Tee")).length, 2);
+  eq(out.find((x: any) => x.title.includes("501")).sizes, ["W32 L30", "W34 L32"]);
+  eq(titles.filter((t: string) => t.includes("Corduroy")).length, 2);
+  // "Men's" isn't size S
+  eq(sizeSplit("Men's Wool Coat").base, null);
 });
