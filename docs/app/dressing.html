@@ -18,15 +18,16 @@
   .doll-win { position: sticky; top: 16px; }
   .doll-win .win-body, .closet-win .win-body { background: #fffdf8 !important; }
 
-  /* the doll + the clothes layered on her. Slot boxes are in % of the doll's 200x440 drawing. */
-  .stage { position: relative; width: 230px; margin: 0 auto; aspect-ratio: 200 / 440; }
-  .stage .doll-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the doll + the clothes layered on her. Slot boxes are in % of the doll artwork (500x1100):
+     tank top starts at 40%, waist 56%, shorts end 69%, ankles 92%, feet 98.5%. */
+  .stage { position: relative; width: 240px; margin: 0 auto; aspect-ratio: 500 / 1100; }
+  .stage .doll-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
   .stage .slot { position: absolute; object-fit: contain; mix-blend-mode: multiply; pointer-events: none; }
   /* product photos are mostly shot on white: multiply blends the white away so the piece looks cut out */
-  .slot.top    { left: 16%; width: 68%; top: 27%; height: 27%; object-position: center top; z-index: 3; }
-  .slot.bottom { left: 22%; width: 56%; top: 47%; height: 45%; object-position: center top; z-index: 2; }
-  .slot.dress  { left: 14%; width: 72%; top: 27%; height: 58%; object-position: center top; z-index: 3; }
-  .slot.shoes  { left: 28%; width: 44%; top: 86%; height: 12%; object-position: center bottom; z-index: 2; }
+  .slot.top    { left: 19%; width: 62%; top: 38.5%; height: 23%; object-position: center top; z-index: 3; }
+  .slot.bottom { left: 19%; width: 62%; top: 55%; height: 38%; object-position: center top; z-index: 2; }
+  .slot.dress  { left: 19%; width: 62%; top: 38.5%; height: 47%; object-position: center top; z-index: 3; }
+  .slot.shoes  { left: 29%; width: 42%; top: 90%; height: 9.5%; object-position: center bottom; z-index: 2; }
   .slot.emoji  { display: grid; place-items: center; font-size: 56px; mix-blend-mode: normal; }
   .slot.cut    { mix-blend-mode: normal; } /* real cut-out: background already removed */
 
@@ -118,7 +119,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
 <script src="ui.js?v=10"></script>
-<script src="doll.js?v=1"></script>
+<script src="doll.js?v=2"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
