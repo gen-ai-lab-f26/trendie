@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~4 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~5:30 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -195,6 +195,14 @@ Last updated: Wed Dec 2, 2026, ~4 PM ET, by Lia (written with Claude). Earlier e
 - **Taskbar:** the greyed "Avatar try-on" and the separate Saved / My fits buttons are replaced by one **Dressing room** button (with the Saved count badge). `saved.html` and `fits.html` now redirect to `dressing.html?tab=saved` / `?tab=fits` so old links work (the old pages are in git history). The picks page's "Saved ♥" link points to the Saved tab.
 - **How it was checked:** headless browser with a fake logged-in account and 5 drawn product photos, at desktop and phone width: every step above worked with no page errors (TEST_LOG check 12). **Not yet checked on the live site with a real login or real Google photos.**
 - No cache tags were bumped (`ui.js?v=10`), so the new taskbar button can take up to ~10 minutes to show while browsers hold the old `ui.js`.
+
+### Wed Dec 2 (~5:30 PM ET): new illustrated dolls, Lia
+- **The paper doll is now Lia's artwork:** 4 girls she made in Gemini (Babe: long brown hair · Sporty: blonde ponytail · Artsy: curly puff · Diva: black bob), each in a white tank + bike shorts. Files: `docs/app/dolls/{babe,sporty,artsy,diva}_1.webp` (the `_1` came from the browser download; the code uses those names).
+  - Each was cut out of its white background and scaled/lined up the same way on a 500x1100 canvas (tank top starts at 40% of the height, feet at 98.5%, centered), so clothes land in the same place on every girl.
+- `doll.js`: the doll is the girl's image now (`TrendieDoll.svg()` returns an `<img>`, same name so pages didn't change). The character is just `{ girl }`; old saved `skin` / `hair` values are ignored.
+- **Pick your character** (Style DNA page) is now 4 buttons; the skin-tone and hair-color pickers are gone, since each girl has her own look.
+- **Dressing room:** clothing spots refit to the new bodies (bigger heads, so tops start lower): top 38.5–61.5%, bottom 55–93%, dress 38.5–85.5%, shoes 90–99.5% of the doll's height. Because the dolls already wear a white tank + shorts, the white-blend fallback keeps true colors without the drawn white base.
+- **How it was checked:** headless browser, all 4 girls wearing a tee + jeans + boots and then a dress; picker saves the girl; no page errors (TEST_LOG check 13). Not yet checked on the live site with real product photos.
 
 ## How the code is laid out
 
