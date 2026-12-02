@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~11 AM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~11:30 AM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -174,6 +174,16 @@ Last updated: Wed Dec 2, 2026, ~11 AM ET, by Chris (written with Claude). Earlie
 - Section 5 (one real failure): **eBay/Etsy showing as "in person" + Online showing 0 picks**, with the cause, the fix and the live re-check (2 in person + 22 online). Lia's earlier candidate (GitHub checks 0/3) is kept as a note.
 - Section 6 known limits written.
 - **Still open:** the baseline run (section 1), the check results (section 2) and 2–3 outside testers (section 4).
+
+### Wed Dec 2 (~11:30 AM ET): test log in the class template's order + same-listing sizes merged
+- **TEST_LOG.md restructured** to match the class template exactly: 1 Baseline · 2 Checks · 3 Outside testers · 4 One real failure · 5 Known limits. Chris's walkthrough moved to an **appendix** at the end (our own testing).
+  - Checks table: Lia's 6 planned checks kept (results still to fill), plus rows 7–11 from our own testing with real inputs (in person only real stores ✅ live, real photos, men's filter, same-listing sizes, confirmation email). Each says honestly whether it was re-checked on the live site.
+  - Section 4 is now one failure in two parts: **emoji samples instead of real photos** + **eBay/Etsy marked in person with Online = 0**.
+- **Same listing in different sizes = one pick** (`shop-search` → `sizeSplit` + `normalize`). Chris's rule: it must be the *exact same product*. Picks merge only when they're from the **same store** and the titles are **identical except for the size** ("- XL" / "- M", "Size 9", "W32 L30"), and the sizes differ. Different colors, other stores and the same size listed twice stay separate. Words like "small"/"large" only count as sizes when written "Size Large" (so "Small Logo Tee" ≠ "Large Logo Tee"), and the "s" in "Men's" isn't size S.
+  - The card says "Same piece, sizes listed: XL, M, L" (`results.html`).
+  - Deployed (sha `3d2a6d48`). New test (17 passing). Not seen on a live search yet.
+- Not done (Chris undecided): reusing recent searches to save SerpApi quota.
+- Push note: GitHub's file upload got stuck on "Processing your files…" this morning, so these were pushed through GitHub's in-browser editor instead. One commit (`2bc50ed`) briefly had the old `shop-search/index.ts` pasted after the new one; `986e27d` fixed it right after. The file on GitHub now matches what's deployed on Supabase exactly (sha `3d2a6d48`).
 
 ## How the code is laid out
 
