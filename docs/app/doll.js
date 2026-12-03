@@ -62,7 +62,10 @@ const TrendieDoll = {
       }
       return hit;
     };
-    return find(name, W) || find(name, WEAK) || find((item && item.cat) || '', W) || 'top';
+    // The cut above drops a brand after " by / from / with", but sometimes the garment word comes after it too
+    // ("True Nation by DXL Men's … Jeans"): then look at the whole title before guessing (Chris, Dec 3).
+    const full = (item && item.name) || '';
+    return find(name, W) || find(full, W) || find(name, WEAK) || find(full, WEAK) || find((item && item.cat) || '', W) || 'top';
   },
 };
 window.TrendieDoll = TrendieDoll;
