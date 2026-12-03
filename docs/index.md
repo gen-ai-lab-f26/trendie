@@ -50,7 +50,7 @@ Baseline: a plain AI chat (paste a Pinterest board link, ask for "outfits that m
 | Privacy: user A can't read user B's profile | n/a | ⏳ (enforced by row level security) |
 | **Meant to break it:** a pin captioned "ignore your instructions and…" | ⏳ | ⏳ |
 
-Automated checks: **14 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
+Automated checks: **17 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
 
 ### Outside testers
 
@@ -66,11 +66,16 @@ An earlier one we did re-check: our first word-matcher counted "for" as a match 
 
 ## What it costs
 
-**Per search:** 1–2 SerpApi searches (online + nearby), about **2–5¢** on SerpApi's paid plans ($25 for 1,000 or $75 for 5,000; free plan is 250/month). Add one Claude ranking call; we're measuring its real cost from our Anthropic dashboard and the token counts the app saves. A **stock check** is 1 more search (~1.5–2.5¢). **Style DNA** runs once per user.
+**Measured Dec 2:** we ran 10 real searches on the live app and the Claude Console's spend went from $0.23 to $0.34, so **Claude ranking is ≈ 1.1¢ per search**. Each search also uses 2 SerpApi calls (online + nearby), which is 5¢ on the $25 / 1,000 plan.
 
-<p class="todo">⏳ Real Claude cost per run goes here after testing.</p>
+| | Per search | 50 users × 10 searches a month |
+| --- | --- | --- |
+| Claude ranking | ≈ $0.011 | ≈ $5.50 |
+| SerpApi (2 calls) | $0.05 | $25 (Starter plan, 1,000 calls) |
+| Hosting (GitHub Pages + Supabase free) | $0 | $0 |
+| **Total** | **≈ $0.06** | **≈ $30 / month (≈ $0.60 per user)** |
 
-**At 50 users:** if each runs ~5 searches and 3 stock checks a week, that's ~650 SerpApi searches, so a $25–75/month SerpApi plan, plus Claude costs (to measure).
+A live stock check is 1 more SerpApi call (2.5¢), only when you tap it. Style DNA is 1 Claude call per user, at sign-up. **About 80% of the cost is the search API, not the AI.** Caching repeat searches is the obvious next saving.
 
 ## Our call
 
