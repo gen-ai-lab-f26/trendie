@@ -248,7 +248,7 @@ Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earl
 
 ### Thu Dec 3 (~6:40 PM ET): Dressing room tested live, Chris (run by Claude)
 - **TEST_LOG check 16:** Lia's Dressing room on the live site with Chris's real login and real picks. Filters, pin, ♡ rack, Save as fit, Pin it up, Add outfit to bag, no double-adding, and delete fit all work ✅.
-- **Bug found (Lia's `doll.js`, `slotOf`):** a title with " by " before the clothing word ("True Nation by DXL Men's … Jeans") is sorted as a **top**, because the name is cut at " by " to drop the brand and nothing is left to match. On the board it replaces the real top. **Proposed fix (not made yet):** if the cut-down name matches nothing, try the full title before falling back to "top".
+- **Bug found (Lia's `doll.js`, `slotOf`):** a title with " by " before the clothing word ("True Nation by DXL Men's … Jeans") is sorted as a **top**, because the name is cut at " by " to drop the brand and nothing is left to match. On the board it replaces the real top. **Fixed (Chris asked, ~6:45 PM):** if the cut-down name matches nothing, `slotOf` now tries the whole title before falling back to "top" (5 lines in `doll.js`; cache tags `doll.js?v=5` in dressing.html, `?v=3` in taste.html). New `tests/doll.test.ts`: the DXL title, 7 real titles from Chris's search, and Lia's examples all sort right; it fails on the old code. **20 tests pass.**
 - Test fits deleted; Chris's bag, rack and board restored exactly.
 
 ## How the code is laid out
@@ -266,7 +266,7 @@ Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earl
 | `supabase/schema.sql` | `profiles` table + row level security |
 | `tests/` | Deno tests for both functions |
 
-**Run the tests:** `deno test --allow-env --import-map tests/import_map.json tests/` (7 tests)
+**Run the tests:** `deno test --allow-env --import-map tests/import_map.json tests/` (20 tests)
 
 ## Setup facts an AI needs (no secrets here)
 
