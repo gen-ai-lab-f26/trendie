@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~8:45 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~10 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -13,7 +13,7 @@ Last updated: Wed Dec 2, 2026, ~8:45 PM ET, by Lia (written with Claude). Earlie
 - **For Chris (Dec 2, ~8:45 PM):**
   1. Open the Dressing room on the live site (hard refresh), check the filters sort your real picks right (jeans under Bottoms) and that pinning / Save as fit / Add outfit to bag work with your account. Tell Lia anything that looks off.
   2. If you touch `results.html`: each pick's `cat` is just the search's first category, so don't rely on it for sorting. Use `TrendieDoll.slotOf(item)` (in `doll.js`), which reads the title.
-  3. Still open before the demo: turn off "Confirm email" in Supabase (item 2 below) and delete the stray drafts (item 4b).
+  3. Still open before the demo: delete the stray drafts (item 4b). ("Confirm email" is now off ✅, Chris, ~10 PM.)
 - **Due:** Tue Dec 8, 5 PM, with a live demo.
 
 ## Timeline
@@ -242,7 +242,7 @@ Last updated: Wed Dec 2, 2026, ~8:45 PM ET, by Lia (written with Claude). Earlie
 - **Supabase URL:** `https://lvgcpwdzmqgsqnocoibt.supabase.co`. The publishable key in `store.js` is meant to be public. Row level security protects the data.
 - **Supabase secrets** (dashboard → Edge Functions → Secrets): `ANTHROPIC_API_KEY`, `SERPAPI_KEY`. **Never put key values in the repo or in chat.** An old unused secret named `claude-key` may still exist and can be deleted.
 - **Edge functions are deployed from the Supabase dashboard editor** (paste the repo file into the function's Code tab and deploy), not the CLI. Both have "Verify JWT with legacy secret" **OFF**, because each function checks the login itself with `getUser()`. If you change a function file in the repo, redeploy it in the dashboard too.
-- **Auth:** Site URL = the live app URL. Redirects allowed for `https://gen-ai-lab-f26.github.io/trendie/**`. "Confirm email" is still **ON**, and Supabase's built-in mailer only reaches team emails (about 2 per hour). Decide before the demo whether to turn it off.
+- **Auth:** Site URL = the live app URL. Redirects allowed for `https://gen-ai-lab-f26.github.io/trendie/**`. "Confirm email" is now **OFF** (Chris's call, Wed Dec 2 ~10 PM ET), so new sign-ups (outside testers, demo) go straight in with no email step: sign up → Style DNA screen → Find outfits. "Allow new users to sign up" is still on.
 - **SerpApi free plan:** 250 searches a month. Each new vibe search = 1 search.
 - **Caching:** GitHub Pages caches CSS/JS for about 10 minutes. The pages load `style.css?v=4`, `ui.js?v=4`, `store.js?v=5` and so on. **Bump the `?v=` number** when you change a shared file, or people see the old version.
 - **How Chris pushes:** through GitHub's web upload, so commit messages are one line each.
@@ -250,7 +250,7 @@ Last updated: Wed Dec 2, 2026, ~8:45 PM ET, by Lia (written with Claude). Earlie
 ## Open items / decisions
 
 1. **Test end to end on the live site:** a real Pinterest board (public, and also a `pin.it` link), then a live search → real photos → add to bag → cart shows photos.
-2. **Turn off "Confirm email"** in Supabase before the demo (Authentication → Sign In / Providers → Email → Confirm email off → Save). Otherwise new demo signups can't log in.
+2. ~~Turn off "Confirm email" in Supabase before the demo.~~ ✅ Done Wed Dec 2 ~10 PM ET (checked after a reload: Confirm email off, sign-ups on). The "Email confirmed" page stays in place in case it's ever turned back on.
 3. **Product Page** (`docs/index.md`) is drafted (Dec 1). Fill in the ⏳ parts (testers, checks, Claude cost, video link) from TEST_LOG once tests run.
 4. **Test the Dressing room on the live site** with a real login: picks → Dressing room → open the curtains → pin a top + bottom + shoes on the board → Save as fit → Add outfit to bag; check the filters on real picks. (The doll and its cut-outs are gone, so there's no cut-out to check anymore.)
 4a. ~~Add the `avatar` column~~ ✅ Done Dec 2 by Lia (`alter table public.profiles add column if not exists avatar jsonb;`, checked in `information_schema`).
