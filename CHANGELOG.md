@@ -1,14 +1,19 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~6:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~8:45 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
 - **Live app:** https://gen-ai-lab-f26.github.io/trendie/app/ (GitHub Pages, served from `docs/`)
 - **Product Page:** https://gen-ai-lab-f26.github.io/trendie/ (`docs/index.md`, still the template placeholder)
 - **Flow that works end to end:** landing → setup wizard (profile + Pinterest pins) → Lia's closet doors → Claude reads your Pinterest once ("style DNA") → vibe search → picks page with a live receipt → cart / shopping route.
-- **New tonight:** real product search (Google Shopping via SerpApi, searched from NYC). It's deployed and has a key, but **nobody has run a full search on the live site yet.** First thing to test: log in, search "brown suede mini skirt", and check that real photos show up.
+- **Real product search** (Google Shopping via SerpApi, from NYC) is live and returning real photos.
+- **New Dec 2 (Lia): the Dressing room** (`docs/app/dressing.html`) replaces the separate Saved and My fits pages. It opens behind curtains, has the revolving rack of saved pieces, and an **outfit board** where you pin pieces as polaroids, hosted by the girl you picked on the Style DNA page. Tabs: Active picks · Saved ♥ · My fits. Filters: All · Tops · Bottoms · Dresses · Shoes · Extras. The paper-doll try-on was tried and dropped (real product photos are on models, so they couldn't be cut out cleanly).
+- **For Chris (Dec 2, ~8:45 PM):**
+  1. Open the Dressing room on the live site (hard refresh), check the filters sort your real picks right (jeans under Bottoms) and that pinning / Save as fit / Add outfit to bag work with your account. Tell Lia anything that looks off.
+  2. If you touch `results.html`: each pick's `cat` is just the search's first category, so don't rely on it for sorting. Use `TrendieDoll.slotOf(item)` (in `doll.js`), which reads the title.
+  3. Still open before the demo: turn off "Confirm email" in Supabase (item 2 below) and delete the stray drafts (item 4b).
 - **Due:** Tue Dec 8, 5 PM, with a live demo.
 
 ## Timeline
@@ -247,9 +252,9 @@ Last updated: Wed Dec 2, 2026, ~6:15 PM ET, by Lia (written with Claude). Earlie
 1. **Test end to end on the live site:** a real Pinterest board (public, and also a `pin.it` link), then a live search → real photos → add to bag → cart shows photos.
 2. **Turn off "Confirm email"** in Supabase before the demo (Authentication → Sign In / Providers → Email → Confirm email off → Save). Otherwise new demo signups can't log in.
 3. **Product Page** (`docs/index.md`) is drafted (Dec 1). Fill in the ⏳ parts (testers, checks, Claude cost, video link) from TEST_LOG once tests run.
-4. **Test the Dressing room on the live site** with a real login: picks → Dressing room → try on a top + bottom + shoes → Save as fit → Add outfit to bag. Check whether real Google photos get cut out or use the fallback.
+4. **Test the Dressing room on the live site** with a real login: picks → Dressing room → open the curtains → pin a top + bottom + shoes on the board → Save as fit → Add outfit to bag; check the filters on real picks. (The doll and its cut-outs are gone, so there's no cut-out to check anymore.)
 4a. ~~Add the `avatar` column~~ ✅ Done Dec 2 by Lia (`alter table public.profiles add column if not exists avatar jsonb;`, checked in `information_schema`).
 4b. **Delete the misplaced drafts:** `app/docs/app/closet-doors.html`, `docs/docs/app/signup.html`.
 5. **TEST_LOG §4 "real failure":** the "0/3 checks failed" on Nov 30 ~11:36 AM was **not a bug**. Those were GitHub Pages builds *cancelled* because 3 commits landed within 40 seconds, and the next build succeeded. A real failure we fixed: catalog word matching treated "for" as matching "platform" and "mini" as matching "minimal". The fix was a stop-word list plus whole-word/plural matching (prefix match only for 5+ letter words), checked by re-running the same search.
 6. **TEST_LOG:** add real cost per style-DNA run (token counts are saved in `style_dna.meta`) and the SerpApi searches used.
-7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): Chris has Dec 1. Lia needs 2 days, Chris needs 1 more.**
+7. **Commit rule:** each person needs real commits on 2 different days per build week. Week 1 (Nov 24–30): Chris Nov 29 + 30, Lia Nov 29 + 30. **Week 2 (Dec 1–7): Chris has Dec 1 + Dec 2 ✅ done. Lia has Dec 2; she needs 1 more day (Dec 3–7).** (Checked on GitHub's commit history, Dec 2 ~8:45 PM.)
