@@ -30,13 +30,12 @@
 We pull the steps between *discovering* a look and *buying* it into one flow. Christensen's **Law of Conservation of Attractive Profits**: when you integrate the fragmented steps of a value chain where the experience isn't good enough yet, you capture the value. Today TikTok and Pinterest own discovery, and Zara and Depop own the sale. Trendie owns the path between them: *"saw it on Pinterest" → "bought it in SoHo."*
 
 ## 4. Why this beats a plain chatbot
-A plain AI chat can describe outfit ideas, but it can't:
-- **search live** and return real products with photos, current prices and working links, from big stores and resale side by side;
-- tell a **real NYC store** from an eBay seller, or check **her size in stock**;
-- **remember her taste** (style DNA + saves) and re-rank every search by it;
-- keep a **rack, saved fits and a bag** across sessions.
-
-We're measuring this head to head: the baseline in `TEST_LOG.md` is the same request in a plain AI chat.
+We tested this (TEST_LOG section 1): ChatGPT with web search *can* return real products, links and NYC stores, so that alone isn't our edge. What it got wrong is where Trendie is built differently:
+- **Prices it contradicts:** the same jeans at $22.73 and $34.97 in one answer. Trendie shows the price from the listing itself.
+- **Your size, in a store:** ChatGPT said it can't check. Trendie checks each item ("📦 Live stock in my size").
+- **In person vs online:** ChatGPT mixed Walmart and Target online picks in with NYC stores. Trendie's code keeps real stores and online sellers apart.
+- **Taste on purpose, not by memory luck:** style DNA + ♡ saves re-rank every search, and you can edit them.
+- **No ads**, plus a rack, saved fits and a bag that stay with you.
 
 ## 5. Where a human checks the AI
 - **Taste stays human.** Claude is good at following explicit taste, not inventing it. Bhoomika supplies the direction (her pins and her words), and she can edit or redo her style DNA anytime.
