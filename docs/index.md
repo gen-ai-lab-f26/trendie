@@ -44,7 +44,7 @@ Baseline: ChatGPT with web search, same request ("outfits that match my style, u
 
 | Check | Baseline (plain AI chat) | Trendie |
 | --- | --- | --- |
-| A public Pinterest board link is accepted and read | not run | ⏳ still to run with a real board |
+| A public Pinterest board link is accepted and read | Couldn't open a board | ✅ Read 9 pins from a real public board and built a full style profile |
 | A bad link is rejected with a friendly fix-it message | Said it couldn't read it, then guessed from memory | ✅ Friendly fix-it message, stops before calling Claude |
 | Claude's answer turns into a full style profile | n/a | ✅ Every field filled from 3 real pins |
 | Privacy: user A can't read user B's profile | n/a | ✅ Sees only their own row (row level security) |
