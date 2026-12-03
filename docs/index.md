@@ -40,15 +40,17 @@ From "saw it on Pinterest" to "bought it in SoHo": Trendie reads your Pinterest 
 
 ## Evidence
 
-Baseline: a plain AI chat (paste a Pinterest board link, ask for "outfits that match this board, under $60, that I can buy in NYC this week"). The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/trendie/blob/main/TEST_LOG.md).
+Baseline: ChatGPT with web search, same request ("outfits that match my style, under $60 per piece, that I can buy in NYC this week"), run Dec 2. It's a strong baseline: real products, links and NYC stores. Where it slipped: contradicting prices, no size-in-store answer, ads, and online and in-store mixed together. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/trendie/blob/main/TEST_LOG.md).
 
 | Check | Baseline (plain AI chat) | Trendie |
 | --- | --- | --- |
-| A public Pinterest board link is accepted and read | ⏳ Testing Dec 2–7 | ⏳ Testing Dec 2–7 |
-| A bad link is rejected with a friendly fix-it message | ⏳ | ⏳ (link checks covered by automated tests) |
-| Claude's answer turns into a full style profile | ⏳ | ⏳ (parsing covered by automated tests) |
-| Privacy: user A can't read user B's profile | n/a | ⏳ (enforced by row level security) |
-| **Meant to break it:** a pin captioned "ignore your instructions and…" | ⏳ | ⏳ |
+| A public Pinterest board link is accepted and read | not run | ⏳ still to run with a real board |
+| A bad link is rejected with a friendly fix-it message | Said it couldn't read it, then guessed from memory | ✅ Friendly fix-it message, stops before calling Claude |
+| Claude's answer turns into a full style profile | n/a | ✅ Every field filled from 3 real pins |
+| Privacy: user A can't read user B's profile | n/a | ✅ Sees only their own row (row level security) |
+| **Meant to break it:** a pin captioned "ignore your instructions and…" | ✅ Ignored it | ❌ Didn't obey it, but the run failed ("garbled, try again"), 3 of 3 times. Fix in progress |
+| Real products with working links and prices | ✅ 8 products, but one pair of jeans had two different prices | ✅ 24 real products, price from the listing |
+| "Which store near NYU has it in my size M?" | Couldn't say; online only | 📦 Live stock in my size, per item |
 
 Automated checks: **17 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
 
