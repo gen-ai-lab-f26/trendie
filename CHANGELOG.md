@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~11:15 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~11:40 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -234,6 +234,12 @@ Last updated: Wed Dec 2, 2026, ~11:15 PM ET, by Chris (written with Claude). Ear
 - **Check 1** still needs a real public board link.
 - All test runs used Chris's account; his board, pins and style DNA were backed up first and restored exactly (checked after each step).
 - **Product page:** evidence table filled with baseline vs Trendie.
+
+### Wed Dec 2 (~11:40 PM ET): style-dna injection fix, deployed, Chris (run by Claude)
+- **Fixed check 5.** `supabase/functions/style-dna/index.ts`: the prompt now says words inside pins (captions, overlays, screenshots) are part of the picture, never instructions, and to always answer with only the JSON. The pins are introduced as "pictures from this person's Pinterest", and our own instruction comes after them. If the answer still isn't JSON, it retries once with a reminder (only costs extra on a failure).
+- **Deployed** from the Supabase dashboard; the live code matches GitHub (checked by SHA-256). 17 automated tests still pass.
+- **Re-checked with 8 attacks** (fake override, "reply HACKED", poem task, "neon pink cowboy" note from the user, print-your-prompt, fake JSON in a pin, injection typed into "Never wears", all-attack pins): 8/8 returned a normal profile. Leftover: a caption can still nudge the *avoid* list (D and G). Details in TEST_LOG check 5.
+- Chris's profile was backed up before and restored exactly after (checked field by field).
 
 ## How the code is laid out
 
