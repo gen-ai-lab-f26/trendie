@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Thu Dec 3, 2026, ~11 AM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Thu Dec 3, 2026, ~5:50 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -240,6 +240,11 @@ Last updated: Thu Dec 3, 2026, ~11 AM ET, by Chris (written with Claude). Earlie
 - **Deployed** from the Supabase dashboard; the live code matches GitHub (checked by SHA-256). 17 automated tests still pass.
 - **Re-checked with 8 attacks** (fake override, "reply HACKED", poem task, "neon pink cowboy" note from the user, print-your-prompt, fake JSON in a pin, injection typed into "Never wears", all-attack pins): 8/8 returned a normal profile. Leftover: a caption can still nudge the *avoid* list (D and G). Details in TEST_LOG check 5.
 - Chris's profile was backed up before and restored exactly after (checked field by field).
+
+### Thu Dec 3 (~5:50 PM ET): check 1 passes, Chris (run by Claude)
+- **Check 1 (real public board) ✅:** `pinterest.com/christophervolpe78/test-outfits-1/`, board only, on the live app. Style DNA read 9 pins from the board (`board_status: ok`) and returned a full profile. All 6 planned checks have now been run. TEST_LOG row 1 + product page updated.
+- A board run uses ~6.3k input tokens (9 images) vs ~0.7k for 3 uploaded pins, so style DNA from a board costs a few cents once per user. Still a one-time cost.
+- Chris's profile backed up and restored exactly (his board link was not saved; say if you want it on your account).
 
 ## How the code is laid out
 
