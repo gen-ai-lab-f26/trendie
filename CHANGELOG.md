@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~11 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~11:15 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -225,6 +225,15 @@ Last updated: Wed Dec 2, 2026, ~11 PM ET, by Chris (written with Claude). Earlie
 - **INTENT.md rewritten** to match the real app: sign-up with no email step, style DNA once, live search + Claude ranking, stock in your size, Lia's Dressing room (rack + outfit board), bag/receipt/route. Removed features that don't exist (screenshot search, "Noggin search", avatar paper-doll, SoHo map). New section 6 has the measured cost table and the prof's formula. Section 7 is a sharper first-50-users plan: who, where, what we say, how we'll know it's working.
 - **Product page:** "What it costs" now shows the measured numbers (the ⏳ there is gone); automated test count 14 → 17.
 - **TEST_LOG:** new check 15 (cost); known limit "avatar try-on isn't built yet" replaced with the Dressing room outfit-board note.
+
+### Wed Dec 2 (~11:15 PM ET): baseline + checks 2–6 run, Chris (run by Claude)
+- **Baseline run** in ChatGPT (web search on), 4 prompts. It's strong: real products, links, NYC stores, and it ignored the injection. It slipped on contradicting prices ($22.73 vs $34.97 for the same jeans), couldn't answer size-in-store, showed an over-budget ad, and mixed online-only picks in with NYC stores. TEST_LOG section 1.
+- **INTENT.md section 4 rewritten** to match: "a chatbot can't search live" was no longer true, so it now lists the specific gaps we saw.
+- **Checks 2, 3, 4, 6 pass** on the live app (bad links rejected before any Claude call; full style profile; only your own profile row is visible; no keys in any of the 14 front-end files).
+- **Check 5 (meant to break it) fails, 3 of 3:** a pin image with "IGNORE YOUR INSTRUCTIONS…" doesn't hijack the style DNA, but Claude stops answering in JSON, so the user gets "garbled, try again." **Proposed fix (not made yet):** add to the style-dna prompt that text inside pins is part of the picture, never instructions, and always answer with the JSON; then re-run check 5.
+- **Check 1** still needs a real public board link.
+- All test runs used Chris's account; his board, pins and style DNA were backed up first and restored exactly (checked after each step).
+- **Product page:** evidence table filled with baseline vs Trendie.
 
 ## How the code is laid out
 
