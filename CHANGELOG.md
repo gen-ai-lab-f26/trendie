@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Wed Dec 2, 2026, ~10 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Wed Dec 2, 2026, ~11 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -219,6 +219,12 @@ Last updated: Wed Dec 2, 2026, ~10 PM ET, by Chris (written with Claude). Earlie
 - Style DNA page: "Pick your character" is now "Pick your host".
 - **Filter fix (~7 PM):** jeans were still showing under "Tops" live. Two causes: every item carried the first category of its search (a search for "tops + jeans" stamped everything "tops"), and "knit" counted as a top ("Knit Denim Pants"). Now the label comes from the last garment word in the title ("...Pull-On Pants" = bottom, "Denim & Knit Cardigan" = top), with denim/knit/baggy only as tie-breakers and the search category as a last resort. 30 real-style titles checked, all right.
 - **How it was checked:** headless browser with a fake account: curtains open and stay open on reload; 4 pieces pinned; dress replaces the bottom; saving fills the rack; a rack hanger pins to the board; Save as fit; Add outfit to bag; Pin it up from My fits; board kept after reload; no sideways scroll on a phone; no page errors (TEST_LOG check 14). Not yet checked on the live site with a real login.
+
+### Wed Dec 2 (~11 PM ET): real cost numbers + INTENT.md rewrite, Chris
+- **Cost measured:** 10 real searches on the live app (Chris's account). Claude Console "Spend this month" went $0.23 → $0.34, so Claude ranking is **≈ $0.011 per search**. Plus 2 SerpApi calls ($0.05 on the $25 / 1,000 plan), that's **≈ $0.06 per search** and **≈ $30/month for 50 users × 10 searches** (≈ $0.60/user). About 80% of it is SerpApi. TEST_LOG check 15.
+- **INTENT.md rewritten** to match the real app: sign-up with no email step, style DNA once, live search + Claude ranking, stock in your size, Lia's Dressing room (rack + outfit board), bag/receipt/route. Removed features that don't exist (screenshot search, "Noggin search", avatar paper-doll, SoHo map). New section 6 has the measured cost table and the prof's formula. Section 7 is a sharper first-50-users plan: who, where, what we say, how we'll know it's working.
+- **Product page:** "What it costs" now shows the measured numbers (the ⏳ there is gone); automated test count 14 → 17.
+- **TEST_LOG:** new check 15 (cost); known limit "avatar try-on isn't built yet" replaced with the Dressing room outfit-board note.
 
 ## How the code is laid out
 
