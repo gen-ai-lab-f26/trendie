@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Thu Dec 3, 2026, ~5:50 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -245,6 +245,11 @@ Last updated: Thu Dec 3, 2026, ~5:50 PM ET, by Chris (written with Claude). Earl
 - **Check 1 (real public board) ✅:** `pinterest.com/christophervolpe78/test-outfits-1/`, board only, on the live app. Style DNA read 9 pins from the board (`board_status: ok`) and returned a full profile. All 6 planned checks have now been run. TEST_LOG row 1 + product page updated.
 - A board run uses ~6.3k input tokens (9 images) vs ~0.7k for 3 uploaded pins, so style DNA from a board costs a few cents once per user. Still a one-time cost.
 - Chris's profile backed up and restored exactly (his board link was not saved; say if you want it on your account).
+
+### Thu Dec 3 (~6:40 PM ET): Dressing room tested live, Chris (run by Claude)
+- **TEST_LOG check 16:** Lia's Dressing room on the live site with Chris's real login and real picks. Filters, pin, ♡ rack, Save as fit, Pin it up, Add outfit to bag, no double-adding, and delete fit all work ✅.
+- **Bug found (Lia's `doll.js`, `slotOf`):** a title with " by " before the clothing word ("True Nation by DXL Men's … Jeans") is sorted as a **top**, because the name is cut at " by " to drop the brand and nothing is left to match. On the board it replaces the real top. **Proposed fix (not made yet):** if the cut-down name matches nothing, try the full title before falling back to "top".
+- Test fits deleted; Chris's bag, rack and board restored exactly.
 
 ## How the code is laid out
 
