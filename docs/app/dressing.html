@@ -51,32 +51,29 @@
   @keyframes spin { to { transform: translateX(-50%); } }
 
   /* ---- room: outfit board on the left, closet on the right ---- */
-  .room { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 22px; }
+  .room { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 22px; }
   .board-win { position: sticky; top: 16px; }
   .board-win .win-body, .closet-win .win-body { background: #fffdf8 !important; }
-  .cork { position: relative; min-height: 420px; border: 3px solid var(--ink); border-radius: 6px; padding: 16px 14px 120px;
+  .cork { position: relative; border: 3px solid var(--ink); border-radius: 6px; padding: 16px 12px 14px;
     background: #d9b48a radial-gradient(rgba(90,50,20,.18) 1px, transparent 1.5px) 0 0 / 9px 9px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
-  .pol { position: relative; background: #fff; padding: 8px 8px 6px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgba(20,8,16,.45); transform: rotate(-2deg); }
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; align-content: start; }
+  .pol { position: relative; background: #fff; padding: 5px 5px 4px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(20,8,16,.45); transform: rotate(-2deg); }
   .pol:nth-child(even) { transform: rotate(2deg); }
-  .pol::before { content: ""; position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--hot); border: 2px solid var(--ink); }
-  .pol .ph { aspect-ratio: 1; background: #fff; display: grid; place-items: center; overflow: hidden; font-size: 40px; }
+  .pol::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--hot); border: 2px solid var(--ink); }
+  .pol .ph { aspect-ratio: 1; background: #fff; display: grid; place-items: center; overflow: hidden; font-size: 28px; }
   .pol .ph img { width: 100%; height: 100%; object-fit: contain; }
-  .pol .cap { display: flex; justify-content: space-between; gap: 4px; font: 13px "Gochi Hand", cursive; color: #3a2d8c; margin-top: 4px; }
-  .pol .off { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 14px; }
-  .pol.empty { background: rgba(255,255,255,.35); border-style: dashed; box-shadow: none; display: grid; place-items: center; aspect-ratio: .82; font: 600 15px var(--pixel, inherit); color: #6b4a3a; }
+  .pol .cap { display: flex; justify-content: space-between; gap: 2px; font: 12px "Gochi Hand", cursive; color: #3a2d8c; margin-top: 2px; }
+  .pol .off { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 11px; padding: 0; }
+  .pol.empty { background: rgba(255,255,255,.35); border-style: dashed; box-shadow: none; display: grid; place-items: center; aspect-ratio: .85; font: 600 13px var(--pixel, inherit); color: #6b4a3a; }
   .pol.empty::before { display: none; }
-  .host { position: absolute; left: 6px; bottom: 0; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
-  .host .doll-svg { width: 74px; height: 163px; object-fit: contain; display: block; }
-  .bubble { position: relative; margin-bottom: 70px; max-width: 220px; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 7px 10px; font: 15px "Gochi Hand", cursive; color: var(--ink); box-shadow: 3px 3px 0 rgba(20,8,16,.4); }
-  .bubble::before { content: ""; position: absolute; left: -10px; bottom: 12px; border: 6px solid transparent; border-right: 8px solid var(--ink); }
+  .board-note { grid-column: 1 / -1; justify-self: center; margin: 2px 0 0; background: #fff8b0; border: 2px solid var(--ink); padding: 4px 10px; font: 15px "Gochi Hand", cursive; color: var(--ink); transform: rotate(-1deg); box-shadow: 2px 2px 0 rgba(20,8,16,.35); }
   .list { list-style: none; padding: 0; margin: 14px 0 0; font: 13px "Space Mono", monospace; }
   .list li { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px dashed #ccc; }
   .list li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list .total { font-weight: 700; font-size: 15px; justify-content: space-between; border: 0; }
   .acts-col { display: grid; gap: 8px; margin-top: 12px; }
-  .acts-col .btn { width: 100%; font-size: 15px; }
-  .pick-char { display: block; text-align: center; margin-top: 10px; font-size: 14px; }
+  .acts-col { gap: 6px; margin-top: 10px; }
+  .acts-col .btn { width: 100%; font-size: 14px; padding: 6px 10px; min-height: 38px; }
 
   /* ---- the closet folder ---- */
   .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); margin-bottom: 14px; flex-wrap: wrap; }
@@ -85,17 +82,17 @@
   .tabs .n { font-size: 13px; color: var(--muted); }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
   .filters .lbl { font-weight: 700; font-size: 14px; }
-  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .piece { position: relative; background: #fff; border: 3px solid var(--ink); display: flex; flex-direction: column; }
   .piece.on { border-color: var(--hot); box-shadow: 0 0 0 3px var(--hot); }
   .piece .wear { border: 0; background: #fff; padding: 0; cursor: pointer; text-align: left; font: inherit; display: flex; flex-direction: column; flex: 1; }
-  .piece .ph { aspect-ratio: 1; display: grid; place-items: center; font-size: 44px; overflow: hidden; background: #fff; border-bottom: 2px solid var(--ink); }
+  .piece .ph { aspect-ratio: 1; display: grid; place-items: center; font-size: 32px; overflow: hidden; background: #fff; border-bottom: 2px solid var(--ink); }
   .piece .ph img { width: 100%; height: 100%; object-fit: contain; }
-  .piece .nm { font-size: 13px; font-weight: 600; padding: 6px 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .piece .pr { font: 700 14px "Space Mono", monospace; padding: 2px 8px 8px; }
-  .piece .badge { position: absolute; top: 6px; left: 6px; background: var(--navy, #0a1a8c); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; }
+  .piece .nm { font-size: 12px; font-weight: 600; padding: 4px 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .piece .pr { font: 700 13px "Space Mono", monospace; padding: 1px 6px 6px; }
+  .piece .badge { position: absolute; top: 4px; left: 4px; background: var(--navy, #0a1a8c); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; }
   .piece.on .badge { background: var(--hot); }
-  .piece .corner { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 16px; display: grid; place-items: center; }
+  .piece .corner { position: absolute; top: 3px; right: 3px; width: 30px; height: 30px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 16px; display: grid; place-items: center; }
   .piece .corner[aria-pressed="true"] { background: var(--hot); color: #fff; }
   .fitcard { background: #fff; border: 3px solid var(--ink); padding: 10px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
   .fitcard .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; aspect-ratio: 1; background: #f4eef0; border: 2px solid var(--ink); }
@@ -147,7 +144,6 @@
         <button type="button" class="btn" id="saveFit">💾 Save as fit</button>
         <button type="button" class="btn light" id="clear">Clear the board</button>
       </div>
-      <a class="pick-char" href="taste.html#character">Change my host →</a>
     </section>
 
     <section class="card closet-win" data-title="Closet.exe" data-icon="closet">
@@ -173,7 +169,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="store.js?v=7"></script>
 <script src="ui.js?v=10"></script>
-<script src="doll.js?v=5"></script>
+<script src="doll.js?v=6"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -182,7 +178,7 @@
   const SLOT_NAME = { top: 'Top', bottom: 'Bottom', dress: 'Dress', shoes: 'Shoes', extra: 'Extra' };
   const ORDER = ['dress', 'top', 'bottom', 'shoes', 'extra'];
   const LINES = ['Okay, this is SO you.', 'Major look.', 'Cute fit alert!', 'I would wear this to class AND out.', 'Obsessed.'];
-  let me = null, host = null, tab = 'active', filter = 'all';
+  let me = null, tab = 'active', filter = 'all';
   let active = [], saved = [], board = {}; // board = { top, bottom, dress, shoes, extra } -> item
 
   const pic = (it) => it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('${esc(it.emoji || '👚')}')">` : esc(it.emoji || '👚');
@@ -234,7 +230,7 @@
     $('rackNote').textContent = 'Your saved pieces. Tap one to pin it on the board (hover to stop the rack).';
   }
 
-  // ---------- the outfit board + host ----------
+  // ---------- the outfit board ----------
   function drawBoard() {
     const on = onBoard();
     const total = on.reduce((s, c) => s + (Number(c.price) || 0), 0);
@@ -245,9 +241,9 @@
     });
     const hints = ['top', 'bottom', 'shoes'].filter(s => !board[s] && !(board.dress && (s === 'bottom'))).slice(0, Math.max(0, 3 - on.length));
     const empties = hints.map(s => `<div class="pol empty">+ ${SLOT_NAME[s]}</div>`);
-    const line = on.length ? `${LINES[(on.length + total) % LINES.length]} ${on.length} piece${on.length === 1 ? '' : 's'} · $${total}` : "Tap a piece and I'll pin it up!";
+    const line = on.length ? `${LINES[(on.length + total) % LINES.length]} ${on.length} piece${on.length === 1 ? '' : 's'} · $${total}` : "Tap a piece to pin it up!";
     $('board').innerHTML = pins.concat(empties).join('') +
-      `<div class="host">${TrendieDoll.svg(host, { label: 'Your host' })}<div class="bubble">${esc(line)}</div></div>`;
+      `<p class="board-note">${esc(line)}</p>`;
     $('list').innerHTML = on.length
       ? on.map(it => `<li><span>${SLOT_NAME[TrendieDoll.slotOf(it)]}:</span><span class="n" title="${esc(it.name)}">${esc(it.name)}</span><span>$${esc(it.price)}</span></li>`).join('') + `<li class="total"><span>OUTFIT TOTAL</span><span>$${total}</span></li>`
       : '';
@@ -395,7 +391,6 @@
   Trendie.requireProfile().then(p => {
     if (!p) return;
     me = p;
-    host = TrendieDoll.load(me);
     active = loadActive();
     saved = Trendie.local('saved:' + me.id) || [];
     const w = Trendie.local('worn:' + me.id);
