@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~11:15 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -9,7 +9,7 @@ Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earl
 - **Product Page:** https://gen-ai-lab-f26.github.io/trendie/ (`docs/index.md`, still the template placeholder)
 - **Flow that works end to end:** landing → setup wizard (profile + Pinterest pins) → Lia's closet doors → Claude reads your Pinterest once ("style DNA") → vibe search → picks page with a live receipt → cart / shopping route.
 - **Real product search** (Google Shopping via SerpApi, from NYC) is live and returning real photos.
-- **New Dec 2 (Lia): the Dressing room** (`docs/app/dressing.html`) replaces the separate Saved and My fits pages. It opens behind curtains, has the revolving rack of saved pieces, and an **outfit board** where you pin pieces as polaroids, hosted by the girl you picked on the Style DNA page. Tabs: Active picks · Saved ♥ · My fits. Filters: All · Tops · Bottoms · Dresses · Shoes · Extras. The paper-doll try-on was tried and dropped (real product photos are on models, so they couldn't be cut out cleanly).
+- **New Dec 2 (Lia): the Dressing room** (`docs/app/dressing.html`) replaces the separate Saved and My fits pages. It opens behind curtains, has the revolving rack of saved pieces, and an **outfit board** where you pin pieces as small polaroids (no doll or host girl anymore: removed Dec 5). Tabs: Active picks · Saved ♥ · My fits. Filters: All · Tops · Bottoms · Dresses · Shoes · Extras. The paper-doll try-on was tried and dropped (real product photos are on models, so they couldn't be cut out cleanly).
 - **For Chris (Dec 2, ~8:45 PM):**
   1. Open the Dressing room on the live site (hard refresh), check the filters sort your real picks right (jeans under Bottoms) and that pinning / Save as fit / Add outfit to bag work with your account. Tell Lia anything that looks off.
   2. If you touch `results.html`: each pick's `cat` is just the search's first category, so don't rely on it for sorting. Use `TrendieDoll.slotOf(item)` (in `doll.js`), which reads the title.
@@ -250,6 +250,13 @@ Last updated: Thu Dec 3, 2026, ~6:40 PM ET, by Chris (written with Claude). Earl
 - **TEST_LOG check 16:** Lia's Dressing room on the live site with Chris's real login and real picks. Filters, pin, ♡ rack, Save as fit, Pin it up, Add outfit to bag, no double-adding, and delete fit all work ✅.
 - **Bug found (Lia's `doll.js`, `slotOf`):** a title with " by " before the clothing word ("True Nation by DXL Men's … Jeans") is sorted as a **top**, because the name is cut at " by " to drop the brand and nothing is left to match. On the board it replaces the real top. **Fixed (Chris asked, ~6:45 PM):** if the cut-down name matches nothing, `slotOf` now tries the whole title before falling back to "top" (5 lines in `doll.js`; cache tags `doll.js?v=5` in dressing.html, `?v=3` in taste.html). New `tests/doll.test.ts`: the DXL title, 7 real titles from Chris's search, and Lia's examples all sort right; it fails on the old code. **20 tests pass.**
 - Test fits deleted; Chris's bag, rack and board restored exactly.
+
+### Sat Dec 5 (~11:15 AM ET): doll/host removed, smaller polaroids, Lia
+- **Caught up on Chris's Dec 2–3 work** (cost measured, INTENT rewrite, baseline + checks 1–6, style-dna injection fix, stray drafts deleted, Dressing room live test + his DXL sorting fix with `tests/doll.test.ts`). Nothing of his was changed.
+- **Doll / avatar fully removed.** The host girl and her speech bubble are gone from the outfit board; the "Pick your host" window and its code are gone from the Style DNA page (taste.html no longer loads `doll.js`); the "Change my host →" link is gone. `doll.js` now only holds `TrendieDoll.slotOf` (the sorting, including Chris's fix), so the name stays and his tests still apply. The fun line ("Major look. 4 pieces · $237") now sits on a small sticky note on the board.
+- Left in place on purpose: the `profiles.avatar` column (unused, harmless) and the 4 doll images in `docs/app/dolls/` (unused; can be deleted from GitHub anytime).
+- **Smaller, less scrolling:** board polaroids are 3 across instead of 2 (board column 380 → 330px, no empty space saved for the doll), closet cards are smaller (min 150 → 120px wide, so ~6 per row instead of ~5), smaller buttons under the board. Cache tag `doll.js?v=6`.
+- **How it was checked:** headless browser with a fake account: curtains, pinning 4 pieces, dress replaces bottom, rack pin, Save as fit, Add outfit to bag, Pin it up, board kept after reload, no sideways scroll on a phone, no page errors (TEST_LOG check 17). Sorting re-run: 30 real-style titles + Chris's DXL cases all right.
 
 ## How the code is laid out
 
