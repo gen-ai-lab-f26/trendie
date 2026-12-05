@@ -20,7 +20,9 @@
   .searchbox .step { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 16px; }
   .searchbox .step + .chips, .searchbox .step + .qrow { margin-bottom: 14px; }
   .searchbox .step .num { width: 24px; height: 24px; border-radius: 50%; background: var(--hot); color: #fff; display: grid; place-items: center; font: 700 13px var(--pixel, inherit); flex: none; }
-  .searchbox .step .hint { font-size: 13px; color: var(--muted); }
+  .searchbox .step .hint { font-size: 13px; color: var(--hot); font-weight: 600; margin: 0; line-height: 1; }
+  .searchbox .step b { line-height: 1; }
+  .searchbox .step + #occ .chip { font-size: 14px; min-height: 34px; padding: 4px 12px; }
   .searchbox .chips.cats .chip { font-size: 15px; min-height: 38px; padding: 6px 16px; }
   .searchbox .qrow { display: flex; gap: 10px; align-items: stretch; }
   .searchbox .qrow input { flex: 1; min-width: 0; font-size: 17px; }
@@ -87,7 +89,16 @@
 
   <form class="card searchbox" id="f" data-title="Find: Outfits" data-icon="search" novalidate>
     <p class="dna-note" id="dnaNote" role="status" hidden></p>
-    <div class="step"><span class="num">1</span><b>What are you looking for?</b> <span class="hint">Pick one, then describe it.</span></div>
+    <div class="step"><span class="num">1</span><b>What's it for?</b> <span class="hint">Pick any that fit.</span></div>
+    <div class="chips" id="occ">
+      <button type="button" class="chip" data-v="everyday">Everyday</button>
+      <button type="button" class="chip" data-v="class">Class</button>
+      <button type="button" class="chip" data-v="date">Date</button>
+      <button type="button" class="chip" data-v="going-out">Going out</button>
+      <button type="button" class="chip" data-v="work">Internship / work</button>
+      <button type="button" class="chip" data-v="event">Event</button>
+    </div>
+    <div class="step"><span class="num">2</span><b>What are you looking for?</b> <span class="hint">Pick one.</span></div>
     <div class="chips cats" id="cats">
       <button type="button" class="chip" data-v="tops">Tops</button>
       <button type="button" class="chip" data-v="bottoms">Bottoms</button>
@@ -96,21 +107,11 @@
       <button type="button" class="chip" data-v="shoes">Shoes</button>
       <button type="button" class="chip" data-v="bags">Bags</button>
     </div>
-    <div class="step"><span class="num">2</span><b>Describe it</b></div>
+    <div class="step"><span class="num">3</span><b>Describe what you want</b> <span class="hint">Then hit Search.</span></div>
     <div class="qrow">
-      <label for="q" class="sr-only">Describe it</label>
+      <label for="q" class="sr-only">Describe what you want</label>
       <input id="q" type="text" autocomplete="off" placeholder="describe the fit you want">
       <button class="btn" type="submit" id="go">Search →</button>
-    </div>
-    <div class="frow"><span class="lbl">Occasion</span>
-      <div class="chips" id="occ">
-        <button type="button" class="chip" data-v="everyday">Everyday</button>
-        <button type="button" class="chip" data-v="class">Class</button>
-        <button type="button" class="chip" data-v="date">Date</button>
-        <button type="button" class="chip" data-v="going-out">Going out</button>
-        <button type="button" class="chip" data-v="work">Internship / work</button>
-        <button type="button" class="chip" data-v="event">Event</button>
-      </div>
     </div>
     <div class="frow"><span class="lbl">Shop</span>
       <div class="chips" id="where">
