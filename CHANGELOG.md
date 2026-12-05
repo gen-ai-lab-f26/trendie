@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~12:30 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~1 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -278,6 +278,13 @@ Last updated: Sat Dec 5, 2026, ~12:30 PM ET, by Lia (written with Claude). Earli
 - Example text in the box changes with the category you pick ("knee-high brown boots" for Shoes). Changing the category marks the search as stale ("press Search for fresh picks").
 - No changes to `shop-search` or any Supabase function (nothing to redeploy).
 - **How it was checked:** headless browser with a fake account and a fake search function: Search with no category asks you to pick one (0 searches spent); category chips are single-pick; a Tops search sent `"sexy 90s brown date night"` + `top` and showed only the 4 tops (socks and skirt dropped); switching to Bottoms marks it stale; "brown suede mini skirt" in Bottoms sent no extra category word and showed only the skirt; no sideways scroll on a phone; no page errors (TEST_LOG check 19). **Not yet checked with a real search.**
+
+### Sat Dec 5 (~1 PM ET): docs + taskbar catch up with Lia's Shop page, Chris (with Claude)
+- Reviewed Lia's Dec 5 changes (one Shop page, one category per search, no host): 20 tests pass, the Dressing room sorting fix is still in.
+- **INTENT.md:** removed "picks her host character" and the old "What's the vibe?" step; step 3 now describes the one-page Shop.
+- **Taskbar:** `dressing.html` and `taste.html` now load `ui.js?v=11` like the Shop page, so every page shows the new Shop button (they were still on v=10, so a cached old taskbar could show "Find outfits / My picks").
+- **Demo slides:** demo steps rewritten for the Shop page; Lia's "who owned what" line updated (Shop redesign, no host).
+- Deleted the `cv2342@nyu.edu` account (Chris asked, to redo sign-up from scratch). `christophervolpe78@gmail.com` didn't exist.
 
 ## How the code is laid out
 
