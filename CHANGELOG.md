@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~1 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~1:40 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -286,6 +286,15 @@ Last updated: Sat Dec 5, 2026, ~1 PM ET, by Chris (written with Claude). Earlier
 - **Taskbar:** `dressing.html` and `taste.html` now load `ui.js?v=11` like the Shop page, so every page shows the new Shop button (they were still on v=10, so a cached old taskbar could show "Find outfits / My picks").
 - **Demo slides:** demo steps rewritten for the Shop page; Lia's "who owned what" line updated (Shop redesign, no host).
 - Deleted the `cv2342@nyu.edu` account (Chris asked, to redo sign-up from scratch). `christophervolpe78@gmail.com` didn't exist.
+
+### Sat Dec 5 (~1:40 PM ET): every pick shows its real photo, Lia
+- **What Lia saw:** a Tops search showed emoji stand-ins (🖤 👕 🧶) from the old sample catalog instead of real products. Cause: the live search failed (Supabase shows a **502 at 1:18 PM**, run time ~21s): `shop-search` gave both Google searches one shared 20-second limit, the in-store search was slow, so **both** were cancelled and the page fell back to the fake sample items.
+- **Shop page (`results.html`):**
+  - **No more sample items.** If the stores don't answer, it says so ("The stores didn't answer") with a **Try again** button, and a failed search no longer replaces your last real picks (they stay on screen and saved).
+  - **Retries once by itself** if a search fails ("Stores are slow today, trying again…").
+  - **Every pick must show its real photo:** a photo that fails to load (dead link, blocked image) drops that pick instead of showing 👗; live picks with no photo are never shown.
+- **`shop-search` (Supabase function):** each Google search now has its own time limit: in-store 15s, online 25s. A slow in-store search no longer kills the online results. If only "In person" was picked and it fails, it falls back to the online search. **Deploy status:** the new code is pasted into the dashboard editor but Lia has to press **Deploy updates** herself (Claude isn't allowed to deploy). Until then the repo file is ahead of the live function.
+- **How it was checked:** headless browser with a fake account: saved search with one dead photo link → that pick is dropped, 0 emoji stand-ins; first search attempt fails → retried automatically, picks shown (2 searches); both attempts fail → last real picks stay, honest message, 0 sample items; a 404 photo in new results drops that pick; no page errors (TEST_LOG check 20). `shop-search` change type-checks clean (TypeScript transpile, 0 errors). **Not yet checked with real searches per category** (needs a logged-in account).
 
 ## How the code is laid out
 
