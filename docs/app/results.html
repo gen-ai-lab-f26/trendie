@@ -17,6 +17,11 @@
   /* one Shop page (Lia, Dec 5): search + filters on top, results below (replaces vibe.html + the old picks page) */
   .searchbox { margin-bottom: 22px; }
   .searchbox .error:empty { display: none; }
+  .searchbox .step { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 16px; }
+  .searchbox .step + .chips, .searchbox .step + .qrow { margin-bottom: 14px; }
+  .searchbox .step .num { width: 24px; height: 24px; border-radius: 50%; background: var(--hot); color: #fff; display: grid; place-items: center; font: 700 13px var(--pixel, inherit); flex: none; }
+  .searchbox .step .hint { font-size: 13px; color: var(--muted); }
+  .searchbox .chips.cats .chip { font-size: 15px; min-height: 38px; padding: 6px 16px; }
   .searchbox .qrow { display: flex; gap: 10px; align-items: stretch; }
   .searchbox .qrow input { flex: 1; min-width: 0; font-size: 17px; }
   .searchbox .qrow .btn { white-space: nowrap; }
@@ -82,8 +87,18 @@
 
   <form class="card searchbox" id="f" data-title="Find: Outfits" data-icon="search" novalidate>
     <p class="dna-note" id="dnaNote" role="status" hidden></p>
+    <div class="step"><span class="num">1</span><b>What are you looking for?</b> <span class="hint">Pick one, then describe it.</span></div>
+    <div class="chips cats" id="cats">
+      <button type="button" class="chip" data-v="tops">Tops</button>
+      <button type="button" class="chip" data-v="bottoms">Bottoms</button>
+      <button type="button" class="chip" data-v="dresses">Dresses</button>
+      <button type="button" class="chip" data-v="outerwear">Outerwear</button>
+      <button type="button" class="chip" data-v="shoes">Shoes</button>
+      <button type="button" class="chip" data-v="bags">Bags</button>
+    </div>
+    <div class="step"><span class="num">2</span><b>Describe it</b></div>
     <div class="qrow">
-      <label for="q" class="sr-only">What are you going for?</label>
+      <label for="q" class="sr-only">Describe it</label>
       <input id="q" type="text" autocomplete="off" placeholder="describe the fit you want">
       <button class="btn" type="submit" id="go">Search →</button>
     </div>
@@ -95,16 +110,6 @@
         <button type="button" class="chip" data-v="going-out">Going out</button>
         <button type="button" class="chip" data-v="work">Internship / work</button>
         <button type="button" class="chip" data-v="event">Event</button>
-      </div>
-    </div>
-    <div class="frow"><span class="lbl">Looking for</span>
-      <div class="chips" id="cats">
-        <button type="button" class="chip" data-v="tops">Tops</button>
-        <button type="button" class="chip" data-v="bottoms">Bottoms</button>
-        <button type="button" class="chip" data-v="dresses">Dresses</button>
-        <button type="button" class="chip" data-v="outerwear">Outerwear</button>
-        <button type="button" class="chip" data-v="shoes">Shoes</button>
-        <button type="button" class="chip" data-v="bags">Bags</button>
       </div>
     </div>
     <div class="frow"><span class="lbl">Shop</span>
@@ -190,19 +195,19 @@
 
   function draw() {
     // the chips on top filter what's already loaded, for free; only the Search button spends a search
-    const where = Trendie.picked($('where')), cats = Trendie.picked($('cats')), max = maxBudget();
+    const where = Trendie.picked($('where')), max = maxBudget();
     const shown = results.filter(it => {
       const online = it.store.hood === 'Online';
       if (where.length === 1 && where[0] === 'in-person' && online) return false;
       if (where.length === 1 && where[0] === 'online' && !online) return false;
       if (max && Number(it.price) > max) return false;
-      if (cats.length && !cats.includes(catOf(it))) return false;
       if (resaleOnly && it.store.kind !== 'resale') return false;
       return true;
     });
     // results already come best match first; lowest price re-sorts a copy
     if (sort === 'low') shown.sort((a, b) => a.price - b.price);
-    $('count').textContent = `${shown.length} pick${shown.length === 1 ? '' : 's'}`;
+    const cn = (q?.cats || []).length === 1 ? CAT_NAME[q.cats[0]] : null;
+    $('count').textContent = cn ? `${shown.length} ${cn}` : `${shown.length} pick${shown.length === 1 ? '' : 's'}`;
     if (!shown.length) {
       $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Nothing yet 😩</h2><p class="hint">${results.length ? 'Your filters hide all ' + results.length + ' picks. Try fewer filters or a bigger budget.' : 'Try a bigger budget, fewer filters or different words, then press Search.'}</p></div>`;
       return;
@@ -265,8 +270,20 @@
       const why = [matched && r.match_why ? `${r.match}/10 for you: ${r.match_why}` : '', !matched && likes.length ? `like stuff you saved: ${likes.slice(0, 3).join(', ')}` : '', hits.length ? `matches “${[...new Set(hits)].slice(0, 3).join(', ')}”` : '', r.nearby ? `in stock at a store near you${r.address ? ' (' + r.address + ')' : ''}` : nyc ? (store.hood === 'NYC' ? `${store.name} has NYC stores` : `${store.name} has a store in ${store.hood}`) : '', r.used ? 'secondhand' : ''].filter(Boolean).join(' · ');
       // best taste match first; being in a store near you is a small tiebreak bonus
       const score = (matched ? r.match * 10 : 0) + likes.length * 2 + new Set(hits).size + (store.hood !== 'Online' ? 3 : 0);
-      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || [])[0] || '', why: why || 'fits your search + budget', live: true, score, token: r.token || '', sizes: Array.isArray(r.sizes) ? r.sizes : [] };
+      return { store, name: r.title, price: r.price, img: r.img, link: r.link, cat: (q.cats || []).length === 1 ? CAT_WORD[q.cats[0]] || '' : '', why: why || 'fits your search + budget', live: true, score, token: r.token || '', sizes: Array.isArray(r.sizes) ? r.sizes : [] };
     }).sort((a, b) => b.score - a.score);
+  }
+  // one category per search (Dec 5): Google sometimes slips in other things (socks in a shoe search, a dress in tops).
+  // Drop pieces whose title clearly says another category; keep everything only if nothing fits at all.
+  function onlyCategory(list) {
+    const c = (q.cats || []).length === 1 ? q.cats[0] : null;
+    if (!c) return list;
+    const want = CAT_SLOT[c];
+    const fits = list.filter(it => {
+      const t = titleSlot(it.name);
+      return !t || t === want;
+    });
+    return fits.length ? fits : list;
   }
 
   async function attention() {
@@ -287,7 +304,7 @@
 
   function show() {
     const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
-    results = live || TrendieCatalog.search(me, q);
+    results = live ? onlyCategory(live) : TrendieCatalog.search(me, q);
     // the Dressing room's "Active picks" tab reads this copy (Lia, Dec 2)
     Trendie.local('active:' + me.id, results.slice(0, 30).map(it => ({ ...Trendie.outfitItem(it), why: it.why || '' })));
     $('banner').innerHTML = live
@@ -302,7 +319,7 @@
     $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Getting real products…</h2><p class="hint">Checking stores near you and online shops. This takes about 10–20 seconds.</p></div>`;
     $('banner').textContent = '';
     try {
-      const live = await Trendie.shopSearch({ q: q.style_words || q.q || (q.occasion || []).join(' '), cats: q.cats, budget: q.budget || me.budget, dept: me.dept, where: q.where,
+      const live = await Trendie.shopSearch({ q: q.style_words || q.q || (q.occasion || []).join(' '), cats: q.cat_word ? [q.cat_word] : q.cats, budget: q.budget || me.budget, dept: me.dept, where: q.where,
         saved: saved.map(x => x.name).filter(Boolean).slice(-25) });
       q.live = live.items; q.live_q = live.q; q.ranked = !!live.ranked; delete q.live_error;
     } catch (err) { q.live = null; q.live_error = err.message; }
@@ -320,7 +337,17 @@
       'all black fit for a Friday night in the LES', 'heavyweight grey hoodie for class, nothing with big logos', 'oxford button-down and loafers for my internship',
       'brown suede jacket with a 70s feel', 'cargo pants + a fitted tee, very 2000s skate', 'quarter-zip sweater and pleated trousers, old money vibe'],
   };
+  const CAT_EX = {
+    tops: ['fitted black baby tee', 'lace cami for a date', 'cropped cardigan, cream', 'vintage band tee, oversized'],
+    bottoms: ['low-rise straight jeans', 'brown suede mini skirt', 'cream wide-leg trousers', 'pleated plaid skirt'],
+    dresses: ['black slip dress, not too short', 'gingham sundress for brunch', 'satin midi for a wedding'],
+    outerwear: ['vintage leather jacket, not shiny', 'long black wool coat', 'cropped puffer that still looks cute'],
+    shoes: ['knee-high brown boots', 'mary janes, walkable', 'clean white sneakers'],
+    bags: ['black shoulder bag, 90s', 'small brown suede purse', 'canvas tote for class'],
+  };
   function pickExample() {
+    const c = Trendie.picked($('cats'))[0];
+    if (c && CAT_EX[c]) { const p = CAT_EX[c]; $('q').placeholder = p[Math.floor(Math.random() * p.length)]; return; }
     const sys = me?.dept === 'mens' ? 'mens' : me?.dept === 'womens' ? 'womens' : (me?.sizes?.system || null);
     const pool = sys ? EXAMPLES[sys] : [...EXAMPLES.womens, ...EXAMPLES.mens];
     $('q').placeholder = pool[Math.floor(Math.random() * pool.length)];
@@ -334,19 +361,28 @@
     const words = have.split(/\s+/).filter(Boolean);
     if (words.length >= 5) return text;
     const avoid = (dna.avoid || []).join(' ').toLowerCase();
-    const extra = [...fromSaved, ...(dna.colors || []).slice(0, 1), ...(dna.fabrics || []), ...(dna.aesthetics || []), ...(words.length ? [] : dna.key_pieces || [])]
+    const extra = [...fromSaved, ...(dna.colors || []).slice(0, 1), ...(dna.fabrics || []), ...(dna.aesthetics || [])]
       .map(w => String(w).toLowerCase().trim()).filter(w => w && !have.includes(w) && !avoid.includes(w));
     const picked = [...new Set(extra)].slice(0, words.length <= 2 ? 3 : 2);
     return picked.length ? `${text} ${picked.join(' ')}`.trim() : text;
   }
+  // Occasion chips add one plain word Google understands (only for short searches, and only the first occasion)
+  const OCC_WORD = { everyday: 'casual', class: 'casual', date: 'date night', 'going-out': 'going out', work: 'office', event: 'formal' };
+  function withOccasion(text, occ) {
+    const w = OCC_WORD[(occ || [])[0]];
+    if (!w || text.split(/\s+/).filter(Boolean).length >= 6 || text.toLowerCase().includes(w)) return text;
+    return `${text} ${w}`.trim();
+  }
   const maxBudget = () => { const v = Trendie.picked($('budget'))[0]; return v && v !== 'any' ? Number(v) : null; };
   const budgetChip = (n) => !n ? 'any' : n <= 50 ? '50' : n <= 100 ? '100' : n <= 200 ? '200' : 'any';
-  const OUTER = /\b(jackets?|coats?|puffers?|parkas?|blazers?|shackets?|windbreakers?|trench|overcoats?|peacoats?|anoraks?|vests?|cardigans?)\b/i;
-  function catOf(it) {
-    const s = TrendieDoll.slotOf(it);
-    if (s === 'top') return OUTER.test(it.name || '') ? 'outerwear' : 'tops';
-    return { bottom: 'bottoms', dress: 'dresses', shoes: 'shoes', extra: 'bags' }[s] || 'tops';
-  }
+  // searched category -> the word added to the Google search, and the outfit spot it fills
+  const CAT_WORD = { tops: 'top', bottoms: 'pants', dresses: 'dress', outerwear: 'jacket', shoes: 'shoes', bags: 'bag' };
+  const CAT_SLOT = { tops: 'top', bottoms: 'bottom', dresses: 'dress', outerwear: 'top', shoes: 'shoes', bags: 'extra' };
+  const CAT_NAME = { tops: 'tops', bottoms: 'bottoms', dresses: 'dresses', outerwear: 'outerwear', shoes: 'shoes', bags: 'bags' };
+  // if what you typed already names a piece of that category ("mini skirt" in Bottoms), don't add "pants" to it
+  // the outfit spot a title clearly names, or null if it names no garment (two different fallbacks disagree)
+  const titleSlot = (name) => { const a = TrendieDoll.slotOf({ name, cat: 'shoes' }), b = TrendieDoll.slotOf({ name, cat: 'dress' }); return a === b ? a : null; };
+  const catWord = (c, text) => titleSlot(text) === CAT_SLOT[c] ? '' : CAT_WORD[c];
   const same = (a, b) => [...(a || [])].sort().join() === [...(b || [])].sort().join();
   // did you change something the loaded picks can't answer? then nudge toward Search
   function checkStale() {
@@ -354,14 +390,14 @@
     const cats = Trendie.picked($('cats')), where = Trendie.picked($('where')), max = maxBudget();
     const stale = $('q').value.trim() !== (q.q || '')
       || !same(Trendie.picked($('occ')), q.occasion)
-      || ((q.cats || []).length > 0 && cats.some(c => !q.cats.includes(c)))
+      || !same(cats, q.cats)
       || where.some(w => !(q.where || []).includes(w))
       || (!!q.budget && (!max || max > q.budget));
     $('stale').hidden = !stale; $('go').classList.toggle('pulse', stale);
   }
   function fillForm(last) {
     $('q').value = last?.q || '';
-    Trendie.setPicked($('occ'), last?.occasion); Trendie.setPicked($('cats'), last?.cats);
+    Trendie.setPicked($('occ'), last?.occasion); Trendie.setPicked($('cats'), (last?.cats || []).slice(0, 1));
     if (last?.where?.length) Trendie.setPicked($('where'), last.where);
     Trendie.setPicked($('budget'), [budgetChip(last ? last.budget : me.budget)]);
   }
@@ -391,7 +427,7 @@
     if (busy || !me) return;
     const text = $('q').value.trim(), where = Trendie.picked($('where')), cats = Trendie.picked($('cats'));
     $('err').textContent = '';
-    if (text.length < 3 && !cats.length) { $('err').textContent = 'Give us at least a few words or pick what you\'re looking for.'; return; }
+    if (!cats.length) { $('err').textContent = 'Pick what you\'re looking for first (Tops, Bottoms, Shoes…).'; return; }
     if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
     busy = true; $('go').disabled = true; $('stale').hidden = true; $('go').classList.remove('pulse');
     loading(true);
@@ -402,13 +438,13 @@
       w += (95 - w) * 0.08; if ($('bar')) $('bar').style.width = w + '%';
       if (waiting || !$('loadMsg')) return; const m = msgs.filter(([ms]) => Date.now() - t0 >= ms).pop(); if (m) $('loadMsg').textContent = m[1];
     }, 200);
-    const search = { q: text, occasion: Trendie.picked($('occ')), cats, budget: maxBudget(), where, at: new Date().toISOString() };
+    const search = { q: text, occasion: Trendie.picked($('occ')), cats, cat_word: catWord(cats[0], text), budget: maxBudget(), where, at: new Date().toISOString() };
     try {
       if (dnaJob) { waiting = true; $('loadMsg').textContent = 'Finishing your style DNA…'; await Promise.race([dnaJob, new Promise(r => setTimeout(r, 25000))]); waiting = false; t0 = Date.now(); }
       try {
-        const words = withStyle(text || search.occasion.join(' '));
+        const words = withOccasion(withStyle(text), search.occasion);
         if (words !== text) search.style_words = words;
-        const live = await Trendie.shopSearch({ q: words, cats, budget: search.budget || me.budget, dept: me.dept, where,
+        const live = await Trendie.shopSearch({ q: words, cats: search.cat_word ? [search.cat_word] : [], budget: search.budget || me.budget, dept: me.dept, where,
           saved: saved.map(x => x.name).filter(Boolean).slice(-25) });
         search.live = live.items; search.live_q = live.q; search.ranked = !!live.ranked;
       } catch (err) { search.live = null; search.live_error = err.message; }
@@ -419,7 +455,8 @@
       if (q) show(); else $('grid').innerHTML = '';
     } finally { clearInterval(t); busy = false; $('go').disabled = false; checkStale(); }
   });
-  ['occ', 'cats', 'where'].forEach(id => Trendie.chips($(id), false, () => { draw(); checkStale(); }));
+  ['occ', 'where'].forEach(id => Trendie.chips($(id), false, () => { draw(); checkStale(); }));
+  Trendie.chips($('cats'), true, () => { pickExample(); checkStale(); $('err').textContent = ''; $('q').focus(); });
   Trendie.chips($('budget'), true, () => { draw(); checkStale(); });
   $('q').addEventListener('input', checkStale);
 
@@ -433,8 +470,7 @@
     fillForm(q);
     drawReceipt();
     if (!q) {
-      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>What are we shopping for?</h2><p class="hint">Type a vibe above (or just pick a category) and hit Search.</p></div>`;
-      $('q').focus();
+      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>What are we shopping for?</h2><p class="hint">Pick a category above, describe it, and hit Search.</p></div>`;
       return;
     }
     q.where = Array.isArray(q.where) ? q.where : ['online'];
