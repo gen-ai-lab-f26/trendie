@@ -230,15 +230,23 @@ if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
     return data;
   };
 
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 20000);
+  // Each search gets its own time limit (Dec 5): the in-store search is often the slow one, and a single shared
+  // 20s limit used to cancel BOTH, so the shopper got nothing. Now a slow in-store search is dropped at 15s and the
+  // online results still come back (online gets up to 25s). Only if both fail is it an error.
+  const nearCtl = new AbortController(), onlineCtl = new AbortController();
+  const tNear = setTimeout(() => nearCtl.abort(), 15000);
+  const t = setTimeout(() => onlineCtl.abort(), 25000);
   try {
     const [near, online] = await Promise.allSettled([
-      wantNear ? serp({ tbs: "mr:1,local_avail:1" }, ctl.signal) : Promise.resolve(null),
-      wantOnline ? serp({}, ctl.signal) : Promise.resolve(null),
+      wantNear ? serp({ tbs: "mr:1,local_avail:1" }, nearCtl.signal) : Promise.resolve(null),
+      wantOnline ? serp({}, onlineCtl.signal) : Promise.resolve(null),
     ]);
     const nearData = near.status === "fulfilled" ? near.value : null;
-    const onlineData = online.status === "fulfilled" ? online.value : null;
+    let onlineData = online.status === "fulfilled" ? online.value : null;
+    // only "In person" was picked and that search failed: fall back to the normal search instead of returning nothing
+    if (!nearData && !onlineData && wantNear && !wantOnline) {
+      try { onlineData = await serp({}, onlineCtl.signal); } catch { /* reported below */ }
+    }
     if (!nearData && !onlineData) {
       const why = [near, online].map((x: any) => x.status === "rejected" ? x.reason?.message : "").filter(Boolean)[0];
       return json({ error: "Search failed: " + (why || "no results") }, 502);
@@ -258,6 +266,6 @@ if (!(globalThis as any).__TRENDIE_TEST__) Deno.serve(async (req) => {
   } catch (e) {
     return json({ error: "Search timed out, try again" }, 504);
   } finally {
-    clearTimeout(t);
+    clearTimeout(t); clearTimeout(tNear);
   }
 });
