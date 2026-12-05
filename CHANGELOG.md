@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~12:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~12:30 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -267,6 +267,16 @@ Last updated: Sat Dec 5, 2026, ~12:15 PM ET, by Lia (written with Claude). Earli
 - **`vibe.html` now redirects to `results.html`**, so every old link (login, sign-up, Style DNA, cart, home) still works. **Taskbar:** "Find outfits" + "My picks" became one **Shop** button (`ui.js`, cache tag `ui.js?v=11` on the Shop page; other pages pick it up within ~10 minutes).
 - No account yet with a search? The page says "What are we shopping for?" and focuses the box instead of bouncing you to a form.
 - **How it was checked:** headless browser with a fake account and a fake search function (no real SerpApi calls): vibe.html lands on Shop; last search refilled; Bottoms / $50 / Outerwear / Resale only filter correctly with no search; new words show the "press Search" note; Search shows the progress bar, runs exactly 1 search, shows the new picks on the same page; Add to bag updates the receipt; taskbar shows Shop; no sideways scroll on a phone; no page errors (TEST_LOG check 18). **Not yet checked on the live site with a real search.**
+
+### Sat Dec 5 (~12:30 PM ET): one category per search, Lia
+- **The problem:** picking Tops + Bottoms + Shoes sent Google one mashed-up search ("women's sexy 90's tops bottoms shoes"), so Google returned mostly one kind of thing, and every pick was labeled with the first category. Occasion chips weren't used in the search at all.
+- **Lia's call:** search item by item. The Shop box is now 2 steps: **1. What are you looking for?** (pick ONE: Tops, Bottoms, Dresses, Outerwear, Shoes, Bags; required) → **2. Describe it** → Search. Still 1–2 SerpApi searches per search, so the cost doesn't change (~$0.06).
+- The category adds one plain word to the Google search (top / pants / dress / jacket / shoes / bag), unless what you typed already names a piece of that category ("brown suede mini skirt" in Bottoms stays as is). Your style DNA no longer adds "key pieces" to a search, since those could be another category; it still adds colors/fabrics/vibe words.
+- **Every pick is tagged with the category you searched**, and pieces whose title clearly names another category are dropped (socks in a Tops search, a skirt in Shoes). If nothing fits at all, it shows everything rather than an empty page. The count says "12 tops", "8 shoes", etc.
+- **Occasion now counts:** the first occasion adds one word to short searches (Date → "date night", Work → "office", Going out → "going out", Event → "formal", Class/Everyday → "casual").
+- Example text in the box changes with the category you pick ("knee-high brown boots" for Shoes). Changing the category marks the search as stale ("press Search for fresh picks").
+- No changes to `shop-search` or any Supabase function (nothing to redeploy).
+- **How it was checked:** headless browser with a fake account and a fake search function: Search with no category asks you to pick one (0 searches spent); category chips are single-pick; a Tops search sent `"sexy 90s brown date night"` + `top` and showed only the 4 tops (socks and skirt dropped); switching to Bottoms marks it stale; "brown suede mini skirt" in Bottoms sent no extra category word and showed only the skirt; no sideways scroll on a phone; no page errors (TEST_LOG check 19). **Not yet checked with a real search.**
 
 ## How the code is laid out
 
