@@ -23,7 +23,7 @@
 4. **Real search:** code runs Google Shopping from New York (via SerpApi). There's one online search and one with Google's *available nearby* filter. Online-only sellers (eBay, Etsy, Depop…) never count as in person. Code drops anything with no photo or price, anything over budget, anything in the wrong department, and a 5th piece from the same store. The same listing in different sizes shows once.
 5. **Claude ranks:** up to 40 real products get a 0–10 "how you is this?" score against her style DNA and her ♡ saves, each with a one-line reason. Clashes are cut. If Claude fails, she still gets the real results in Google's order.
 6. **Live stock in her size:** tap a pick to see which stores carry it, at what price, and whether *her* size exists.
-7. **Dressing room (Lia):** her ♡ saved pieces spin on a rack. She pins them onto an outfit board as polaroids (top, bottom or dress, shoes, extra), with her host cheering her on. Then she can **Save as fit** or **Add outfit to bag**.
+7. **Dressing room (Lia):** her ♡ saved pieces spin on a rack. She pins them onto an outfit board as polaroids (top, bottom or dress, shoes, extra), with a running total. Then she can **Save as fit** or **Add outfit to bag**.
 8. **Bag → receipt + route:** a receipt-style cart with each item linked to its real product page and each store linked to Google Maps. She checks price and size herself and buys on the store's own site or in person.
 
 ## 3. Core claim
