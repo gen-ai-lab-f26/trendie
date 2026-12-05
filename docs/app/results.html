@@ -194,6 +194,9 @@
     $('fitBtn').hidden = cart.length < 2;
   }
 
+  // every pick must show its real photo: one that fails to load (dead link, blocked image) is dropped, not shown as 👗
+  const broken = new Set();
+  window.trendieBrokenPhoto = (img) => { broken.add(img.dataset.k); img.closest('.item')?.remove(); const n = $('grid').querySelectorAll('.item').length; const cn = (q?.cats || []).length === 1 ? CAT_NAME[q.cats[0]] : 'picks'; $('count').textContent = `${n} ${cn}`; };
   function draw() {
     // the chips on top filter what's already loaded, for free; only the Search button spends a search
     const where = Trendie.picked($('where')), max = maxBudget();
@@ -203,6 +206,7 @@
       if (where.length === 1 && where[0] === 'online' && !online) return false;
       if (max && Number(it.price) > max) return false;
       if (resaleOnly && it.store.kind !== 'resale') return false;
+      if (broken.has(key(it)) || (it.live && !it.img)) return false;
       return true;
     });
     // results already come best match first; lowest price re-sorts a copy
@@ -219,7 +223,7 @@
       const inCart = cart.some(c => key(c) === key(it));
       const isSaved = saved.some(c => key(c) === key(it));
       return `<article class="item">
-        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('👗')">` : (it.emoji || '👗')}</div>
+        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" data-k="${esc(key(it))}" onerror="trendieBrokenPhoto(this)">` : (it.emoji || '👗')}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
@@ -305,13 +309,24 @@
 
   function show() {
     const live = Array.isArray(q.live) && q.live.length ? fromLive(q.live) : null;
-    results = live ? onlyCategory(live) : TrendieCatalog.search(me, q);
+    results = live ? onlyCategory(live) : [];
     // the Dressing room's "Active picks" tab reads this copy (Lia, Dec 2)
     Trendie.local('active:' + me.id, results.slice(0, 30).map(it => ({ ...Trendie.outfitItem(it), why: it.why || '' })));
     $('banner').innerHTML = live
       ? (q.ranked ? 'Ranked for you by Trendie AI, using your Pinterest + the pieces you saved. ' : '') + 'Real products from Google Shopping, searched from NYC. Prices change, so tap an item to check it before you buy. “In person” means Google found it at a store near you or the brand has NYC stores; call ahead for stock.'
-      : `Heads up: these are <b>sample items</b> at real NYC stores${q.live_error ? ' (live search didn\'t work this time: ' + esc(q.live_error) + ')' : ''}. Prices and stock aren't real, so check the store before you go.<button type="button" class="btn" id="retryLive">🔄 Get real products</button>`;
+      : '';
+    if (!live) {
+      $('count').textContent = '';
+      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>The stores didn't answer 😩</h2><p class="hint">${q.live_error ? 'Google Shopping was too slow or busy this time. ' : 'No real products matched that search. Try fewer words or a bigger budget. '}Nothing was charged to your bag.</p><button type="button" class="btn" id="retryLive">🔄 Try again</button></div>`;
+      return;
+    }
     draw();
+  }
+
+  // one live search, retried once if it fails (Google Shopping is sometimes slow, especially the in-store search)
+  async function liveSearch(args, onRetry) {
+    try { return await Trendie.shopSearch(args); }
+    catch (err) { onRetry && onRetry(); return await Trendie.shopSearch(args); }
   }
 
   // run the real search from here: for searches saved before live search existed, or to retry one that failed
@@ -320,7 +335,7 @@
     $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>Getting real products…</h2><p class="hint">Checking stores near you and online shops. This takes about 10–20 seconds.</p></div>`;
     $('banner').textContent = '';
     try {
-      const live = await Trendie.shopSearch({ q: q.style_words || q.q || (q.occasion || []).join(' '), cats: q.cat_word ? [q.cat_word] : q.cats, budget: q.budget || me.budget, dept: me.dept, where: q.where,
+      const live = await liveSearch({ q: q.style_words || q.q || (q.occasion || []).join(' '), cats: q.cat_word ? [q.cat_word] : q.cats, budget: q.budget || me.budget, dept: me.dept, where: q.where,
         saved: saved.map(x => x.name).filter(Boolean).slice(-25) });
       q.live = live.items; q.live_q = live.q; q.ranked = !!live.ranked; delete q.live_error;
     } catch (err) { q.live = null; q.live_error = err.message; }
@@ -445,10 +460,16 @@
       try {
         const words = withOccasion(withStyle(text), search.occasion);
         if (words !== text) search.style_words = words;
-        const live = await Trendie.shopSearch({ q: words, cats: search.cat_word ? [search.cat_word] : [], budget: search.budget || me.budget, dept: me.dept, where,
-          saved: saved.map(x => x.name).filter(Boolean).slice(-25) });
+        const live = await liveSearch({ q: words, cats: search.cat_word ? [search.cat_word] : [], budget: search.budget || me.budget, dept: me.dept, where,
+          saved: saved.map(x => x.name).filter(Boolean).slice(-25) }, () => { if ($('loadMsg')) { waiting = true; $('loadMsg').textContent = 'Stores are slow today, trying again…'; } });
         search.live = live.items; search.live_q = live.q; search.ranked = !!live.ranked;
       } catch (err) { search.live = null; search.live_error = err.message; }
+      if (!search.live || !search.live.length) {
+        // keep your last real picks on screen (and saved); just say what happened
+        $('err').textContent = search.live_error ? 'The stores didn\'t answer this time (Google Shopping was slow). Your last picks are still below. Try Search again in a moment.' : 'No real products matched that. Try fewer words or a bigger budget.';
+        if (q && Array.isArray(q.live) && q.live.length) show(); else { q = search; show(); }
+        return;
+      }
       try { await Trendie.saveProfile({ last_search: search }); } catch (err) { /* still show the picks */ }
       q = search; show(); attention();
     } catch (err) {
@@ -480,7 +501,7 @@
     attention();
   });
 
-  $('banner').addEventListener('click', (e) => { if (e.target.closest('#retryLive')) fetchLive(); });
+  $('grid').addEventListener('click', (e) => { if (e.target.closest('#retryLive')) fetchLive(); });
   $('sort').addEventListener('change', (e) => { sort = e.target.value; draw(); });
 
   $('filters').addEventListener('click', (e) => {
