@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~1:40 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~2:45 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -295,6 +295,10 @@ Last updated: Sat Dec 5, 2026, ~1:40 PM ET, by Lia (written with Claude). Earlie
   - **Every pick must show its real photo:** a photo that fails to load (dead link, blocked image) drops that pick instead of showing 👗; live picks with no photo are never shown.
 - **`shop-search` (Supabase function):** each Google search now has its own time limit: in-store 15s, online 25s. A slow in-store search no longer kills the online results. If only "In person" was picked and it fails, it falls back to the online search. **Deploy status:** the new code is pasted into the dashboard editor but Lia has to press **Deploy updates** herself (Claude isn't allowed to deploy). Until then the repo file is ahead of the live function.
 - **How it was checked:** headless browser with a fake account: saved search with one dead photo link → that pick is dropped, 0 emoji stand-ins; first search attempt fails → retried automatically, picks shown (2 searches); both attempts fail → last real picks stay, honest message, 0 sample items; a 404 photo in new results drops that pick; no page errors (TEST_LOG check 20). `shop-search` change type-checks clean (TypeScript transpile, 0 errors). **Not yet checked with real searches per category** (needs a logged-in account).
+
+### Sat Dec 5 (~2:45 PM ET): Lia's shop-search fix deployed, Chris (with Claude)
+- Lia's `shop-search` change (separate time limits: in-store 15s, online 25s, plus an "In person only" fallback) was on GitHub but **not live**: Supabase was still running the Dec 2 version. Deployed it from the Supabase dashboard with Chris's OK; the live code now matches GitHub exactly (SHA-256 checked). 20 tests pass.
+- Reminder for both of us: edge function changes (`supabase/functions/…`) only go live after a deploy in the Supabase dashboard. Pushing to GitHub isn't enough.
 
 ## How the code is laid out
 
