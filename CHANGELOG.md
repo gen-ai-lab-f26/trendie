@@ -1,13 +1,13 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~11:15 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sat Dec 5, 2026, ~12:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
 - **Live app:** https://gen-ai-lab-f26.github.io/trendie/app/ (GitHub Pages, served from `docs/`)
 - **Product Page:** https://gen-ai-lab-f26.github.io/trendie/ (`docs/index.md`, still the template placeholder)
-- **Flow that works end to end:** landing → setup wizard (profile + Pinterest pins) → Lia's closet doors → Claude reads your Pinterest once ("style DNA") → vibe search → picks page with a live receipt → cart / shopping route.
+- **Flow that works end to end:** landing → setup wizard (profile + Pinterest pins) → Claude reads your Pinterest once ("style DNA") → **Shop** (search box + filters on top, picks + live receipt below, one page since Dec 5) → Dressing room / cart / shopping route.
 - **Real product search** (Google Shopping via SerpApi, from NYC) is live and returning real photos.
 - **New Dec 2 (Lia): the Dressing room** (`docs/app/dressing.html`) replaces the separate Saved and My fits pages. It opens behind curtains, has the revolving rack of saved pieces, and an **outfit board** where you pin pieces as small polaroids (no doll or host girl anymore: removed Dec 5). Tabs: Active picks · Saved ♥ · My fits. Filters: All · Tops · Bottoms · Dresses · Shoes · Extras. The paper-doll try-on was tried and dropped (real product photos are on models, so they couldn't be cut out cleanly).
 - **For Chris (Dec 2, ~8:45 PM):**
@@ -257,6 +257,16 @@ Last updated: Sat Dec 5, 2026, ~11:15 AM ET, by Lia (written with Claude). Earli
 - Left in place on purpose: the `profiles.avatar` column (unused, harmless) and the 4 doll images in `docs/app/dolls/` (unused; can be deleted from GitHub anytime).
 - **Smaller, less scrolling:** board polaroids are 3 across instead of 2 (board column 380 → 330px, no empty space saved for the doll), closet cards are smaller (min 150 → 120px wide, so ~6 per row instead of ~5), smaller buttons under the board. Cache tag `doll.js?v=6`.
 - **How it was checked:** headless browser with a fake account: curtains, pinning 4 pieces, dress replaces bottom, rack pin, Save as fit, Add outfit to bag, Pin it up, board kept after reload, no sideways scroll on a phone, no page errors (TEST_LOG check 17). Sorting re-run: 30 real-style titles + Chris's DXL cases all right.
+
+### Sat Dec 5 (~12:15 PM ET): one Shop page (search + filters + results), Lia
+- **Why:** the separate "What's the vibe?" form page, then a loading screen, then a picks page, felt slow; changing anything meant going back to the form. Lia approved a wireframe: one page with the search on top and results below.
+- **`results.html` is now the Shop page:** a one-line search box + **Search →** button, then chip rows for Occasion, Looking for, Shop (In person / Online) and Max per piece ($50 / $100 / $200 / Any). Below: the same picks grid and live receipt as before (♡ Save, Add to bag, live stock, "why it fits you", Attention shoppers popup, all unchanged). The search runs right on the page with the same progress messages; no page change.
+- **Filters are free:** Looking for, Shop, Max per piece and a new **Resale only** chip filter the picks already loaded (no SerpApi search). If you change something the loaded picks can't answer (new words, a different occasion, a category or store type you didn't search, a higher budget), a pink note says "press Search for fresh picks" and the button pulses. Only Search spends a search (~$0.06).
+- Moved over from `vibe.html` unchanged: example placeholder text, adding your style DNA + saved-piece words to vague searches, reading the Pinterest in the background for new accounts, the "Shopping near SoHo for your … vibe" line. "Outerwear" uses jacket/coat/blazer/cardigan words; the other categories use `TrendieDoll.slotOf` (loads `doll.js?v=6`).
+- Removed: the "You searched: … ✏️ Edit" line and the "New search" link (the box shows your search now), and the All / In person / Online row inside the catalog (moved up into Shop).
+- **`vibe.html` now redirects to `results.html`**, so every old link (login, sign-up, Style DNA, cart, home) still works. **Taskbar:** "Find outfits" + "My picks" became one **Shop** button (`ui.js`, cache tag `ui.js?v=11` on the Shop page; other pages pick it up within ~10 minutes).
+- No account yet with a search? The page says "What are we shopping for?" and focuses the box instead of bouncing you to a form.
+- **How it was checked:** headless browser with a fake account and a fake search function (no real SerpApi calls): vibe.html lands on Shop; last search refilled; Bottoms / $50 / Outerwear / Resale only filter correctly with no search; new words show the "press Search" note; Search shows the progress bar, runs exactly 1 search, shows the new picks on the same page; Add to bag updates the receipt; taskbar shows Shop; no sideways scroll on a phone; no page errors (TEST_LOG check 18). **Not yet checked on the live site with a real search.**
 
 ## How the code is laid out
 
