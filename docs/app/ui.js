@@ -81,13 +81,14 @@
     // App pages (behind the login) get the full row in the order you shop. Other pages start with the
     // logged-out row and switch to the full row once we know you're logged in.
     const APP = ['vibe.html', 'results.html', 'dressing.html', 'saved.html', 'fits.html', 'cart.html', 'taste.html'];
-    const page = (location.pathname.split('/').pop() || 'index.html');
+    let page = (location.pathname.split('/').pop() || 'index.html');
+    if (page === 'vibe.html') page = 'results.html';
     const inApp = APP.includes(page);
     const quick = [
       { href: 'index.html', text: 'Trendie', icon: 'hanger' },
-      { href: 'vibe.html', text: 'Find outfits', icon: 'search' },
-      { href: 'results.html', text: 'My picks', icon: 'hanger' },
-      // Dressing room (Lia, Dec 2): paper-doll try-on, with Saved and My fits as tabs inside it
+      // Shop (Lia, Dec 5): search, filters and picks on one page (was Find outfits + My picks)
+      { href: 'results.html', text: 'Shop', icon: 'search' },
+      // Dressing room (Lia, Dec 2): rack + outfit board, with Saved and My fits as tabs inside it
       { href: 'dressing.html', text: 'Dressing room', icon: 'dress', count: 'saved' },
       { href: 'cart.html', text: 'Bag', icon: 'bag', count: 'bag' },
       { href: 'taste.html', text: 'Style DNA', icon: 'pet' },
