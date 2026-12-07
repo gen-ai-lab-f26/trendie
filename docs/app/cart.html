@@ -32,6 +32,7 @@
   .card .picks a.pick { font-family: inherit; font-weight: 400; }
   .card .picks a.pick, .pick { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-decoration: none; background: #fff; padding: 4px 8px 4px 4px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
   .pick[href]:hover span { color: var(--hot); text-decoration: underline; }
+  .pick span .vl { display: block; font-style: normal; font-weight: 600; font-size: 12px; color: var(--hot); }
   .pick img { width: 44px; height: 44px; object-fit: contain; background: #fff; }
   .back-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 </style>
@@ -65,7 +66,7 @@
       </div>
     </section>
   </div>
-  <p class="banner">Store names open Google Maps. Item photos link to the product page so you can check price and stock before you go.</p>
+  <p class="banner">📍 Store names open Google Maps. 🔗 “View item” opens the product page so you can check price and stock before you go.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -99,7 +100,7 @@
         : g.store.name + ' ' + g.store.hood + ' New York');
       return `<div class="stop"><div class="pin"><span>${online ? '@' : i + 1}</span></div><div>
         <h3>${online ? esc(g.store.name) + ' (online)' : `<a href="${link}" target="_blank" rel="noopener">${esc(g.store.name)}, ${esc(g.store.address || (g.store.hood === 'NYC' ? 'nearest store' : g.store.hood))} ↗</a>`}</h3>
-        <div class="picks">${g.items.map(x => `<a class="pick" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ''}>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(x.name)}</span></a>`).join('')}</div></div></div>`;
+        <div class="picks">${g.items.map(x => `<a class="pick" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ''}>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(x.name)}${x.link ? '<em class="vl">🔗 View item ↗</em>' : ''}</span></a>`).join('')}</div></div></div>`;
     }).join('');
   }
   $('lines').addEventListener('click', (e) => {
