@@ -52,11 +52,22 @@ Baseline: ChatGPT with web search, same request ("outfits that match my style, u
 | Real products with working links and prices | ✅ 8 products, but one pair of jeans had two different prices | ✅ 24 real products, price from the listing |
 | "Which store near NYU has it in my size M?" | Couldn't say; online only | 📦 Live stock in my size, per item |
 
-Automated checks: **17 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
+Automated checks: **20 tests passing** across the search, ranking, stock and style-DNA code (sizes, links, store caps, ranking, prompt parsing).
 
 ### Outside testers
 
-<p class="todo">⏳ Running Dec 2–7: 2–3 NYU students outside the team, starting with Bhoomika, using it with no coaching. We'll log what they did and where they got stuck.</p>
+Three people outside the team used the live app on Sun Dec 6 with no coaching: a post-grad interior designer, a high school student and a woman in corporate America in her 50s.
+
+| What they ran into | What we changed |
+| --- | --- |
+| **All three skipped the 1-2-3 steps** on the Shop page, and one was confused that you search one category at a time. | Each step is now a big numbered box. Until you pick a category, Search says "Pick a category first ↑" and step 2 shakes. |
+| **Nobody wanted eBay** in their results. | New "Hide:" chips on the catalog (eBay, Amazon, Walmart, Shein, Temu). eBay is hidden to start, and your choice is remembered. |
+| **Save was hard to find** (only at the bottom of each card), and one wanted it called "Save for later". | "♡ Save for later" now sits on every product photo. |
+| **Couldn't find the closet** after saving. | A big "👗 Go to my closet →" button under the receipt. |
+| A piece can be in a store **and** online. | Store picks now show both tags. |
+| Waiting for results felt long. | Not fixed yet: a search takes about 10–20 seconds because it checks real stores; the loading bar says so. |
+
+What they liked: it's simple, it shows sizes, and the style DNA felt accurate. Honest gap: none of the three is our exact target user (an NYU student who shops like Bhoomika).
 
 ### What broke, and what we changed
 
@@ -107,12 +118,16 @@ Our own test run surfaced the "0 in-person picks" bug above, and we fixed it the
 
 ### Final demo · December 8
 
-<p class="todo">⏳ What shipped, what testers changed, and what we'd do next.</p>
+**What shipped:** sign up with your Pinterest → Claude reads your style DNA once → the **Shop** page (pick an occasion, pick one category, describe it) → real NYC picks from Google Shopping, ranked for your taste, with live stock in your size → **♡ Save for later** → the **Dressing room** (a revolving rack of saved pieces and an outfit board you pin polaroids to) → **Add outfit to bag** → a bag with store links and a shopping route. If the stores are slow it retries once, and it never shows fake products.
+
+**What testers changed:** louder 1-2-3 steps, a way to hide stores like eBay, Save for later on the photo, a Go to my closet button, and both "in person" and "online" tags (table above).
+
+**What we'd do next:** make searches faster (cache repeat searches and show the first results while the rest load), let you search more than one category at once without mixing results, and test with more NYU students who shop like Bhoomika.
 
 ## Who did what
 
 **Chris Volpe:** backend and AI: Supabase accounts and database, the style-DNA, live search, AI ranking and stock-check functions, sizing, the Win98 UI and navigation, automated tests, this page.
 
-**Lia Kostas:** the closet-doors opening (retired Dec 1 to make the flow faster), the ♡ Save button and Saved rack page, the testing plan (TEST_LOG), and the avatar paper-doll try-on (in progress).
+**Lia Kostas:** the Dressing room (revolving rack + outfit board), the one-page Shop redesign (3 steps, one category per search), ♡ Save for later, the "never show fake products" photo/retry fix, the outside tester sessions and the fixes they led to, the testing plan (TEST_LOG), and the first closet-doors opener (retired Dec 1).
 
 Models and tools used: Claude (`claude-sonnet-5-5`) for style DNA and taste ranking, SerpApi (Google Shopping and Google Immersive Product), Supabase (auth, Postgres with row level security, edge functions), GitHub Pages, 98.css-inspired styling, and Claude for coding help.
