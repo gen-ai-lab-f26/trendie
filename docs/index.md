@@ -27,7 +27,7 @@ From "saw it on Pinterest" to "bought it in SoHo": Trendie reads your Pinterest 
 <div class="live"><iframe src="app/index.html" title="Trendie, live" loading="lazy"></iframe></div>
 <p class="cap">↑ That's the real app, live. Click around, or <a href="https://gen-ai-lab-f26.github.io/trendie/app/">open it full screen</a>.</p>
 
-<p class="todo">📼 90-second demo video: link coming before Dec 8. A recorded run on a real search goes here after our Dec 2–7 tests.</p>
+<p class="cap">📼 <a href="https://drive.google.com/file/d/1Vb3KLOeGsZWEMDUd-RAv4AowrAOOJQv9/view?usp=sharing">Watch the 90-second demo video</a>: sign up, style DNA, one real search, the Dressing room, the bag and the shopping route.</p>
 
 ## How it works
 
