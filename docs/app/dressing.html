@@ -94,6 +94,10 @@
   .piece.on .badge { background: var(--hot); }
   .piece .corner { position: absolute; top: 3px; right: 3px; width: 30px; height: 30px; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 16px; display: grid; place-items: center; }
   .piece .corner[aria-pressed="true"] { background: var(--hot); color: #fff; }
+  .piece .move { margin: 0 6px 6px; font-family: inherit; font-weight: 700; font-size: 12px; padding: 5px 4px; border: 2px solid var(--ink); background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .piece .move:hover { background: var(--hot); color: #fff; }
+  .bagbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff0f6; border: 2px dashed var(--hot); padding: 6px 10px; font-size: 14px; }
+  .bagbar .btn { font-size: 13px; padding: 5px 10px; min-height: 34px; }
   .fitcard { background: #fff; border: 3px solid var(--ink); padding: 10px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
   .fitcard .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; aspect-ratio: 1; background: #f4eef0; border: 2px solid var(--ink); }
   .fitcard .collage div { background: #fff; display: grid; place-items: center; overflow: hidden; font-size: 30px; }
@@ -151,6 +155,7 @@
         <button type="button" role="tab" data-tab="active">Active picks <span class="n" id="nActive"></span></button>
         <button type="button" role="tab" data-tab="saved">Saved ♥ <span class="n" id="nSaved"></span></button>
         <button type="button" role="tab" data-tab="fits">My fits <span class="n" id="nFits"></span></button>
+        <button type="button" role="tab" data-tab="bag">Bag 🛍 <span class="n" id="nBag"></span></button>
       </div>
       <div class="filters" id="filters">
         <span class="lbl">Show</span>
@@ -271,21 +276,29 @@
     $('nSaved').textContent = saved.length ? `(${saved.length})` : '';
     const fits = Array.isArray(me.outfits) ? me.outfits : [];
     $('nFits').textContent = fits.length ? `(${fits.length})` : '';
+    const bag = Array.isArray(me.cart) ? me.cart : [];
+    $('nBag').textContent = bag.length ? `(${bag.length})` : '';
     $('tabs').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     $('filters').hidden = tab === 'fits';
     if (tab === 'fits') return drawFits();
-    const all = tab === 'active' ? active : saved;
+    const all = tab === 'active' ? active : tab === 'bag' ? bag : saved;
     const list = all.filter(it => filter === 'all' || TrendieDoll.slotOf(it) === filter);
     if (!list.length) {
       $('shelf').innerHTML = `<div class="empty">${all.length ? '<h2>Nothing in this group</h2><p class="hint">Try another filter.</p>'
+        : tab === 'bag' ? '<h2>Your bag is empty</h2><p class="hint">Hit “Add to bag” on a pick, or bag an outfit from the board.</p><a class="btn" href="results.html">Go shopping →</a>'
         : tab === 'active' ? '<h2>No active picks</h2><p class="hint">Run a search and your picks show up here.</p><a class="btn" href="vibe.html">Find outfits →</a>'
         : '<h2>Nothing saved yet</h2><p class="hint">Hit “♡ Save” on a pick to hang it on your rack.</p><a class="btn" href="results.html">Go to my picks →</a>'}</div>`;
       return;
     }
-    $('shelf').innerHTML = list.map(it => {
+    // Bag tab (Lia, Dec 7): what's in your bag, pinnable like anything else, with a "Move to saved" button
+    const bagTotal = bag.reduce((t, c) => t + (Number(c.price) || 0), 0);
+    const top = tab === 'bag' ? `<div class="bagbar"><span><b>${bag.length}</b> in your bag · <b>$${bagTotal}</b> · tap one to pin it up</span><a class="btn" href="cart.html">Check out my route →</a></div>` : '';
+    $('shelf').innerHTML = top + list.map(it => {
       const on = isOn(it), k = esc(key(it));
       const isSaved = saved.some(c => key(c) === key(it));
-      const corner = tab === 'active'
+      const corner = tab === 'bag'
+        ? `<button type="button" class="corner" data-unbag="${k}" aria-label="Remove ${esc(it.name)} from bag">✕</button>`
+        : tab === 'active'
         ? `<button type="button" class="corner" data-save="${k}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥' : '♡'}</button>`
         : `<button type="button" class="corner" data-unsave="${k}" aria-label="Remove ${esc(it.name)} from saved">✕</button>`;
       return `<article class="piece${on ? ' on' : ''}">
@@ -294,6 +307,7 @@
         </button>
         <span class="badge">${on ? 'On the board' : esc(SLOT_NAME[TrendieDoll.slotOf(it)])}</span>
         ${corner}
+        ${tab === 'bag' ? `<button type="button" class="move" data-tosave="${k}">♡ Move to saved</button>` : ''}
       </article>`;
     }).join('');
   }
@@ -325,7 +339,7 @@
     for (const it of items) if (!cart.some(c => key(c) === key(it))) { cart.push(piece(it)); added++; }
     try {
       me = await Trendie.saveProfile({ cart });
-      TrendieUI.Sound.chaChing(); TrendieUI.pet();
+      TrendieUI.Sound.chaChing(); TrendieUI.pet(); drawShelf();
       const msg = added ? `<b>${esc(label)}</b> is in your bag.` : `Everything in <b>${esc(label)}</b> was already in your bag.`;
       if (await TrendieUI.dialog({ title: 'In your bag', icon: 'info', text: msg, ok: 'See my route →', cancel: 'Keep styling' })) location.href = 'cart.html';
     } catch (err) { TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(Trendie.niceError ? Trendie.niceError(err) : err.message), ok: 'OK' }); }
@@ -349,14 +363,25 @@
     drawShelf();
   });
   $('shelf').addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-wear],[data-save],[data-unsave],[data-tryfit],[data-bagfit],[data-delfit]'); if (!t) return;
-    const pool = tab === 'active' ? active : saved;
+    const t = e.target.closest('[data-wear],[data-save],[data-unsave],[data-tosave],[data-unbag],[data-tryfit],[data-bagfit],[data-delfit]'); if (!t) return;
+    const pool = tab === 'active' ? active : tab === 'bag' ? (me.cart || []) : saved;
     if (t.dataset.wear) { const it = pool.find(c => key(c) === t.dataset.wear); if (it) toggle(it); return; }
     if (t.dataset.save) {
       const it = active.find(c => key(c) === t.dataset.save); if (!it) return;
       if (saved.some(c => key(c) === key(it))) saved = saved.filter(c => key(c) !== key(it));
       else { saved.push({ ...piece(it), why: it.why || '' }); TrendieUI.pet(); }
       TrendieUI.Sound.pop(); Trendie.local('saved:' + me.id, saved); // also syncs to your account
+      drawAll(); return;
+    }
+    if (t.dataset.tosave || t.dataset.unbag) {
+      // take it out of the bag; "Move to saved" also hangs it on your rack
+      const k = t.dataset.tosave || t.dataset.unbag;
+      const it = (me.cart || []).find(c => key(c) === k); if (!it) return;
+      if (t.dataset.tosave && !saved.some(c => key(c) === k)) { saved.push({ ...piece(it), why: it.why || '' }); Trendie.local('saved:' + me.id, saved); }
+      t.disabled = true;
+      try { me = await Trendie.saveProfile({ cart: (me.cart || []).filter(c => key(c) !== k) }); }
+      catch (err) { t.disabled = false; TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(Trendie.niceError ? Trendie.niceError(err) : err.message), ok: 'OK' }); return; }
+      TrendieUI.Sound.pop(); if (t.dataset.tosave) TrendieUI.pet();
       drawAll(); return;
     }
     if (t.dataset.unsave) {
@@ -396,7 +421,7 @@
     const w = Trendie.local('worn:' + me.id);
     if (w && typeof w === 'object') board = w;
     const want = new URLSearchParams(location.search).get('tab');
-    tab = ['active', 'saved', 'fits'].includes(want) ? want : (active.length ? 'active' : 'saved');
+    tab = ['active', 'saved', 'fits', 'bag'].includes(want) ? want : (active.length ? 'active' : 'saved');
     drawAll();
   });
 }
