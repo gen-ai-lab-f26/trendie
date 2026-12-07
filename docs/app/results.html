@@ -42,6 +42,7 @@
   .stale[hidden] { display: none; }
   .btn.pulse { animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--hot); } }
+  .item .meta.itemlink { margin-top: 2px; font-weight: 600; }
   .filters .hide-lbl { font-weight: 800; font-size: 14px; margin-left: 6px; }
   .filters #hide { display: inline-flex; flex-wrap: wrap; gap: 6px; }
   .filters #hide .chip { font-size: 13px; min-height: 30px; padding: 3px 9px; }
@@ -264,7 +265,8 @@
       return `<article class="item">
         <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${alsoOnline ? '<span class="tag tag2">+ Online</span>' : ''}<button type="button" class="save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove from saved: ' : 'Save for later: '}${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save for later'}</button>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" data-k="${esc(key(it))}" onerror="trendieBrokenPhoto(this)">` : (it.emoji || '👗')}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
-        <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
+        <p class="meta">${online ? '🛒 ' + esc(it.store.name) + ' (online)' : `📍 <a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
+        ${it.link ? `<p class="meta itemlink">🔗 <a href="${esc(it.link)}" target="_blank" rel="noopener">View item ↗</a></p>` : ''}
         <p class="price">$${it.price}</p>
         <p class="why">${esc(it.why)}</p>
         ${it.sizes && it.sizes.length > 1 ? `<p class="sizes">Same piece, sizes listed: ${it.sizes.map(esc).join(', ')}</p>` : ''}
