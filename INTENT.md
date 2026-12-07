@@ -2,7 +2,7 @@
 
 *A 90s, Win98-styled shopping app for NYC students: it reads your Pinterest once, then finds real pieces you can buy this week, in a store near you or online, ranked by how much they look like you.*
 
-**Team:** Lia Kostas, Chris Volpe · **Status:** rewritten Wed Dec 2 to match the app as built (first draft was Nov 24); updated Sat Dec 5 for the one-page Shop
+**Team:** Lia Kostas, Chris Volpe · **Status:** rewritten Wed Dec 2 to match the app as built (first draft was Nov 24); updated Sat Dec 5 for the one-page Shop and Mon Dec 7 for the tester fixes, Bag tab and route
 
 ---
 
@@ -17,14 +17,14 @@
 - Screenshots, open tabs and memory hold it all together.
 
 **With Trendie (what's actually built):**
-1. **Sign up** with her department, sizes, budget and whether she's in NYC. No email step.
+1. **Sign up** with her department, sizes, budget, whether she's in NYC and the neighborhood she usually shops from. No email step.
 2. **Style DNA, once:** she links a public Pinterest board (or uploads 3+ pins). Claude reads it into a style profile: colors, fabrics, aesthetics, key pieces, never-wears. She sees it right after signing up and can edit it or redo it.
 3. **Shop (one page):** she picks one category (Tops, Bottoms, Dresses, Outerwear, Shoes, Bags), describes it in her own words, and sets occasion (class, date, going out, internship…), max price per piece, and In person / Online. Her picks show right below.
-4. **Real search:** code runs Google Shopping from New York (via SerpApi). There's one online search and one with Google's *available nearby* filter. Online-only sellers (eBay, Etsy, Depop…) never count as in person. Code drops anything with no photo or price, anything over budget, anything in the wrong department, and a 5th piece from the same store. The same listing in different sizes shows once.
+4. **Real search:** code runs Google Shopping from New York (via SerpApi). There's one online search and one with Google's *available nearby* filter. Online-only sellers (eBay, Etsy, Depop…) never count as in person. Code drops anything with no photo or price, anything over budget, anything in the wrong department, and a 5th piece from the same store. The same listing in different sizes shows once. A **Hide stores** filter lets her drop sellers she doesn't shop (eBay is hidden by default, after our outside testers asked for it).
 5. **Claude ranks:** up to 40 real products get a 0–10 "how you is this?" score against her style DNA and her ♡ saves, each with a one-line reason. Clashes are cut. If Claude fails, she still gets the real results in Google's order.
 6. **Live stock in her size:** tap a pick to see which stores carry it, at what price, and whether *her* size exists.
-7. **Dressing room (Lia):** her ♡ saved pieces spin on a rack. She pins them onto an outfit board as polaroids (top, bottom or dress, shoes, extra), with a running total. Then she can **Save as fit** or **Add outfit to bag**.
-8. **Bag → receipt + route:** a receipt-style cart with each item linked to its real product page and each store linked to Google Maps. She checks price and size herself and buys on the store's own site or in person.
+7. **Dressing room (Lia):** her ♡ saved pieces spin on a rack. She pins them onto an outfit board as polaroids (top, bottom or dress, shoes, extra), with a running total. Then she can **Save as fit** or **Add outfit to bag**. Her closet has four tabs: **Active picks** (her latest search), **Saved** (each piece has **Add to bag**), **My fits** and **Bag** (pin bag pieces too, or **Move to saved**).
+8. **Bag → receipt + shopping route:** a receipt-style cart, plus a route grouped by store. Each item links to its real product page and each store opens in Google Maps. She checks price and size herself and buys on the store's own site or in person.
 
 ## 3. Core claim
 We pull the steps between *discovering* a look and *buying* it into one flow. Christensen's **Law of Conservation of Attractive Profits**: when you integrate the fragmented steps of a value chain where the experience isn't good enough yet, you capture the value. Today TikTok and Pinterest own discovery, and Zara and Depop own the sale. Trendie owns the path between them: *"saw it on Pinterest" → "bought it in SoHo."*
