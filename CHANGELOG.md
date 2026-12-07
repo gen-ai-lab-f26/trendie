@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Dec 7, 2026, ~11:20 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Mon Dec 7, 2026, ~11:25 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -328,6 +328,7 @@ Last updated: Mon Dec 7, 2026, ~11:20 AM ET, by Lia (written with Claude). Earli
 - **Closet.exe has a 4th tab, "Bag 🛍 (n)"** (`dressing.html`, also opens with `dressing.html?tab=bag`). It shows what's in your bag with a strip on top ("2 in your bag · $144 · tap one to pin it up" + "Check out my route →"). Tap a piece to pin it on the outfit board, like the other tabs.
 - Each bag piece has **"♡ Move to saved"** (takes it out of the bag and hangs it on your rack) and a **✕** (just takes it out of the bag). The count updates on the tab; "Add outfit to bag" also updates it.
 - Tested headless with a fake account: 2 bag pieces show, pinning boots puts them on the board, Move to saved moves the tee to Saved, ✕ empties the bag ("Your bag is empty" + Go shopping), no overflow on a phone, no page errors.
+- **~11:25 AM: Saved tab got "🛍 Add to bag"** on each piece (it stays saved too). Once it's in the bag the button turns into a green "✓ In your bag". Tested headless: the Bag count goes up and the piece stays in Saved.
 
 ## How the code is laid out
 
