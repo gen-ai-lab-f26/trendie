@@ -96,6 +96,7 @@
   .piece .corner[aria-pressed="true"] { background: var(--hot); color: #fff; }
   .piece .move { margin: 0 6px 6px; font-family: inherit; font-weight: 700; font-size: 12px; padding: 5px 4px; border: 2px solid var(--ink); background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
   .piece .move:hover { background: var(--hot); color: #fff; }
+  .piece .move:disabled { background: #e8f6ee; color: #1d6b3f; border-color: #1d6b3f; box-shadow: none; cursor: default; }
   .bagbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff0f6; border: 2px dashed var(--hot); padding: 6px 10px; font-size: 14px; }
   .bagbar .btn { font-size: 13px; padding: 5px 10px; min-height: 34px; }
   .fitcard { background: #fff; border: 3px solid var(--ink); padding: 10px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
@@ -190,6 +191,7 @@
   const piece = (it) => Trendie.outfitItem(it);
   const onBoard = () => ORDER.map(s => board[s]).filter(Boolean);
   const isOn = (it) => onBoard().some(w => key(w) === key(it));
+  const inBag = (it) => (me.cart || []).some(c => key(c) === key(it));
 
   // ---------- curtains: open on click, then stay open for the rest of this visit ----------
   function openCurtains(now) {
@@ -308,6 +310,7 @@
         <span class="badge">${on ? 'On the board' : esc(SLOT_NAME[TrendieDoll.slotOf(it)])}</span>
         ${corner}
         ${tab === 'bag' ? `<button type="button" class="move" data-tosave="${k}">♡ Move to saved</button>` : ''}
+        ${tab === 'saved' ? (inBag(it) ? `<button type="button" class="move" disabled>✓ In your bag</button>` : `<button type="button" class="move" data-tobag="${k}">🛍 Add to bag</button>`) : ''}
       </article>`;
     }).join('');
   }
@@ -363,7 +366,7 @@
     drawShelf();
   });
   $('shelf').addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-wear],[data-save],[data-unsave],[data-tosave],[data-unbag],[data-tryfit],[data-bagfit],[data-delfit]'); if (!t) return;
+    const t = e.target.closest('[data-wear],[data-save],[data-unsave],[data-tosave],[data-unbag],[data-tobag],[data-tryfit],[data-bagfit],[data-delfit]'); if (!t) return;
     const pool = tab === 'active' ? active : tab === 'bag' ? (me.cart || []) : saved;
     if (t.dataset.wear) { const it = pool.find(c => key(c) === t.dataset.wear); if (it) toggle(it); return; }
     if (t.dataset.save) {
@@ -372,6 +375,15 @@
       else { saved.push({ ...piece(it), why: it.why || '' }); TrendieUI.pet(); }
       TrendieUI.Sound.pop(); Trendie.local('saved:' + me.id, saved); // also syncs to your account
       drawAll(); return;
+    }
+    if (t.dataset.tobag) {
+      // Saved tab (Lia, Dec 7): one tap puts the piece in your bag; it stays saved too
+      const it = saved.find(c => key(c) === t.dataset.tobag); if (!it || inBag(it)) return;
+      t.disabled = true;
+      try { me = await Trendie.saveProfile({ cart: (me.cart || []).concat([piece(it)]) }); }
+      catch (err) { t.disabled = false; TrendieUI.dialog({ title: 'Hmm', icon: 'warn', text: esc(Trendie.niceError ? Trendie.niceError(err) : err.message), ok: 'OK' }); return; }
+      TrendieUI.Sound.chaChing ? TrendieUI.Sound.chaChing() : TrendieUI.Sound.pop(); TrendieUI.pet();
+      drawShelf(); return;
     }
     if (t.dataset.tosave || t.dataset.unbag) {
       // take it out of the bag; "Move to saved" also hangs it on your rack
