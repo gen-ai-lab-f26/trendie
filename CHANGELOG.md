@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sun Dec 6, 2026, ~8:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Mon Dec 7, 2026, ~10:50 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -312,6 +312,12 @@ Last updated: Sun Dec 6, 2026, ~8:15 PM ET, by Lia (written with Claude). Earlie
 - **Product Page (`docs/index.md`):** tester section and "What shipped / what we'd do next" filled in (no more ⏳ boxes except the video), Lia's "Who did what" updated (no more avatar try-on), tests count 17 → 20.
 - **How it was checked:** headless browser, fake account + fake search (TEST_LOG check 21). All passed, no page errors, no sideways scroll on a phone. **Not yet checked on the live site with a real login.**
 - Still open: the 90-second video (link goes where the 📼 line is on the Product Page), slides 6 + 8 (Lia/Chris fill the tester cards and drop "DRAFT").
+
+### Mon Dec 7 (~10:50 AM ET): item link next to the store, Lia
+- **Shop picks:** under the name, each card now shows two clear lines: 📍 the store + location (opens Google Maps; online stores say "(online)") and 🔗 **View item ↗** (opens the product page). Before, the item link was only hidden in the title.
+- **Bag (`cart.html`):** every piece under a store now says "🔗 View item ↗" (the photo was already a link, but nothing said so). Banner text updated to match.
+- **Slides 6 + 8** (Lia asked): tester cards filled in with the 3 testers' roles, what tripped them and what we changed; "DRAFT" removed from the honest-call slide and the tester line added.
+- Checked in a headless browser with a fake account: card shows "📍 Zara, SoHo ↗" + "🔗 View item ↗" with the right link; bag shows "🔗 View item ↗"; no page errors.
 
 ## How the code is laid out
 
