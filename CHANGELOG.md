@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Sat Dec 5, 2026, ~2:45 PM ET, by Chris (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Sun Dec 6, 2026, ~8:15 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -299,6 +299,19 @@ Last updated: Sat Dec 5, 2026, ~2:45 PM ET, by Chris (written with Claude). Earl
 ### Sat Dec 5 (~2:45 PM ET): Lia's shop-search fix deployed, Chris (with Claude)
 - Lia's `shop-search` change (separate time limits: in-store 15s, online 25s, plus an "In person only" fallback) was on GitHub but **not live**: Supabase was still running the Dec 2 version. Deployed it from the Supabase dashboard with Chris's OK; the live code now matches GitHub exactly (SHA-256 checked). 20 tests pass.
 - Reminder for both of us: edge function changes (`supabase/functions/…`) only go live after a deploy in the Supabase dashboard. Pushing to GitHub isn't enough.
+
+### Sun Dec 6 (~8:15 PM ET): outside testers + the fixes they led to, Lia
+- **3 outside testers, no coaching** (Lia ran them Sun Dec 6): a post-grad interior designer, a high school student, a woman in corporate America in her 50s. Full notes in TEST_LOG section 3.
+- **Shop page (`results.html`) fixes from what they said:**
+  - **Louder 1-2-3 steps** (all three skipped them): each step is its own numbered box (green when done). Until a category is picked, the button reads "Pick a category first ↑"; pressing it shakes step 2 and spends no search.
+  - **Hide stores:** "Hide: eBay · Amazon · Walmart · Shein · Temu" chips in the catalog. eBay is hidden to start; the choice is remembered per account in this browser (`trendie:hide:<id>`). Free filter, no new search.
+  - **"♡ Save for later"** replaces "♡ Save" and sits on the bottom-right of every product photo (it was at the bottom of the card).
+  - **"👗 Go to my closet (n saved) →"** big pink button under the receipt → Dressing room's Saved tab.
+  - **Both tags:** a store pick that also has an online listing shows "In person · SoHo" + a green "+ Online".
+  - Not fixed: the search wait (~10–20s, real stores). Ideas for next: cache repeat searches, show first results early.
+- **Product Page (`docs/index.md`):** tester section and "What shipped / what we'd do next" filled in (no more ⏳ boxes except the video), Lia's "Who did what" updated (no more avatar try-on), tests count 17 → 20.
+- **How it was checked:** headless browser, fake account + fake search (TEST_LOG check 21). All passed, no page errors, no sideways scroll on a phone. **Not yet checked on the live site with a real login.**
+- Still open: the 90-second video (link goes where the 📼 line is on the Product Page), slides 6 + 8 (Lia/Chris fill the tester cards and drop "DRAFT").
 
 ## How the code is laid out
 
