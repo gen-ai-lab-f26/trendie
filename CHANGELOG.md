@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Dec 7, 2026, ~10:50 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Mon Dec 7, 2026, ~11:15 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -318,6 +318,11 @@ Last updated: Mon Dec 7, 2026, ~10:50 AM ET, by Lia (written with Claude). Earli
 - **Bag (`cart.html`):** every piece under a store now says "🔗 View item ↗" (the photo was already a link, but nothing said so). Banner text updated to match.
 - **Slides 6 + 8** (Lia asked): tester cards filled in with the 3 testers' roles, what tripped them and what we changed; "DRAFT" removed from the honest-call slide and the tester line added.
 - Checked in a headless browser with a fake account: card shows "📍 Zara, SoHo ↗" + "🔗 View item ↗" with the right link; bag shows "🔗 View item ↗"; no page errors.
+
+### Mon Dec 7 (~11:15 AM ET): shoe search showed jeans, Lia
+- **Bug:** searching Shoes + "sneakers" showed baggy jeans. A short search gets 2-3 of your saved style words added, and Lia's saved jeans gave "baggy / denim", so Google sent back jeans. Then, because *nothing* came back as shoes, the category filter gave up and showed everything.
+- **Fix (`results.html`):** saved style words that belong to another category are no longer added (no "baggy" in a shoe search). If a search still comes back with nothing in the category, Trendie searches once more with only what you typed. If that also has none, it says "No shoes came back…" instead of showing the wrong things. Off-category items (socks in a shoe search) are still dropped.
+- Tested headless: Shoes + "sneakers" → only sneakers; Bottoms + "jeans" still gets the style words; Google sending only jeans for a shoe search → clear message, no jeans.
 
 ## How the code is laid out
 
