@@ -17,10 +17,16 @@
   /* one Shop page (Lia, Dec 5): search + filters on top, results below (replaces vibe.html + the old picks page) */
   .searchbox { margin-bottom: 22px; }
   .searchbox .error:empty { display: none; }
-  .searchbox .step { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 16px; }
-  .searchbox .step + .chips, .searchbox .step + .qrow { margin-bottom: 14px; }
-  .searchbox .step .num { width: 24px; height: 24px; border-radius: 50%; background: var(--hot); color: #fff; display: grid; place-items: center; font: 700 13px var(--pixel, inherit); flex: none; }
-  .searchbox .step .hint { font-size: 13px; color: var(--hot); font-weight: 600; margin: 0; line-height: 1; }
+  /* testers skipped the steps (Dec 6): each step is its own numbered box now */
+  .searchbox .stepbox { border: 2px dashed #e7a9c5; background: #fff7fb; padding: 12px 14px 14px; margin-bottom: 12px; transition: border-color .2s, background .2s; }
+  .searchbox .stepbox.need { border: 3px solid var(--hot); background: #ffe6f1; animation: nudge .35s 2; }
+  .searchbox .stepbox.ok { border-style: solid; border-color: #7cc4a4; background: #f3fbf6; }
+  @keyframes nudge { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .searchbox .step { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; flex-wrap: wrap; }
+  .searchbox .step .num { width: 34px; height: 34px; border-radius: 50%; background: var(--hot); color: #fff; display: grid; place-items: center; font: 700 18px var(--pixel, inherit); flex: none; box-shadow: 2px 2px 0 var(--ink); }
+  .searchbox .stepbox.ok .num { background: #2f9e6e; }
+  .searchbox .step .hint { font-size: 14px; color: var(--hot); font-weight: 700; margin: 0; line-height: 1.2; }
+  .searchbox #go.wait { background: #e9e3e6; color: #6b5a62; }
   .searchbox .step b { line-height: 1; }
   .searchbox .step + #occ .chip { font-size: 14px; min-height: 34px; padding: 4px 12px; }
   .searchbox .chips.cats .chip { font-size: 15px; min-height: 38px; padding: 6px 16px; }
@@ -36,6 +42,16 @@
   .stale[hidden] { display: none; }
   .btn.pulse { animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--hot); } }
+  .filters .hide-lbl { font-weight: 800; font-size: 14px; margin-left: 6px; }
+  .filters #hide { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .filters #hide .chip { font-size: 13px; min-height: 30px; padding: 3px 9px; }
+  .filters #hide .chip[aria-pressed="true"] { text-decoration: line-through; }
+  /* Save for later sits on the photo now (testers couldn't find it at the bottom) */
+  .item .ph .save { position: absolute; bottom: 8px; right: 8px; z-index: 2; background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 700 13px var(--pixel, inherit); padding: 5px 9px; cursor: pointer; min-height: 32px; }
+  .item .ph .save[aria-pressed="true"] { background: var(--hot); color: #fff; }
+  .item .tag2 { top: 32px !important; background: #2f9e6e !important; }
+  .receipt .closet-btn { background: var(--hot); color: #fff; font-weight: 700; }
+  .receipt .closet-hint { font-size: 12px; text-align: center; margin: 6px 0 0; color: var(--muted); }
   .loadbox { grid-column: 1 / -1; max-width: 460px; margin: 10px auto; text-align: center; font-weight: 600; }
   .loadbox .progress-indicator { margin-top: 12px; }
   /* catalog page */
@@ -89,7 +105,8 @@
 
   <form class="card searchbox" id="f" data-title="Find: Outfits" data-icon="search" novalidate>
     <p class="dna-note" id="dnaNote" role="status" hidden></p>
-    <div class="step"><span class="num">1</span><b>What's it for?</b> <span class="hint">Pick any that fit.</span></div>
+    <div class="stepbox" id="box1">
+    <div class="step"><span class="num">1</span><b>What's it for?</b> <span class="hint">Pick any that fit (optional).</span></div>
     <div class="chips" id="occ">
       <button type="button" class="chip" data-v="everyday">Everyday</button>
       <button type="button" class="chip" data-v="class">Class</button>
@@ -98,7 +115,9 @@
       <button type="button" class="chip" data-v="work">Internship / work</button>
       <button type="button" class="chip" data-v="event">Event</button>
     </div>
-    <div class="step"><span class="num">2</span><b>What are you looking for?</b> <span class="hint">Pick one.</span></div>
+    </div>
+    <div class="stepbox" id="box2">
+    <div class="step"><span class="num">2</span><b>What are you looking for?</b> <span class="hint">Pick one (needed).</span></div>
     <div class="chips cats" id="cats">
       <button type="button" class="chip" data-v="tops">Tops</button>
       <button type="button" class="chip" data-v="bottoms">Bottoms</button>
@@ -107,11 +126,14 @@
       <button type="button" class="chip" data-v="shoes">Shoes</button>
       <button type="button" class="chip" data-v="bags">Bags</button>
     </div>
+    </div>
+    <div class="stepbox" id="box3">
     <div class="step"><span class="num">3</span><b>Describe what you want</b> <span class="hint">Then hit Search.</span></div>
     <div class="qrow">
       <label for="q" class="sr-only">Describe what you want</label>
       <input id="q" type="text" autocomplete="off" placeholder="describe the fit you want">
       <button class="btn" type="submit" id="go">Search →</button>
+    </div>
     </div>
     <div class="frow"><span class="lbl">Shop</span>
       <div class="chips" id="where">
@@ -134,6 +156,14 @@
     <section class="card catalog" data-title="Trendie Catalog — Fall '98" data-icon="search">
       <div class="filters" id="filters">
         <button type="button" class="chip" data-f="resale" aria-pressed="false">Resale only</button>
+        <span class="hide-lbl">Hide:</span>
+        <span class="chips" id="hide">
+          <button type="button" class="chip" data-h="ebay">eBay</button>
+          <button type="button" class="chip" data-h="amazon">Amazon</button>
+          <button type="button" class="chip" data-h="walmart">Walmart</button>
+          <button type="button" class="chip" data-h="shein">Shein</button>
+          <button type="button" class="chip" data-h="temu">Temu</button>
+        </span>
         <span class="spacer"></span>
         <label class="sortbox">Sort <select id="sort"><option value="best">Best match</option><option value="low">Lowest price</option></select></label>
         <span id="count" style="font-size:14px;font-weight:600"></span>
@@ -151,6 +181,8 @@
         <div class="total"><span>TOTAL</span><span id="total">$0</span></div>
         <a class="btn" href="cart.html" id="cartBtn">Check out my route →</a>
         <button type="button" class="btn" id="fitBtn" hidden>💾 Save this fit</button>
+        <a class="btn closet-btn" href="dressing.html?tab=saved" id="closetBtn">👗 Go to my closet →</a>
+        <p class="closet-hint" id="closetHint">Your saved pieces + outfit board live here.</p>
       </div>
     </aside>
   </div>
@@ -165,6 +197,9 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // stores you can hide (testers didn't want eBay); eBay is hidden to start, and your choice is remembered
+  const HIDE = { ebay: /\bebay\b/i, amazon: /amazon/i, walmart: /walmart/i, shein: /shein/i, temu: /temu/i };
+  let hidden = ['ebay'];
   let me = null, q = null, cart = [], saved = [], results = [], resaleOnly = false, sort = 'best', shownTotal = 0, busy = false;
   Trendie.bindLogout();
 
@@ -176,6 +211,7 @@
     : it.store.name + ' ' + it.store.hood + ' New York');
 
   // receipt "bills up": each line prints in, total counts up to the new amount
+  const drawCloset = () => { $('closetBtn').textContent = `👗 Go to my closet${saved.length ? ' (' + saved.length + ' saved)' : ''} →`; };
   function drawReceipt(added) {
     $('cartLink').textContent = `Cart (${cart.length})`;
     $('lines').innerHTML = cart.length
@@ -206,6 +242,7 @@
       if (where.length === 1 && where[0] === 'online' && !online) return false;
       if (max && Number(it.price) > max) return false;
       if (resaleOnly && it.store.kind !== 'resale') return false;
+      if (hidden.some(h => HIDE[h] && HIDE[h].test(it.store.name || ''))) return false;
       if (broken.has(key(it)) || (it.live && !it.img)) return false;
       return true;
     });
@@ -220,10 +257,12 @@
     $('grid').innerHTML = shown.map(it => {
       const online = it.store.hood === 'Online';
       const where = online ? 'Online' : 'In person · ' + (it.store.hood === 'NYC' ? 'NYC' : it.store.hood);
+      // a store piece found through Google Shopping can also be bought online: show both (tester ask, Dec 6)
+      const alsoOnline = !online && !!it.link;
       const inCart = cart.some(c => key(c) === key(it));
       const isSaved = saved.some(c => key(c) === key(it));
       return `<article class="item">
-        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" data-k="${esc(key(it))}" onerror="trendieBrokenPhoto(this)">` : (it.emoji || '👗')}</div>
+        <div class="ph${it.img ? ' photo' : ''}" style="--tint:${it.color || '#ffffff'}22"><span class="tag">${esc(it.store.kind === 'resale' ? 'Resale · ' + where : where)}</span>${alsoOnline ? '<span class="tag tag2">+ Online</span>' : ''}<button type="button" class="save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove from saved: ' : 'Save for later: '}${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save for later'}</button>${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" data-k="${esc(key(it))}" onerror="trendieBrokenPhoto(this)">` : (it.emoji || '👗')}</div>
         <h3>${it.link ? `<a class="t" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}</h3>
         <p class="meta">${online ? esc(it.store.name) : `<a href="${mapsLink(it)}" target="_blank" rel="noopener">${esc(it.store.name)}, ${esc(it.store.address || (it.store.hood === 'NYC' ? 'nearest store' : it.store.hood))} ↗</a>`}</p>
         <p class="price">$${it.price}</p>
@@ -231,7 +270,6 @@
         ${it.sizes && it.sizes.length > 1 ? `<p class="sizes">Same piece, sizes listed: ${it.sizes.map(esc).join(', ')}</p>` : ''}
         ${it.token ? `<button type="button" class="stock-btn" data-st="${esc(key(it))}">📦 Live stock in my size</button>` : ''}
         <div class="acts">
-          <button class="add save" data-s="${esc(key(it))}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(it.name)}">${isSaved ? '♥ Saved' : '♡ Save'}</button>
           <button class="add" data-k="${esc(key(it))}" aria-pressed="${inCart}">${inCart ? '✓ In bag' : '+ Add to bag'}</button>
         </div>
       </article>`;
@@ -443,7 +481,7 @@
     if (busy || !me) return;
     const text = $('q').value.trim(), where = Trendie.picked($('where')), cats = Trendie.picked($('cats'));
     $('err').textContent = '';
-    if (!cats.length) { $('err').textContent = 'Pick what you\'re looking for first (Tops, Bottoms, Shoes…).'; return; }
+    if (!cats.length) { $('err').textContent = 'Pick what you\'re looking for first (step 2).'; $('box2').classList.remove('need'); void $('box2').offsetWidth; $('box2').classList.add('need'); $('box2').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (!where.length) { $('err').textContent = 'Pick in person, online or both.'; return; }
     busy = true; $('go').disabled = true; $('stale').hidden = true; $('go').classList.remove('pulse');
     loading(true);
@@ -478,7 +516,16 @@
     } finally { clearInterval(t); busy = false; $('go').disabled = false; checkStale(); }
   });
   ['occ', 'where'].forEach(id => Trendie.chips($(id), false, () => { draw(); checkStale(); }));
-  Trendie.chips($('cats'), true, () => { pickExample(); checkStale(); $('err').textContent = ''; $('q').focus(); });
+  function drawSteps() {
+    const has = Trendie.picked($('cats')).length > 0;
+    $('box2').classList.toggle('ok', has); if (has) $('box2').classList.remove('need');
+    $('box1').classList.toggle('ok', Trendie.picked($('occ')).length > 0);
+    $('box3').classList.toggle('ok', $('q').value.trim().length > 2);
+    $('go').classList.toggle('wait', !has); $('go').textContent = has ? 'Search →' : 'Pick a category first ↑';
+  }
+  Trendie.chips($('cats'), true, () => { pickExample(); checkStale(); $('err').textContent = ''; drawSteps(); $('q').focus(); });
+  $('occ').addEventListener('click', () => setTimeout(drawSteps));
+  $('q').addEventListener('input', drawSteps);
   Trendie.chips($('budget'), true, () => { draw(); checkStale(); });
   $('q').addEventListener('input', checkStale);
 
@@ -487,9 +534,10 @@
     me = p; q = me.last_search; cart = me.cart || [];
     saved = Trendie.local('saved:' + me.id) || [];
     $('savedLink').textContent = `Saved ♥ (${saved.length})`;
+    { const h = Trendie.local('hide:' + me.id); if (Array.isArray(h)) hidden = h; } drawHide(); drawCloset();
     subLine(); pickExample(); readDnaInBackground();
     if (!me.nyc) { $('where').querySelector('[data-v="in-person"]').hidden = true; Trendie.setPicked($('where'), ['online']); }
-    fillForm(q);
+    fillForm(q); drawSteps();
     drawReceipt();
     if (!q) {
       $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>What are we shopping for?</h2><p class="hint">Pick a category above, describe it, and hit Search.</p></div>`;
@@ -504,6 +552,13 @@
   $('grid').addEventListener('click', (e) => { if (e.target.closest('#retryLive')) fetchLive(); });
   $('sort').addEventListener('change', (e) => { sort = e.target.value; draw(); });
 
+  const drawHide = () => $('hide').querySelectorAll('[data-h]').forEach(c => c.setAttribute('aria-pressed', String(hidden.includes(c.dataset.h))));
+  $('hide').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-h]'); if (!c) return;
+    hidden = hidden.includes(c.dataset.h) ? hidden.filter(h => h !== c.dataset.h) : [...hidden, c.dataset.h];
+    if (me) Trendie.local('hide:' + me.id, hidden);
+    drawHide(); draw();
+  });
   $('filters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-f="resale"]'); if (!b) return;
     resaleOnly = !resaleOnly; b.setAttribute('aria-pressed', String(resaleOnly));
@@ -521,7 +576,7 @@
       else { saved.push({ store: it.store, name: it.name, price: it.price, cat: it.cat, emoji: it.emoji || '', img: it.img || '', link: it.link || '', why: it.why || '' }); TrendieUI.Sound.pop(); TrendieUI.pet(); }
       Trendie.local('saved:' + me.id, saved);
       $('savedLink').textContent = `Saved ♥ (${saved.length})`;
-      draw();
+      drawCloset(); draw();
       return;
     }
     const b = e.target.closest('.add'); if (!b) return;
