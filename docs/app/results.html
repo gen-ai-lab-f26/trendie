@@ -328,8 +328,10 @@
       const t = titleSlot(it.name);
       return !t || t === want;
     });
-    return fits.length ? fits : list;
+    return fits;
   }
+  // same check on raw Google items, before we keep a search
+  const fitsCat = (items, c) => (items || []).filter(r => { const t = titleSlot(r.title); return !t || t === CAT_SLOT[c]; });
 
   async function attention() {
     // once per search: a mall-style announcement built from the real results
@@ -357,7 +359,7 @@
       : '';
     if (!live) {
       $('count').textContent = '';
-      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>The stores didn't answer 😩</h2><p class="hint">${q.live_error ? 'Google Shopping was too slow or busy this time. ' : 'No real products matched that search. Try fewer words or a bigger budget. '}Nothing was charged to your bag.</p><button type="button" class="btn" id="retryLive">🔄 Try again</button></div>`;
+      $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center"><h2>The stores didn't answer 😩</h2><p class="hint">${q.live_error ? 'Google Shopping was too slow or busy this time. ' : `No real ${(q.cats || []).length === 1 ? CAT_NAME[q.cats[0]] : 'products'} matched that search. Try fewer words or a bigger budget. `}Nothing was charged to your bag.</p><button type="button" class="btn" id="retryLive">🔄 Try again</button></div>`;
       return;
     }
     draw();
@@ -409,7 +411,7 @@
     $('q').placeholder = pool[Math.floor(Math.random() * pool.length)];
   }
   // Vague searches get 2-3 words from your saved pieces + Pinterest style DNA; specific ones (5+ words) are left alone
-  function withStyle(text) {
+  function withStyle(text, cat) {
     const dna = me?.style_dna || {};
     const fromSaved = Trendie.savedTaste(me?.id).map(t => t.w);
     if (!me?.style_dna && !fromSaved.length) return text;
@@ -418,7 +420,9 @@
     if (words.length >= 5) return text;
     const avoid = (dna.avoid || []).join(' ').toLowerCase();
     const extra = [...fromSaved, ...(dna.colors || []).slice(0, 1), ...(dna.fabrics || []), ...(dna.aesthetics || [])]
-      .map(w => String(w).toLowerCase().trim()).filter(w => w && !have.includes(w) && !avoid.includes(w));
+      .map(w => String(w).toLowerCase().trim()).filter(w => w && !have.includes(w) && !avoid.includes(w))
+      // in a Shoes search, don't add "baggy" or "denim" from your saved jeans: Google would send jeans back (Dec 7)
+      .filter(w => { const s = titleSlot(w); return !cat || !s || s === CAT_SLOT[cat]; });
     const picked = [...new Set(extra)].slice(0, words.length <= 2 ? 3 : 2);
     return picked.length ? `${text} ${picked.join(' ')}`.trim() : text;
   }
@@ -498,15 +502,22 @@
     try {
       if (dnaJob) { waiting = true; $('loadMsg').textContent = 'Finishing your style DNA…'; await Promise.race([dnaJob, new Promise(r => setTimeout(r, 25000))]); waiting = false; t0 = Date.now(); }
       try {
-        const words = withOccasion(withStyle(text), search.occasion);
+        let words = withOccasion(withStyle(text, cats[0]), search.occasion);
         if (words !== text) search.style_words = words;
-        const live = await liveSearch({ q: words, cats: search.cat_word ? [search.cat_word] : [], budget: search.budget || me.budget, dept: me.dept, where,
+        const ask = (qq) => liveSearch({ q: qq, cats: search.cat_word ? [search.cat_word] : [], budget: search.budget || me.budget, dept: me.dept, where,
           saved: saved.map(x => x.name).filter(Boolean).slice(-25) }, () => { if ($('loadMsg')) { waiting = true; $('loadMsg').textContent = 'Stores are slow today, trying again…'; } });
+        let live = await ask(words);
+        if (words !== text && !fitsCat(live.items, cats[0]).length) {
+          // the extra style words pulled in the wrong kind of thing: try once more with only what you typed
+          if ($('loadMsg')) { waiting = true; $('loadMsg').textContent = `Looking for ${CAT_NAME[cats[0]]} only…`; }
+          delete search.style_words; live = await ask(text);
+        }
         search.live = live.items; search.live_q = live.q; search.ranked = !!live.ranked;
       } catch (err) { search.live = null; search.live_error = err.message; }
+      if (search.live && !fitsCat(search.live, cats[0]).length) { search.live = []; }
       if (!search.live || !search.live.length) {
         // keep your last real picks on screen (and saved); just say what happened
-        $('err').textContent = search.live_error ? 'The stores didn\'t answer this time (Google Shopping was slow). Your last picks are still below. Try Search again in a moment.' : 'No real products matched that. Try fewer words or a bigger budget.';
+        $('err').textContent = search.live_error ? 'The stores didn\'t answer this time (Google Shopping was slow). Your last picks are still below. Try Search again in a moment.' : `No ${CAT_NAME[cats[0]]} came back for that. Try other words (like "black loafers") or a bigger budget.`;
         if (q && Array.isArray(q.live) && q.live.length) show(); else { q = search; show(); }
         return;
       }
