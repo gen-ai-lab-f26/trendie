@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Dec 7, 2026, ~11:25 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Mon Dec 7, 2026, ~1:05 PM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -329,6 +329,11 @@ Last updated: Mon Dec 7, 2026, ~11:25 AM ET, by Lia (written with Claude). Earli
 - Each bag piece has **"♡ Move to saved"** (takes it out of the bag and hangs it on your rack) and a **✕** (just takes it out of the bag). The count updates on the tab; "Add outfit to bag" also updates it.
 - Tested headless with a fake account: 2 bag pieces show, pinning boots puts them on the board, Move to saved moves the tee to Saved, ✕ empties the bag ("Your bag is empty" + Go shopping), no overflow on a phone, no page errors.
 - **~11:25 AM: Saved tab got "🛍 Add to bag"** on each piece (it stays saved too). Once it's in the bag the button turns into a green "✓ In your bag". Tested headless: the Bag count goes up and the piece stays in Saved.
+
+### Mon Dec 7 (~1:05 PM ET): video link, INTENT, slides, Lia
+- **Product Page:** the 📼 placeholder is now the real 90-second video (Google Drive). Same link is on slide 4 of the deck.
+- **INTENT.md:** neighborhood at sign-up, Hide stores filter, the 4 Dressing room tabs (incl. Bag), route grouped by store.
+- **Slides:** demo step 05 now ends at the shopping route + Google Maps.
 
 ## How the code is laid out
 
