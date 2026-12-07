@@ -1,7 +1,7 @@
 # Trendie: changelog + handoff
 
 **For teammates and their AI assistants: read this first, then `AGENTS.md` and `INTENT.md`.**
-Last updated: Mon Dec 7, 2026, ~11:15 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
+Last updated: Mon Dec 7, 2026, ~11:20 AM ET, by Lia (written with Claude). Earlier entries by Chris and Lia.
 
 ## Where things stand (TL;DR)
 
@@ -323,6 +323,11 @@ Last updated: Mon Dec 7, 2026, ~11:15 AM ET, by Lia (written with Claude). Earli
 - **Bug:** searching Shoes + "sneakers" showed baggy jeans. A short search gets 2-3 of your saved style words added, and Lia's saved jeans gave "baggy / denim", so Google sent back jeans. Then, because *nothing* came back as shoes, the category filter gave up and showed everything.
 - **Fix (`results.html`):** saved style words that belong to another category are no longer added (no "baggy" in a shoe search). If a search still comes back with nothing in the category, Trendie searches once more with only what you typed. If that also has none, it says "No shoes came back…" instead of showing the wrong things. Off-category items (socks in a shoe search) are still dropped.
 - Tested headless: Shoes + "sneakers" → only sneakers; Bottoms + "jeans" still gets the style words; Google sending only jeans for a shoe search → clear message, no jeans.
+
+### Mon Dec 7 (~11:20 AM ET): Bag tab in the Dressing room, Lia
+- **Closet.exe has a 4th tab, "Bag 🛍 (n)"** (`dressing.html`, also opens with `dressing.html?tab=bag`). It shows what's in your bag with a strip on top ("2 in your bag · $144 · tap one to pin it up" + "Check out my route →"). Tap a piece to pin it on the outfit board, like the other tabs.
+- Each bag piece has **"♡ Move to saved"** (takes it out of the bag and hangs it on your rack) and a **✕** (just takes it out of the bag). The count updates on the tab; "Add outfit to bag" also updates it.
+- Tested headless with a fake account: 2 bag pieces show, pinning boots puts them on the board, Move to saved moves the tee to Saved, ✕ empties the bag ("Your bag is empty" + Go shopping), no overflow on a phone, no page errors.
 
 ## How the code is laid out
 
